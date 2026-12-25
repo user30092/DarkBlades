@@ -3,13 +3,13 @@
 **Goal:** make new DarkBlades worlds recognizable through contiguous regions, native terrain materials, biome-specific natural features and discoverable landmarks.
 
 ## Biomes
-- Dead Forest — dead soil, branching dead trees, dead bushes and fungal undergrowth.
-- Black Marsh — marsh mud, sparse trees, mushrooms, reeds and wooden crossings over shallow channels.
+- Dead Forest — dead soil, branching dead trees, dead bushes, fungal undergrowth and scattered fallen timber.
+- Black Marsh — marsh mud, sparse trees, mushrooms, reeds, occasional driftwood and wooden crossings over shallow channels.
 - Ashen Wastes — ashstone ground, dry shrubs and ashstone outcrops.
 - Forgotten Plains — open grassland, wild grass, flowers, abandoned hamlets and a seed-aligned gravel road network.
 - Cursed Mountains — darkstone terrain, boulder clusters, crypts, watchtowers and rare fortresses.
 - Frostlands — froststone ground, packed-ice spires and snow cover.
-- Ancient Thicket — dead soil, dense leafy trees, tall grass, mushrooms, shrines and abandoned hamlets.
+- Ancient Thicket — dead soil, dense leafy trees, tall grass, mushrooms, fallen timber, shrines and abandoned hamlets.
 
 ## World selection and biome distribution
 - Selectable DarkBlades world type.
@@ -25,13 +25,13 @@
 - Plains retain their grass surface for contrast and settlement placement.
 
 ## Natural generation
-- Dead Forest: branching dead trees, dead bushes and sparse mushrooms.
-- Ancient Thicket: leafy trees, tall grass and mushrooms.
-- Black Marsh: sparse trees, mushrooms, reeds and occasional shallow-channel bridges.
+- Dead Forest: branching dead trees, dead bushes, sparse mushrooms and occasional fallen trunks.
+- Ancient Thicket: leafy trees with uneven low branches, tall grass, mushrooms and fallen timber.
+- Black Marsh: sparse trees, mushrooms, reeds, occasional driftwood and shallow-channel bridges.
 - Ashen Wastes and Cursed Mountains: matching rock outcrops and sparse dry vegetation.
 - Frostlands: packed-ice spires and sparse snow cover.
 - Forgotten Plains: grass tufts, occasional flowers and a seed-aligned, chunk-continuous gravel road grid.
-- Large tree candidates use a two-block chunk margin; all natural-feature passes write only to their owning chunk.
+- Large tree candidates and fallen-timber segments are constrained to their owning chunk; no natural-feature pass intentionally writes across chunk boundaries.
 
 ## Structures and exploration
 - Small partially collapsed ruins, crypts, abandoned hamlets, shrines, watchtowers and rare compact fortresses.
