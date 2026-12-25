@@ -93,6 +93,38 @@ public class PlayerData {
         experience = (int) Math.min(remaining, experienceRequired(level) - 1L);
     }
 
+    public boolean upgradeAttribute(PlayerAttribute attribute) {
+        if (attribute == null || skillPoints < 1) return false;
+        switch (attribute) {
+            case STRENGTH:
+                if (strength >= 1000.0D) return false;
+                strength += 1.0D;
+                break;
+            case AGILITY:
+                if (agility >= 1000.0D) return false;
+                agility += 1.0D;
+                break;
+            case VITALITY:
+                if (vitality >= 1000.0D) return false;
+                vitality += 1.0D;
+                break;
+            case INTELLECT:
+                if (intellect >= 1000.0D) return false;
+                intellect += 1.0D;
+                break;
+            case WILLPOWER:
+                if (willpower >= 1000.0D) return false;
+                willpower += 1.0D;
+                break;
+            default:
+                return false;
+        }
+        skillPoints--;
+        stamina = Math.min(stamina, getMaxStamina());
+        mana = Math.min(mana, getMaxMana());
+        return true;
+    }
+
     public boolean spendSkillPoints(int amount) {
         if (amount <= 0 || amount > skillPoints) return false;
         skillPoints -= amount;

@@ -18,9 +18,7 @@ public final class PlayerDataEvents {
 
     @SubscribeEvent
     public void attachCapabilities(AttachCapabilitiesEvent<Entity> event) {
-        if (event.getObject() instanceof EntityPlayer) {
-            event.addCapability(KEY, new PlayerData.Provider());
-        }
+        if (event.getObject() instanceof EntityPlayer) event.addCapability(KEY, new PlayerData.Provider());
     }
 
     @SubscribeEvent
@@ -35,10 +33,8 @@ public final class PlayerDataEvents {
 
     @SubscribeEvent
     public void onLogin(PlayerLoggedInEvent event) { sync(event.player); }
-
     @SubscribeEvent
     public void onRespawn(PlayerRespawnEvent event) { sync(event.player); }
-
     @SubscribeEvent
     public void onDimensionChange(PlayerChangedDimensionEvent event) { sync(event.player); }
 
@@ -50,17 +46,13 @@ public final class PlayerDataEvents {
 
         PlayerData data = event.player.getCapability(PlayerData.CAPABILITY, null);
         if (event.player.isSprinting()) {
-            if (event.player.ticksExisted % 2 == 0) {
-                data.consumeStamina(0.25F);
-                else event.player.setSprinting(false);
+            if (event.player.ticksExisted % 2 == 0 && !data.consumeStamina(0.25F)) {
+                event.player.setSprinting(false);
             }
         } else if (event.player.ticksExisted % 10 == 0) {
             data.regenerateResources(2.0F, 1.0F);
         }
-
-        if (event.player.ticksExisted % 20 == 0) {
-            sync(event.player);
-        }
+        if (event.player.ticksExisted % 20 == 0) sync(event.player);
     }
 
     private void sync(EntityPlayer player) {
