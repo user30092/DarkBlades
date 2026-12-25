@@ -61,7 +61,7 @@ public class PlayerData {
         mana = Math.min(mana, getMaxMana());
     }
 
-    public void setCorruption(float value) {
+    public void addCorruption(float amount) {\n        if (Float.isNaN(amount) || Float.isInfinite(amount)) return;\n        setCorruption(corruption + amount);\n    }\n\n    public void setCorruption(float value) {
         corruption = (float) clamp(value, 0.0D, 100.0D);
     }
 

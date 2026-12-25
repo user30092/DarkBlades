@@ -7,7 +7,7 @@ Last updated: 2026-12-25
 | 00 — Foundation | Implemented; validation pending | ForgeGradle 3.x / Gradle 5.6.4 / Java 8 foundation and CI workflow are in place. |
 | 01 — Core | In progress | Versioned player Capability, shared world state, stamina/mana, XP/levels/skill points and client snapshots implemented. Runtime and dedicated-server validation deferred until phase coding is complete. |
 | 02 — World | Code package implemented; validation pending | Seven regional biomes, world preset, terrain and structure blocks with textures and model bindings, deterministic surface strata and transitions, biome-specific underground geology and cave formations, biome-specific vegetation, irregular ground-cover patches and fallen timber, chunk-safe natural features and structures, continuous road grid, six loot tables and deterministic structure spacing are implemented. Fresh-world, chunk-border, save/reload, visual and performance acceptance checks remain outstanding; do not mark complete until those pass. |
-| 03 — Environment | Not started | — |
+| 03 — Environment | In progress | Server-authoritative biome corruption exposure, Willpower resistance and low-rate recovery in calmer regions implemented. Weather, temperature, visual/audio feedback and cleansing content remain. |
 | 04 — Combat & Progression | Design expanded; implementation not started | Added harsh-but-fair opening difficulty contract: stamina pressure, meaningful retreat, readable attacks, progression through options rather than enemy HP inflation. |
 | 05 — Creatures & Bosses | Design expanded; implementation not started | Added early creature archetypes, pack pressure, telegraphs, pursuit limits and anti-cheese rules. |
 | 06 — Items, Crafting & Magic | Not started | — |

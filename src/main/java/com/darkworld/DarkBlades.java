@@ -1,5 +1,5 @@
 package com.darkworld;
-import com.darkworld.core.CommonProxy;
+import com.darkworld.core.CommonProxy;\nimport com.darkworld.environment.DarkEnvironmentEvents;
 import com.darkworld.core.ModConfig;
 import com.darkworld.core.PlayerData;
 import com.darkworld.core.PlayerDataEvents;
@@ -22,7 +22,7 @@ public final class DarkBlades {
  public static final DarkWorldType WORLD_TYPE=new DarkWorldType();
  @SidedProxy(clientSide="com.darkworld.client.ClientProxy",serverSide="com.darkworld.core.CommonProxy") public static CommonProxy PROXY;
  @Mod.Instance(MODID) public static DarkBlades INSTANCE;
- @EventHandler public void preInit(FMLPreInitializationEvent event){ModConfig.load(event.getSuggestedConfigurationFile());CapabilityManager.INSTANCE.register(PlayerData.class,new PlayerData.Storage(),PlayerData::new);NetworkHandler.register();MinecraftForge.EVENT_BUS.register(new PlayerDataEvents());PROXY.preInit();}
+ @EventHandler public void preInit(FMLPreInitializationEvent event){ModConfig.load(event.getSuggestedConfigurationFile());CapabilityManager.INSTANCE.register(PlayerData.class,new PlayerData.Storage(),PlayerData::new);NetworkHandler.register();MinecraftForge.EVENT_BUS.register(new PlayerDataEvents());MinecraftForge.EVENT_BUS.register(new DarkEnvironmentEvents());PROXY.preInit();}
  @EventHandler public void init(FMLInitializationEvent event){DarkBiomes.registerBiomePools();DarkWorldGeneration.register();PROXY.init();}
  @EventHandler public void serverStarting(FMLServerStartingEvent event){}
 }
