@@ -39,3 +39,8 @@ message.dark.faction.reputation_gain=Reputation with %1$s increased by %2$s.
 hud.dark.stamina=Stamina
 hud.dark.mana=Mana
 hud.dark.corruption=Corruption
+
+message.dark.quest.ashen_remnants.accepted=Quest accepted: bring 3 Ashen Cores to the Ash Keeper.
+message.dark.quest.ashen_remnants.progress=The Ash Keeper still needs 3 Ashen Cores.
+message.dark.quest.ashen_remnants.completed=You have already completed Ashen Remnants.
+message.dark.quest.ashen_remnants.reward=Quest complete. The Ash Keeper gives you an Ashen Ward Charm.

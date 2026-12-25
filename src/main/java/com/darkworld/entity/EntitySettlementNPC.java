@@ -53,7 +53,11 @@ public class EntitySettlementNPC extends EntityCreature {
     public boolean processInteract(EntityPlayer player, EnumHand hand) {
         if (world.isRemote) return true;
         if (player.isSneaking()) {
-            player.sendMessage(new TextComponentTranslation("message.dark.npc." + profession.getKey()));
+            if (profession == SettlementProfession.ASH_KEEPER) {
+                handleAshenRemnants(player);
+            } else {
+                player.sendMessage(new TextComponentTranslation("message.dark.npc." + profession.getKey()));
+            }
             return true;
         }
         if (!tryTrade(player)) {
@@ -96,6 +100,32 @@ public class EntitySettlementNPC extends EntityCreature {
                     new TextComponentTranslation("faction.dark." + faction.getKey()), 2));
         }
         return true;
+    }
+
+    private void handleAshenRemnants(EntityPlayer player) {
+        if (!player.hasCapability(PlayerData.CAPABILITY, null)) return;
+        PlayerData data = player.getCapability(PlayerData.CAPABILITY, null);
+        int state = data.getQuestState("ashen_remnants");
+        if (state == 0) {
+            data.setQuestState("ashen_remnants", 1);
+            player.sendMessage(new TextComponentTranslation("message.dark.quest.ashen_remnants.accepted"));
+            return;
+        }
+        if (state == 2) {
+            player.sendMessage(new TextComponentTranslation("message.dark.quest.ashen_remnants.completed"));
+            return;
+        }
+        if (!hasItems(player, DarkItems.ASHEN_CORE, 3)) {
+            player.sendMessage(new TextComponentTranslation("message.dark.quest.ashen_remnants.progress"));
+            return;
+        }
+        removeItems(player, DarkItems.ASHEN_CORE, 3);
+        data.setQuestState("ashen_remnants", 2);
+        ItemStack reward = new ItemStack(DarkItems.WARD_CHARM, 1);
+        if (!player.inventory.addItemStackToInventory(reward)) player.dropItem(reward, false);
+        data.addFactionReputation(DarkFaction.ASHEN_ORDER, 8);
+        player.inventoryContainer.detectAndSendChanges();
+        player.sendMessage(new TextComponentTranslation("message.dark.quest.ashen_remnants.reward"));
     }
 
     private DarkFaction factionForProfession() {

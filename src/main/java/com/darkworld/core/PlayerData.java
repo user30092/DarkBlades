@@ -7,7 +7,7 @@ import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 
 /** Persistent, server-authoritative progression and survival data attached to a player. */
 public class PlayerData {
-    public static final int DATA_VERSION = 4;
+    public static final int DATA_VERSION = 5;
 
     @CapabilityInject(PlayerData.class)
     public static Capability<PlayerData> CAPABILITY = null;
@@ -16,6 +16,7 @@ public class PlayerData {
     private float corruption, thermalStress, stamina = 105.0F, mana = 105.0F;
     private int level = 1, experience, skillPoints;
     private final NBTTagCompound factionReputation = new NBTTagCompound();
+    private final NBTTagCompound questStates = new NBTTagCompound();
 
     public double getStrength() { return strength; }
     public double getAgility() { return agility; }
@@ -37,6 +38,13 @@ public class PlayerData {
     public int getFactionReputation(DarkFaction faction) {
         return faction == null ? 0 : Math.max(-100, Math.min(100, factionReputation.getInteger(faction.getKey())));
     }
+    public int getQuestState(String questId) {
+        return isValidProgressKey(questId) ? Math.max(0, Math.min(2, questStates.getInteger(questId))) : 0;
+    }
+    public void setQuestState(String questId, int state) {
+        if (isValidProgressKey(questId)) questStates.setInteger(questId, Math.max(0, Math.min(2, state)));
+    }
+
     public void addFactionReputation(DarkFaction faction, int amount) {
         if (faction == null || amount == 0) return;
         int current = getFactionReputation(faction);
@@ -126,6 +134,7 @@ public class PlayerData {
     private static int experienceRequired(int currentLevel) {
         return (int) Math.min(1000000000L, 100L + (long) Math.max(1, currentLevel) * 50L);
     }
+    private static boolean isValidProgressKey(String key) { return key != null && !key.isEmpty() && key.length() <= 64; }
     private static boolean isFinitePositive(float value) {
         return value > 0.0F && !Float.isNaN(value) && !Float.isInfinite(value);
     }
@@ -141,6 +150,7 @@ public class PlayerData {
         tag.setInteger("Level", level); tag.setInteger("Experience", experience);
         tag.setInteger("SkillPoints", skillPoints);
         tag.setTag("FactionReputation", factionReputation.copy());
+        tag.setTag("QuestStates", questStates.copy());
         return tag;
     }
 
@@ -163,6 +173,12 @@ public class PlayerData {
             mana = (float) clamp(tag.getFloat("Mana"), 0.0D, getMaxMana());
         }
         if (version >= 3) setThermalStress(tag.getFloat("ThermalStress"));
+        if (version >= 5 && tag.hasKey("QuestStates", 10)) {
+            NBTTagCompound savedQuests = tag.getCompoundTag("QuestStates");
+            for (String key : savedQuests.getKeySet()) {
+                if (isValidProgressKey(key)) questStates.setInteger(key, Math.max(0, Math.min(2, savedQuests.getInteger(key))));
+            }
+        }
         if (version >= 4 && tag.hasKey("FactionReputation", 10)) {
             NBTTagCompound saved = tag.getCompoundTag("FactionReputation");
             for (DarkFaction faction : DarkFaction.values()) {
@@ -182,6 +198,7 @@ public class PlayerData {
         factionReputation.removeTag("last_humans");
         factionReputation.removeTag("void_cult");
         factionReputation.removeTag("ancient_guardians");
+        for (String key : questStates.getKeySet().toArray(new String[0])) questStates.removeTag(key);
     }
     private static double clamp(double value, double min, double max) {
         if (Double.isNaN(value) || Double.isInfinite(value)) return min;

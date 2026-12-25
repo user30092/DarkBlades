@@ -39,3 +39,8 @@ message.dark.faction.reputation_gain=Репутация у фракции «%1$s
 hud.dark.stamina=Выносливость
 hud.dark.mana=Мана
 hud.dark.corruption=Порча
+
+message.dark.quest.ashen_remnants.accepted=Задание принято: принесите Хранителю пепла 3 Пепельных ядра.
+message.dark.quest.ashen_remnants.progress=Хранителю пепла всё ещё нужны 3 Пепельных ядра.
+message.dark.quest.ashen_remnants.completed=Вы уже выполнили задание «Пепельные останки».
+message.dark.quest.ashen_remnants.reward=Задание выполнено. Хранитель пепла вручает вам Пепельный оберег.
