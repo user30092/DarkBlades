@@ -10,6 +10,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class ClientProxy extends CommonProxy {
     @Override
+    public void init() {
+        DarkEntityRenderers.register();
+    }
+
+    @Override
     public void handleWeatherSync(final int weatherOrdinal) {
         Minecraft.getMinecraft().addScheduledTask(new Runnable() {
             @Override public void run() { DarkClientWeather.set(weatherOrdinal); }

@@ -6,6 +6,7 @@ import com.darkworld.core.CommonProxy;
 import com.darkworld.core.ModConfig;
 import com.darkworld.core.PlayerData;
 import com.darkworld.core.PlayerDataEvents;
+import com.darkworld.entity.DarkCreatureRegistry;
 import com.darkworld.environment.DarkEnvironmentEvents;
 import com.darkworld.environment.DarkWeatherEvents;
 import com.darkworld.network.NetworkHandler;
@@ -43,6 +44,7 @@ public final class DarkBlades {
     }
     @EventHandler public void init(FMLInitializationEvent event) {
         DarkBiomes.registerBiomePools();
+        DarkCreatureRegistry.registerSpawns();
         DarkWorldGeneration.register();
         PROXY.init();
     }
