@@ -47,7 +47,7 @@ public final class ItemDarkWeapon extends ItemSword {
         return 72000;
     }
 
-    /** Holding guard has a small upkeep cost, preventing free permanent defense. */
+    /** Guard upkeep is paid every half-second; failure immediately lowers the guard. */
     @Override
     public void onUsingTick(ItemStack stack, EntityLivingBase entity, int count) {
         if (entity.world.isRemote || !(entity instanceof EntityPlayer)) return;
@@ -55,7 +55,7 @@ public final class ItemDarkWeapon extends ItemSword {
         if (elapsed > 0 && elapsed % 10 == 0) {
             EntityPlayer player = (EntityPlayer) entity;
             if (!player.hasCapability(PlayerData.CAPABILITY, null)
-                    || !player.getCapability(PlayerData.CAPABILITY, null).consumeStamina(0.35F)) {
+                    || !player.getCapability(PlayerData.CAPABILITY, null).consumeStamina(1.25F)) {
                 player.resetActiveHand();
             }
         }
