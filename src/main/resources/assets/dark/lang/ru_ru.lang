@@ -48,3 +48,14 @@ gui.dark.journal.close=Нажмите E или Esc для закрытия
 gui.dark.quest.ashen_remnants.not_started=Пепельные останки — ещё не обнаружено
 gui.dark.quest.ashen_remnants.active=Пепельные останки — принесите 3 Пепельных ядра Хранителю пепла
 gui.dark.quest.ashen_remnants.complete=Пепельные останки — выполнено
+
+key.dark.attributes=Характеристики персонажа
+gui.dark.attributes.title=Характеристики персонажа
+gui.dark.attributes.points=Доступно очков навыков: %s
+gui.dark.attributes.strength=Сила
+gui.dark.attributes.agility=Ловкость
+gui.dark.attributes.vitality=Живучесть
+gui.dark.attributes.intellect=Интеллект
+gui.dark.attributes.willpower=Воля
+gui.dark.attributes.upgrade=Улучшить
+gui.dark.attributes.close=Нажмите Esc для закрытия

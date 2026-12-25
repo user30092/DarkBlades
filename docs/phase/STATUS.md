@@ -17,3 +17,5 @@ Last updated: 2026-12-25
 | 10 — Optimization & Release | Not started | — |
 
 Implementation is batched by phase. Consolidated validation follows completion of planned phase coding.
+
+- Phase 08: Character attribute screen and server-validated skill-point spending added; runtime validation pending.

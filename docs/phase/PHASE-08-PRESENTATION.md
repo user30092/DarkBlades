@@ -35,3 +35,10 @@ HUD показывает здоровье, выносливость, ману, �
 - Клиентские классы не загружаются dedicated server.
 - Анимации не влияют на серверный расчёт боя.
 - При сниженных настройках игра остаётся понятной.
+
+## Character attribute screen
+
+- Press **K** to open the server-backed character attribute screen.
+- Five attributes can be upgraded with earned skill points; the server validates every request and synchronizes the updated player snapshot.
+- The screen is read-only apart from upgrade requests; client-side button state is only a convenience and is not trusted by the server.
+- Attribute gameplay effects remain a separate balance task; this screen exposes the existing progression system without granting client authority.

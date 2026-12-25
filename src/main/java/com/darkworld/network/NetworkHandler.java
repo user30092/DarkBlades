@@ -4,6 +4,7 @@ import com.darkworld.DarkBlades;
 import com.darkworld.combat.DarkDodgeService;
 import com.darkworld.core.DarkFaction;
 import com.darkworld.core.PlayerData;
+import com.darkworld.core.PlayerAttribute;
 import com.darkworld.environment.DarkWeatherService;
 import com.darkworld.environment.DarkWeatherType;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -25,6 +26,7 @@ public final class NetworkHandler {
         CHANNEL.registerMessage(PlayerDataSyncHandler.class, PlayerDataSyncMessage.class, 0, Side.CLIENT);
         CHANNEL.registerMessage(WeatherSyncHandler.class, WeatherSyncMessage.class, 1, Side.CLIENT);
         CHANNEL.registerMessage(DodgeRequestHandler.class, DodgeRequestMessage.class, 2, Side.SERVER);
+        CHANNEL.registerMessage(AttributeUpgradeHandler.class, AttributeUpgradeMessage.class, 3, Side.SERVER);
         registered = true;
     }
     public static void sendPlayerData(EntityPlayerMP player, PlayerData data) { CHANNEL.sendTo(new PlayerDataSyncMessage(data), player); }
@@ -35,6 +37,34 @@ public final class NetworkHandler {
         CHANNEL.sendTo(new WeatherSyncMessage(weather.ordinal()), player);
     }
     public static void sendDodgeRequest() { CHANNEL.sendToServer(new DodgeRequestMessage()); }
+    public static void sendAttributeUpgrade(PlayerAttribute attribute) {
+        if (attribute != null) CHANNEL.sendToServer(new AttributeUpgradeMessage(attribute.ordinal()));
+    }
+
+    public static final class AttributeUpgradeMessage implements IMessage {
+        private int attributeOrdinal;
+        public AttributeUpgradeMessage() { }
+        public AttributeUpgradeMessage(int ordinal) { attributeOrdinal = ordinal; }
+        @Override public void fromBytes(ByteBuf buf) { attributeOrdinal = buf.readUnsignedByte(); }
+        @Override public void toBytes(ByteBuf buf) { buf.writeByte(Math.max(0, Math.min(255, attributeOrdinal))); }
+    }
+    public static final class AttributeUpgradeHandler implements IMessageHandler<AttributeUpgradeMessage, IMessage> {
+        @Override public IMessage onMessage(final AttributeUpgradeMessage message, final MessageContext context) {
+            if (context.side == Side.SERVER) {
+                final EntityPlayerMP player = context.getServerHandler().player;
+                player.getServerWorld().addScheduledTask(new Runnable() {
+                    @Override public void run() {
+                        PlayerAttribute[] values = PlayerAttribute.values();
+                        if (message.attributeOrdinal < 0 || message.attributeOrdinal >= values.length
+                                || !player.isEntityAlive() || !player.hasCapability(PlayerData.CAPABILITY, null)) return;
+                        PlayerData data = player.getCapability(PlayerData.CAPABILITY, null);
+                        if (data.upgradeAttribute(values[message.attributeOrdinal])) sendPlayerData(player, data);
+                    }
+                });
+            }
+            return null;
+        }
+    }
 
     public static final class DodgeRequestMessage implements IMessage {
         @Override public void fromBytes(ByteBuf buf) { }
