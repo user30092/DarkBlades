@@ -11,10 +11,6 @@ public final class DarkBiome extends Biome {
         setRegistryName("dark", name);
         topBlock = surface;
         fillerBlock = filler;
-        if (dry) {
-            rainfall = 0.0F;
-            enableRain = false;
-        }
     }
 
     public static DarkBiome create(String name, float temperature, float rainfall,
