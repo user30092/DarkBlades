@@ -40,7 +40,7 @@ public final class DarkGroundCoverWorldGenerator implements IWorldGenerator {
             if (centerSurface.getY() < 2) continue;
 
             Biome biome = world.getBiome(centerSurface);
-            IBlockState patch = materialFor(biome);
+            IBlockState patch = materialFor(biome, random);
             if (patch == null) continue;
 
             int radius = 1 + random.nextInt(2);
@@ -69,20 +69,15 @@ public final class DarkGroundCoverWorldGenerator implements IWorldGenerator {
         }
     }
 
-    private static IBlockState materialFor(Biome biome) {
+    private static IBlockState materialFor(Biome biome, Random random) {
         if (biome == DarkBiomes.DEAD_FOREST) return PODZOL;
         if (biome == DarkBiomes.BLACK_MARSH) return CLAY;
         if (biome == DarkBiomes.ASHEN_WASTES) return GRAVEL;
         if (biome == DarkBiomes.FORGOTTEN_PLAINS) return COARSE_DIRT;
         if (biome == DarkBiomes.CURSED_MOUNTAINS) return GRAVEL;
         if (biome == DarkBiomes.FROSTLANDS) return SNOW;
-        if (biome == DarkBiomes.ANCIENT_THICKET) return randomThicketMaterial();
+        if (biome == DarkBiomes.ANCIENT_THICKET) return random.nextBoolean() ? PODZOL : MYCELIUM;
         return null;
-    }
-
-    private static IBlockState randomThicketMaterial() {
-        // Alternating soil textures keep the floor varied without adding blocks.
-        return (System.nanoTime() & 1L) == 0L ? PODZOL : MYCELIUM;
     }
 
     private static boolean isNaturalSurface(IBlockState state) {
