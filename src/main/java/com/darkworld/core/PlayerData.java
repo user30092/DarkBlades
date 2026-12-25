@@ -5,6 +5,7 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityInject;
 import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 
+/** Persistent, server-authoritative progression data attached to a player. */
 public class PlayerData {
     public static final int DATA_VERSION = 1;
 
@@ -51,11 +52,15 @@ public class PlayerData {
     }
 
     public void deserializeNBT(NBTTagCompound tag) {
+        resetToDefaults();
+        if (tag == null) return;
+
         int version = tag.hasKey("DataVersion") ? tag.getInteger("DataVersion") : 0;
-        if (version <= 0) {
-            // Version zero had no persisted player progression; retain safe defaults.
+        if (version <= 0 || version > DATA_VERSION) {
+            // Legacy data has no progression; unknown future schemas are not reinterpreted.
             return;
         }
+
         setAttributes(
             tag.hasKey("Strength") ? tag.getDouble("Strength") : 1.0D,
             tag.hasKey("Agility") ? tag.getDouble("Agility") : 1.0D,
@@ -64,6 +69,11 @@ public class PlayerData {
             tag.hasKey("Willpower") ? tag.getDouble("Willpower") : 1.0D
         );
         setCorruption(tag.hasKey("Corruption") ? tag.getFloat("Corruption") : 0.0F);
+    }
+
+    private void resetToDefaults() {
+        strength = agility = vitality = intellect = willpower = 1.0D;
+        corruption = 0.0F;
     }
 
     private static double clamp(double value, double min, double max) {
@@ -81,9 +91,7 @@ public class PlayerData {
         @Override
         public void readNBT(Capability<PlayerData> capability, PlayerData instance,
                             net.minecraft.util.EnumFacing side, net.minecraft.nbt.NBTBase nbt) {
-            if (nbt instanceof NBTTagCompound) {
-                instance.deserializeNBT((NBTTagCompound) nbt);
-            }
+            if (nbt instanceof NBTTagCompound) instance.deserializeNBT((NBTTagCompound) nbt);
         }
     }
 
@@ -101,13 +109,9 @@ public class PlayerData {
         }
 
         @Override
-        public NBTTagCompound serializeNBT() {
-            return instance.serializeNBT();
-        }
+        public NBTTagCompound serializeNBT() { return instance.serializeNBT(); }
 
         @Override
-        public void deserializeNBT(NBTTagCompound nbt) {
-            instance.deserializeNBT(nbt);
-        }
+        public void deserializeNBT(NBTTagCompound nbt) { instance.deserializeNBT(nbt); }
     }
 }
