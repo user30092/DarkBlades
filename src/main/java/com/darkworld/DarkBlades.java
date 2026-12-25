@@ -1,0 +1,50 @@
+package com.darkworld;
+
+import com.darkworld.core.CommonProxy;
+import com.darkworld.core.ModConfig;
+import com.darkworld.core.PlayerData;
+import com.darkworld.core.PlayerDataEvents;
+import com.darkworld.network.NetworkHandler;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.capabilities.CapabilityManager;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.SidedProxy;
+import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventHandler;
+
+@Mod(modid = DarkBlades.MODID, name = DarkBlades.NAME, version = DarkBlades.VERSION,
+     acceptedMinecraftVersions = "[1.12.2]", acceptableRemoteVersions = "*")
+public final class DarkBlades {
+    public static final String MODID = "dark";
+    public static final String NAME = "DarkBlades";
+    public static final String VERSION = "0.1.0";
+
+    @SidedProxy(clientSide = "com.darkworld.client.ClientProxy",
+                serverSide = "com.darkworld.core.CommonProxy")
+    public static CommonProxy PROXY;
+
+    @Mod.Instance(MODID)
+    public static DarkBlades INSTANCE;
+
+    @EventHandler
+    public void preInit(FMLPreInitializationEvent event) {
+        ModConfig.load(event.getSuggestedConfigurationFile());
+        CapabilityManager.INSTANCE.register(PlayerData.class, new PlayerData.Storage(), PlayerData::new);
+        NetworkHandler.register();
+        MinecraftForge.EVENT_BUS.register(new PlayerDataEvents());
+        PROXY.preInit();
+    }
+
+    @EventHandler
+    public void init(FMLInitializationEvent event) {
+        PROXY.init();
+    }
+
+    @EventHandler
+    public void serverStarting(FMLServerStartingEvent event) {
+        // Reserved for server-side diagnostics and administrative commands.
+    }
+}
