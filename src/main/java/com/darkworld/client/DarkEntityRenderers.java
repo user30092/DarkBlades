@@ -1,6 +1,7 @@
 package com.darkworld.client;
 
 import com.darkworld.entity.EntityAshling;
+import com.darkworld.entity.EntityMarshVermin;
 import com.darkworld.entity.EntityScavenger;
 import net.minecraft.client.model.ModelZombie;
 import net.minecraft.client.renderer.entity.RenderBiped;
@@ -18,16 +19,21 @@ public final class DarkEntityRenderers {
         RenderingRegistry.registerEntityRenderingHandler(EntityScavenger.class,
                 (RenderManager manager) -> new RenderBiped<EntityScavenger>(
                         manager, new ModelZombie(), 0.5F) {
-                    @Override
-                    protected ResourceLocation getEntityTexture(EntityScavenger entity) {
+                    @Override protected ResourceLocation getEntityTexture(EntityScavenger entity) {
                         return TEMPORARY_TEXTURE;
                     }
                 });
         RenderingRegistry.registerEntityRenderingHandler(EntityAshling.class,
                 (RenderManager manager) -> new RenderBiped<EntityAshling>(
                         manager, new ModelZombie(), 0.35F) {
-                    @Override
-                    protected ResourceLocation getEntityTexture(EntityAshling entity) {
+                    @Override protected ResourceLocation getEntityTexture(EntityAshling entity) {
+                        return TEMPORARY_TEXTURE;
+                    }
+                });
+        RenderingRegistry.registerEntityRenderingHandler(EntityMarshVermin.class,
+                (RenderManager manager) -> new RenderBiped<EntityMarshVermin>(
+                        manager, new ModelZombie(), 0.3F) {
+                    @Override protected ResourceLocation getEntityTexture(EntityMarshVermin entity) {
                         return TEMPORARY_TEXTURE;
                     }
                 });

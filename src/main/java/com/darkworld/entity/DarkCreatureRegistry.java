@@ -15,6 +15,7 @@ import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 public final class DarkCreatureRegistry {
     private static final int SCAVENGER_ID = 1;
     private static final int ASHLING_ID = 2;
+    private static final int MARSH_VERMIN_ID = 3;
     private static boolean spawnsRegistered;
 
     private DarkCreatureRegistry() { }
@@ -31,17 +32,22 @@ public final class DarkCreatureRegistry {
                         .entity(EntityAshling.class)
                         .id(new ResourceLocation(DarkBlades.MODID, "ashling"), ASHLING_ID)
                         .name("ashling").tracker(64, 3, true)
-                        .egg(0x51483E, 0xD17B3D).build()
+                        .egg(0x51483E, 0xD17B3D).build(),
+                EntityEntryBuilder.<EntityMarshVermin>create()
+                        .entity(EntityMarshVermin.class)
+                        .id(new ResourceLocation(DarkBlades.MODID, "marsh_vermin"), MARSH_VERMIN_ID)
+                        .name("marsh_vermin").tracker(64, 3, true)
+                        .egg(0x293A32, 0x8B7650).build()
         );
     }
 
-    /** Called after biome registration; entries are intentionally uncommon and small-group. */
     public static void registerSpawns() {
         if (spawnsRegistered) return;
         addScavenger(DarkBiomes.DEAD_FOREST, 9);
         addScavenger(DarkBiomes.ANCIENT_THICKET, 6);
         addScavenger(DarkBiomes.FORGOTTEN_PLAINS, 3);
         addAshling(DarkBiomes.ASHEN_WASTES, 8);
+        addMarshVermin(DarkBiomes.BLACK_MARSH, 7);
         spawnsRegistered = true;
     }
 
@@ -53,5 +59,10 @@ public final class DarkCreatureRegistry {
     private static void addAshling(Biome biome, int weight) {
         biome.getSpawnableList(EnumCreatureType.MONSTER)
                 .add(new Biome.SpawnListEntry(EntityAshling.class, weight, 2, 3));
+    }
+
+    private static void addMarshVermin(Biome biome, int weight) {
+        biome.getSpawnableList(EnumCreatureType.MONSTER)
+                .add(new Biome.SpawnListEntry(EntityMarshVermin.class, weight, 1, 2));
     }
 }

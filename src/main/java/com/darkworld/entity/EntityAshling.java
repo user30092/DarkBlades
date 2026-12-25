@@ -11,6 +11,11 @@ public final class EntityAshling extends EntityScavenger {
         setSize(0.48F, 1.45F);
     }
 
+    @Override protected double getCombatMoveSpeed() { return 1.05D; }
+    @Override protected int getAttackWindupTicks() { return 15; }
+    @Override protected int getAttackRecoveryTicks() { return 28; }
+    @Override protected double getCombatChaseRange() { return 16.0D; }
+
     @Override
     protected void applyEntityAttributes() {
         super.applyEntityAttributes();
