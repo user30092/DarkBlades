@@ -38,7 +38,7 @@
 
 ## Remaining implementation
 - Dedicated terrain, vegetation and structure textures.
-- Biome transition blending and surface strata.
+- Surface transition bands at regional borders; deeper surface strata remain outstanding.
 - Multi-chunk fortifications and settlement-to-settlement road links.
 - Better structure distribution tuning and biome-specific loot.
 - Runtime diagnostics, fresh-world generation tests and profiling.
