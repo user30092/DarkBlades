@@ -22,7 +22,7 @@ item.dark.rusted_sword.name=Ржавый меч
 item.dark.heavy_cleaver.name=Тяжёлый тесак
 key.dark.dodge=Уклонение
 
-message.dark.npc.trade_hint.trader=Красться — поговорить. Принесите 2 гнилые плоти за хлеб.
+message.dark.npc.trade_hint.trader=Присесть — поговорить. Принесите 2 гнилые плоти за хлеб.
 message.dark.npc.trade_hint.blacksmith=Красться — поговорить. Принесите 4 железных слитка за ржавый меч.
 message.dark.npc.trade_hint.ash_keeper=Красться — поговорить. Принесите Пепельное ядро за очищающий тоник.
 message.dark.npc.trade.trader=Выживший забирает гнилую плоть и отдаёт вам хлеб.
