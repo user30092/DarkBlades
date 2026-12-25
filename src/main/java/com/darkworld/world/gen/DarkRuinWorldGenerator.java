@@ -27,8 +27,8 @@ public final class DarkRuinWorldGenerator implements IWorldGenerator {
                          IChunkGenerator chunkGenerator, IChunkProvider chunkProvider) {
         if (world.isRemote || world.provider.getDimension() != 0) return;
 
-        int x = chunkX * 16 + 8 + random.nextInt(16);
-        int z = chunkZ * 16 + 8 + random.nextInt(16);
+        int x = chunkX * 16 + 3 + random.nextInt(10);
+        int z = chunkZ * 16 + 3 + random.nextInt(10);
         BlockPos surface = world.getHeight(new BlockPos(x, 0, z));
         Biome biome = world.getBiome(surface);
 
