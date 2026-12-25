@@ -7,3 +7,6 @@ message.dark.corruption.high=Порча подавляет ваши чувств
 message.dark.corruption.critical=Критическая порча ослабляет ваше тело.
 message.dark.corruption.cleansed=Тоник очищает часть порчи.
 item.dark.cleansing_tonic.name=Очищающий тоник
+item.dark.scavenger_knife.name=Нож падальщика
+item.dark.rusted_sword.name=Ржавый меч
+item.dark.heavy_cleaver.name=Тяжёлый тесак
