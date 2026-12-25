@@ -1,11 +1,16 @@
 package com.darkworld.entity;
 
+import com.darkworld.item.DarkItems;
+import com.darkworld.item.DarkWeaponItems;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityAIWatchClosest;
 import net.minecraft.entity.ai.EntityAILookIdle;
 import net.minecraft.entity.ai.EntityAIWander;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
@@ -45,8 +50,64 @@ public class EntitySettlementNPC extends EntityCreature {
     @Override
     public boolean processInteract(EntityPlayer player, EnumHand hand) {
         if (world.isRemote) return true;
-        player.sendMessage(new TextComponentTranslation("message.dark.npc." + profession.getKey()));
+        if (player.isSneaking()) {
+            player.sendMessage(new TextComponentTranslation("message.dark.npc." + profession.getKey()));
+            return true;
+        }
+        if (!tryTrade(player)) {
+            player.sendMessage(new TextComponentTranslation("message.dark.npc.trade_hint." + profession.getKey()));
+        }
         return true;
+    }
+
+    private boolean tryTrade(EntityPlayer player) {
+        switch (profession) {
+            case TRADER:
+                return exchange(player, Items.ROTTEN_FLESH, 2, Items.BREAD, 1,
+                        "message.dark.npc.trade.trader");
+            case BLACKSMITH:
+                return exchange(player, Items.IRON_INGOT, 4, DarkWeaponItems.RUSTED_SWORD, 1,
+                        "message.dark.npc.trade.blacksmith");
+            case ASH_KEEPER:
+                return exchange(player, DarkItems.ASHEN_CORE, 1, DarkItems.CLEANSING_TONIC, 1,
+                        "message.dark.npc.trade.ash_keeper");
+            default:
+                return false;
+        }
+    }
+
+    private boolean exchange(EntityPlayer player, Item payment, int paymentCount,
+                             Item reward, int rewardCount, String messageKey) {
+        if (!hasItems(player, payment, paymentCount)) return false;
+        removeItems(player, payment, paymentCount);
+        ItemStack result = new ItemStack(reward, rewardCount);
+        if (!player.inventory.addItemStackToInventory(result)) {
+            player.dropItem(result, false);
+        }
+        player.inventoryContainer.detectAndSendChanges();
+        player.sendMessage(new TextComponentTranslation(messageKey));
+        return true;
+    }
+
+    private boolean hasItems(EntityPlayer player, Item item, int count) {
+        int found = 0;
+        for (ItemStack stack : player.inventory.mainInventory) {
+            if (!stack.isEmpty() && stack.getItem() == item) found += stack.getCount();
+            if (found >= count) return true;
+        }
+        return false;
+    }
+
+    private void removeItems(EntityPlayer player, Item item, int count) {
+        int remaining = count;
+        for (int slot = 0; slot < player.inventory.mainInventory.size() && remaining > 0; slot++) {
+            ItemStack stack = player.inventory.mainInventory.get(slot);
+            if (stack.isEmpty() || stack.getItem() != item) continue;
+            int taken = Math.min(remaining, stack.getCount());
+            stack.shrink(taken);
+            remaining -= taken;
+            if (stack.isEmpty()) player.inventory.mainInventory.set(slot, ItemStack.EMPTY);
+        }
     }
 
     @Override
