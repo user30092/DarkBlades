@@ -4,10 +4,10 @@
 
 ## Biomes
 - Dead Forest — dead soil, branching dead trees, dead bushes, ruins and watchtowers.
-- Black Marsh — marsh mud and sparse trees.
+- Black Marsh — marsh mud, sparse trees and occasional wooden crossings over existing channels.
 - Ashen Wastes — ashstone ground and ashstone outcrops.
 - Forgotten Plains — open grassland, abandoned hamlets and gravel tracks.
-- Cursed Mountains — darkstone terrain, boulder clusters, crypts and watchtowers.
+- Cursed Mountains — darkstone terrain, boulder clusters, crypts, watchtowers and rare fortresses.
 - Frostlands — froststone ground, packed-ice spires and isolated shrines.
 - Ancient Thicket — dead soil, dense leafy trees, shrines and abandoned hamlets.
 
@@ -38,11 +38,13 @@
 - Abandoned hamlets with three huts in Forgotten Plains and Ancient Thicket.
 - Ancient shrines in Ancient Thicket and Frostlands.
 - Watchtowers in Dead Forest, Forgotten Plains and Cursed Mountains.
-- Separate ruin and crypt loot tables; new landmarks reuse the ruin loot table pending dedicated loot balancing.
-- Every structure validates biome continuity, ground support, slope and vertical clearance before placement. New hamlets, shrines and towers are constrained to the candidate chunk.
+- Wooden bridges can cross existing shallow Black Marsh channels.
+- Rare compact fortresses can appear in Cursed Mountains and Ashen Wastes.
+- Separate ruin and crypt loot tables; new landmarks reuse existing tables pending dedicated loot balancing.
+- Structures validate biome continuity, ground support, slope and vertical clearance. New hamlets, shrines, towers and fortresses are constrained to their candidate chunk.
 
 ## Remaining implementation
-- Add bridges and larger fortifications with multi-chunk placement coordination.
+- Add multi-chunk fortifications and settlement-to-settlement road links.
 - Add dedicated terrain and vegetation textures; current block models still use transitional vanilla textures.
 - Add biome transition blending and surface strata.
 - Add structure spacing/overlap arbitration and weighted regional landmark density.

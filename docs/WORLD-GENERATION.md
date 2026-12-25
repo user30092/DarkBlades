@@ -9,16 +9,17 @@ Seven biomes are registered. Five native terrain blocks are available: Dead Soil
 ## Natural features
 Dead Forest has branching dead trees and dead bushes; Ancient Thicket has leafy trees; Black Marsh has sparse trees; Ashen Wastes and Cursed Mountains have matching boulder clusters; Frostlands have packed-ice spires; Forgotten Plains have sparse grass tufts.
 
-## Roads
-Forgotten Plains chunks can receive a chunk-aligned, three-block-wide gravel track. The path is placed only where the local surface remains in Forgotten Plains.
+## Roads and crossings
+Forgotten Plains chunks can receive a chunk-aligned, three-block-wide gravel track. Black Marsh chunks can receive a short spruce bridge when a shallow water channel and stable banks already exist. Bridges do not create or redirect waterways and remain inside their candidate chunk.
 
 ## Structures and loot
-- Small 7x7 stone ruins may appear in Dead Forest, Forgotten Plains and Ancient Thicket. Their full footprint is validated before placement and remains inside one chunk. Chests use dark:chests/ruins.
-- Compact crypt landmarks may appear in Dead Forest and Cursed Mountains. They use a 5x5 footprint and a separate dark:chests/crypt loot table.
+- Small 7x7 stone ruins in Dead Forest, Forgotten Plains and Ancient Thicket use dark:chests/ruins.
+- Compact crypt landmarks in Dead Forest and Cursed Mountains use dark:chests/crypt.
 - Abandoned hamlets contain three small huts, a central gravel square and a loot chest. They generate in Forgotten Plains and Ancient Thicket.
 - Ancient shrines appear in Ancient Thicket and Frostlands; watchtowers appear in Dead Forest, Forgotten Plains and Cursed Mountains.
-- New structures validate local biome continuity, terrain slope, ground support and clearance before placement. Their footprints stay within the candidate chunk.
-- Hamlet, shrine and tower chests currently reuse dark:chests/ruins.
+- Rare compact fortresses appear in Cursed Mountains and Ashen Wastes.
+- Hamlet, shrine, tower and fortress chests currently reuse one of the existing loot tables pending balancing.
+- New structures validate local biome continuity, terrain slope, ground support and clearance. Their footprints stay within the candidate chunk.
 
 ## Remaining Phase 02 work
-Bridges and multi-chunk fortifications, dedicated terrain/vegetation textures, regional transition blending, structure spacing arbitration and in-game validation remain.
+Dedicated terrain/vegetation textures, regional transition blending, multi-chunk fortifications and road links, structure spacing arbitration, and in-game validation remain.
