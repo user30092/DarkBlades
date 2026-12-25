@@ -5,6 +5,7 @@ import com.darkworld.core.ModConfig;
 import com.darkworld.core.PlayerData;
 import com.darkworld.core.PlayerDataEvents;
 import com.darkworld.environment.DarkEnvironmentEvents;
+import com.darkworld.environment.DarkWeatherEvents;
 import com.darkworld.network.NetworkHandler;
 import com.darkworld.world.DarkWorldType;
 import com.darkworld.world.biome.DarkBiomes;
@@ -33,6 +34,7 @@ public final class DarkBlades {
         NetworkHandler.register();
         MinecraftForge.EVENT_BUS.register(new PlayerDataEvents());
         MinecraftForge.EVENT_BUS.register(new DarkEnvironmentEvents());
+        MinecraftForge.EVENT_BUS.register(new DarkWeatherEvents());
         PROXY.preInit();
     }
     @EventHandler public void init(FMLInitializationEvent event) {
