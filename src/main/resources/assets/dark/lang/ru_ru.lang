@@ -1,0 +1,6 @@
+tile.dark.dead_soil.name=Мёртвая почва
+tile.dark.marsh_mud.name=Болотная грязь
+tile.dark.ashstone.name=Пепельный камень
+tile.dark.froststone.name=Морозный камень
+tile.dark.darkstone.name=Тёмный камень
+generator.darkblades=DarkBlades

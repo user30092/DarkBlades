@@ -13,7 +13,7 @@ A deterministic surface-only transition pass samples cardinal neighboring region
 Dead Forest has branching dead trees and dead bushes; Ancient Thicket has leafy trees; Black Marsh has sparse trees; Ashen Wastes and Cursed Mountains have matching boulder clusters; Frostlands have packed-ice spires; Forgotten Plains have sparse grass tufts.
 
 ## Roads and crossings
-Forgotten Plains chunks can receive a chunk-aligned, three-block-wide gravel track. Black Marsh chunks can receive a short spruce bridge when a shallow water channel and stable banks already exist. Bridges do not create or redirect waterways and remain inside their candidate chunk.
+Forgotten Plains receive a seed-aligned grid of three-block-wide gravel routes. Route coordinates are derived from absolute world coordinates, so paths remain continuous across chunk borders and intersect at deterministic junctions; they stop naturally at biome boundaries. Black Marsh chunks can receive a short spruce bridge when a shallow water channel and stable banks already exist. Bridges do not create or redirect waterways and remain inside their candidate chunk.
 
 ## Structures, spacing and loot
 - Small 7x7 stone ruins in Dead Forest, Forgotten Plains and Ancient Thicket use dark:chests/ruins.

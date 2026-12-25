@@ -27,7 +27,7 @@
 - Black Marsh: sparse trees and occasional shallow-channel bridges.
 - Ashen Wastes and Cursed Mountains: matching rock outcrops.
 - Frostlands: packed-ice spires.
-- Forgotten Plains: sparse grass tufts and gravel tracks.
+- Forgotten Plains: sparse grass tufts and a seed-aligned, chunk-continuous gravel road grid.
 
 ## Structures and exploration
 - Small ruins, crypts, abandoned hamlets, shrines, watchtowers and rare compact fortresses.
