@@ -22,7 +22,7 @@ public final class DarkLandmarkWorldGenerator implements IWorldGenerator {
  private static final IBlockState DARK=Blocks.NETHER_BRICK.getDefaultState();
 
  @Override public void generate(Random random,int chunkX,int chunkZ,World world,IChunkGenerator generator,IChunkProvider provider){
-  if(world.isRemote||world.provider.getDimension()!=0||random.nextInt(100)>=7)return;
+  if(world.isRemote||world.provider.getDimension()!=0||!DarkStructurePlacement.isCandidate(world,chunkX,chunkZ,3)||random.nextInt(100)>=7)return;
   int x=chunkX*16+4,z=chunkZ*16+4;
   BlockPos sample=new BlockPos(x+3,0,z+3);
   BlockPos surface=world.getHeight(sample);

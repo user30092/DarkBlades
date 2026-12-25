@@ -22,7 +22,7 @@ public final class DarkFortressWorldGenerator implements IWorldGenerator {
  private static final IBlockState TRIM=Blocks.NETHER_BRICK.getDefaultState();
 
  @Override public void generate(Random random,int chunkX,int chunkZ,World world,IChunkGenerator generator,IChunkProvider provider){
-  if(world.isRemote||world.provider.getDimension()!=0||random.nextInt(100)>=2)return;
+  if(world.isRemote||world.provider.getDimension()!=0||!DarkStructurePlacement.isCandidate(world,chunkX,chunkZ,4)||random.nextInt(100)>=2)return;
   int x=chunkX*16+2,z=chunkZ*16+2;
   BlockPos center=world.getHeight(new BlockPos(x+6,0,z+6));
   Biome biome=world.getBiome(center);
@@ -55,7 +55,7 @@ public final class DarkFortressWorldGenerator implements IWorldGenerator {
    BlockPos top=world.getHeight(new BlockPos(x+dx,0,z+dz));
    if(Math.abs(top.getY()-y)>2||world.getBiome(top)!=biome)return false;
    IBlockState ground=world.getBlockState(top.down());
-   if(ground.getBlock()!=Blocks.STONE&&ground.getBlock()!=DarkBlocks.DARKSTONE&&ground.getBlock()!=DarkBlocks.ASHSTONE.getBlock())return false;
+   if(ground.getBlock()!=Blocks.STONE&&ground.getBlock()!=DarkBlocks.DARKSTONE&&ground.getBlock()!=DarkBlocks.ASHSTONE)return false;
    for(int dy=0;dy<9;dy++)if(!world.isAirBlock(top.up(dy)))return false;
   }
   return true;

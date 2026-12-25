@@ -16,7 +16,7 @@ public final class DarkRuinWorldGenerator implements IWorldGenerator {
  private static final IBlockState FLOOR=Blocks.STONEBRICK.getDefaultState(),WALL=Blocks.MOSSY_COBBLESTONE.getDefaultState(),PILLAR=Blocks.COBBLESTONE.getDefaultState(),ALTAR=Blocks.STONEBRICK.getDefaultState();
  private static final ResourceLocation RUIN_LOOT=new ResourceLocation("dark","chests/ruins");
  @Override public void generate(Random r,int cx,int cz,World w,IChunkGenerator cg,IChunkProvider cp){
-  if(w.isRemote||w.provider.getDimension()!=0)return;
+  if(w.isRemote||w.provider.getDimension()!=0||!DarkStructurePlacement.isCandidate(w,cx,cz,0))return;
   int x=cx*16+3+r.nextInt(10),z=cz*16+3+r.nextInt(10);BlockPos surface=w.getHeight(new BlockPos(x,0,z));Biome biome=w.getBiome(surface);
   if((biome!=DarkBiomes.DEAD_FOREST&&biome!=DarkBiomes.FORGOTTEN_PLAINS&&biome!=DarkBiomes.ANCIENT_THICKET)||r.nextInt(100)>=9)return;
   int rad=3,y=surface.getY();if(y<2||y>w.getActualHeight()-8)return;

@@ -19,7 +19,7 @@ public final class DarkCryptWorldGenerator implements IWorldGenerator {
  private static final IBlockState BRICK=Blocks.STONEBRICK.getDefaultState();
  private static final IBlockState MOSS=Blocks.MOSSY_COBBLESTONE.getDefaultState();
  @Override public void generate(Random r,int cx,int cz,World w,IChunkGenerator cg,IChunkProvider cp){
-  if(w.isRemote||w.provider.getDimension()!=0)return;
+  if(w.isRemote||w.provider.getDimension()!=0||!DarkStructurePlacement.isCandidate(w,cx,cz,1))return;
   int x=cx*16+5+r.nextInt(6),z=cz*16+5+r.nextInt(6);
   BlockPos top=w.getHeight(new BlockPos(x,0,z));Biome biome=w.getBiome(top);
   if((biome!=DarkBiomes.DEAD_FOREST&&biome!=DarkBiomes.CURSED_MOUNTAINS)||r.nextInt(100)>=5)return;

@@ -23,7 +23,7 @@ public final class DarkSettlementWorldGenerator implements IWorldGenerator {
  private static final IBlockState ROOF=Blocks.SPRUCE_PLANKS.getDefaultState();
 
  @Override public void generate(Random random,int chunkX,int chunkZ,World world,IChunkGenerator generator,IChunkProvider provider){
-  if(world.isRemote||world.provider.getDimension()!=0||random.nextInt(100)>=3)return;
+  if(world.isRemote||world.provider.getDimension()!=0||!DarkStructurePlacement.isCandidate(world,chunkX,chunkZ,2)||random.nextInt(100)>=3)return;
   int x=chunkX*16+2,z=chunkZ*16+2;
   BlockPos center=new BlockPos(x+6,0,z+6);
   Biome biome=world.getBiome(world.getHeight(center));
