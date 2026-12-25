@@ -11,6 +11,7 @@ public final class DarkWorldGeneration {
     public static void register() {
         if (registered) return;
         GameRegistry.registerWorldGenerator(new DarkNaturalWorldGenerator(), 20);
+        GameRegistry.registerWorldGenerator(new DarkRuinWorldGenerator(), 30);
         registered = true;
     }
 }
