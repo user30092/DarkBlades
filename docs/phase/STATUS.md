@@ -6,7 +6,7 @@ Last updated: 2026-12-25
 |---|---|---|
 | 00 — Foundation | Implemented; validation pending | ForgeGradle 3.x / Gradle 5.6.4 / Java 8 foundation and CI workflow are in place. |
 | 01 — Core | In progress | Versioned player Capability, shared world state, stamina/mana, XP/levels/skill points and client snapshots implemented. Runtime and dedicated-server validation deferred until phase coding is complete. |
-| 02 — World | In progress | Seven biomes, selectable DarkBlades world type, seed-based regional Voronoi biome provider, five native terrain blocks, blockstates/models, biome-specific trees/boulders/ice/grass, chunk-aligned plains tracks, stone ruins and crypts with separate loot tables. More structures, dedicated textures, spacing controls and runtime validation remain. |
+| 02 — World | In progress | Seven biomes, selectable DarkBlades world type, seed-based regional Voronoi provider, five terrain blocks, natural biome features, gravel tracks, ruins, crypts, abandoned hamlets, shrines and watchtowers with loot chests. Bridges, multi-chunk fortifications, dedicated art, transition blending, spacing arbitration and runtime validation remain. |
 | 03 — Environment | Not started | — |
 | 04 — Combat & Progression | Not started | — |
 | 05 — Creatures & Bosses | Not started | — |

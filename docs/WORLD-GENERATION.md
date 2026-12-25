@@ -15,7 +15,10 @@ Forgotten Plains chunks can receive a chunk-aligned, three-block-wide gravel tra
 ## Structures and loot
 - Small 7x7 stone ruins may appear in Dead Forest, Forgotten Plains and Ancient Thicket. Their full footprint is validated before placement and remains inside one chunk. Chests use dark:chests/ruins.
 - Compact crypt landmarks may appear in Dead Forest and Cursed Mountains. They use a 5x5 footprint and a separate dark:chests/crypt loot table.
-- Both generators validate biome continuity, near-level terrain, supported ground and vertical clearance before placing blocks.
+- Abandoned hamlets contain three small huts, a central gravel square and a loot chest. They generate in Forgotten Plains and Ancient Thicket.
+- Ancient shrines appear in Ancient Thicket and Frostlands; watchtowers appear in Dead Forest, Forgotten Plains and Cursed Mountains.
+- New structures validate local biome continuity, terrain slope, ground support and clearance before placement. Their footprints stay within the candidate chunk.
+- Hamlet, shrine and tower chests currently reuse dark:chests/ruins.
 
 ## Remaining Phase 02 work
-Villages, shrines, bridges, fortresses, dedicated terrain textures, more road links, structure spacing controls and in-game validation remain.
+Bridges and multi-chunk fortifications, dedicated terrain/vegetation textures, regional transition blending, structure spacing arbitration and in-game validation remain.
