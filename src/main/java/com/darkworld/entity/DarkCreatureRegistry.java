@@ -13,31 +13,25 @@ import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 
 @Mod.EventBusSubscriber(modid = DarkBlades.MODID)
 public final class DarkCreatureRegistry {
-    private static final int SCAVENGER_ID = 1;
-    private static final int ASHLING_ID = 2;
-    private static final int MARSH_VERMIN_ID = 3;
+    private static final int SCAVENGER_ID = 1, ASHLING_ID = 2, MARSH_VERMIN_ID = 3, SETTLEMENT_NPC_ID = 4;
     private static boolean spawnsRegistered;
-
     private DarkCreatureRegistry() { }
 
     @SubscribeEvent
     public static void registerEntities(RegistryEvent.Register<EntityEntry> event) {
         event.getRegistry().registerAll(
-                EntityEntryBuilder.<EntityScavenger>create()
-                        .entity(EntityScavenger.class)
+                EntityEntryBuilder.<EntityScavenger>create().entity(EntityScavenger.class)
                         .id(new ResourceLocation(DarkBlades.MODID, "scavenger"), SCAVENGER_ID)
-                        .name("scavenger").tracker(64, 3, true)
-                        .egg(0x51483E, 0xA18A69).build(),
-                EntityEntryBuilder.<EntityAshling>create()
-                        .entity(EntityAshling.class)
+                        .name("scavenger").tracker(64, 3, true).egg(0x51483E, 0xA18A69).build(),
+                EntityEntryBuilder.<EntityAshling>create().entity(EntityAshling.class)
                         .id(new ResourceLocation(DarkBlades.MODID, "ashling"), ASHLING_ID)
-                        .name("ashling").tracker(64, 3, true)
-                        .egg(0x51483E, 0xD17B3D).build(),
-                EntityEntryBuilder.<EntityMarshVermin>create()
-                        .entity(EntityMarshVermin.class)
+                        .name("ashling").tracker(64, 3, true).egg(0x51483E, 0xD17B3D).build(),
+                EntityEntryBuilder.<EntityMarshVermin>create().entity(EntityMarshVermin.class)
                         .id(new ResourceLocation(DarkBlades.MODID, "marsh_vermin"), MARSH_VERMIN_ID)
-                        .name("marsh_vermin").tracker(64, 3, true)
-                        .egg(0x293A32, 0x8B7650).build()
+                        .name("marsh_vermin").tracker(64, 3, true).egg(0x293A32, 0x8B7650).build(),
+                EntityEntryBuilder.<EntitySettlementNPC>create().entity(EntitySettlementNPC.class)
+                        .id(new ResourceLocation(DarkBlades.MODID, "settlement_npc"), SETTLEMENT_NPC_ID)
+                        .name("settlement_npc").tracker(80, 3, true).egg(0xC6A77B, 0x51483E).build()
         );
     }
 
@@ -50,19 +44,13 @@ public final class DarkCreatureRegistry {
         addMarshVermin(DarkBiomes.BLACK_MARSH, 7);
         spawnsRegistered = true;
     }
-
     private static void addScavenger(Biome biome, int weight) {
-        biome.getSpawnableList(EnumCreatureType.MONSTER)
-                .add(new Biome.SpawnListEntry(EntityScavenger.class, weight, 1, 2));
+        biome.getSpawnableList(EnumCreatureType.MONSTER).add(new Biome.SpawnListEntry(EntityScavenger.class, weight, 1, 2));
     }
-
     private static void addAshling(Biome biome, int weight) {
-        biome.getSpawnableList(EnumCreatureType.MONSTER)
-                .add(new Biome.SpawnListEntry(EntityAshling.class, weight, 2, 3));
+        biome.getSpawnableList(EnumCreatureType.MONSTER).add(new Biome.SpawnListEntry(EntityAshling.class, weight, 2, 3));
     }
-
     private static void addMarshVermin(Biome biome, int weight) {
-        biome.getSpawnableList(EnumCreatureType.MONSTER)
-                .add(new Biome.SpawnListEntry(EntityMarshVermin.class, weight, 1, 2));
+        biome.getSpawnableList(EnumCreatureType.MONSTER).add(new Biome.SpawnListEntry(EntityMarshVermin.class, weight, 1, 2));
     }
 }
