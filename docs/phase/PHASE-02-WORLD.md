@@ -18,8 +18,9 @@
 
 ## Native terrain materials and strata
 - Dead Soil, Marsh Mud, Ashstone, Froststone and Darkstone.
-- ItemBlock entries and model/blockstate resources with original base textures.
-- Deterministic per-column surface caps and 2–5 block shallow filler strata for non-plains DarkBlades biomes.
+- ItemBlock entries, explicit client inventory-model bindings, blockstates and original base textures.
+- Deterministic per-column surface caps and 2–5 block shallow filler strata for non-plains biomes.
+- Seeded underground geology deposits reinforce the Ashen Wastes, Cursed Mountains, Dead Forest, Frostlands and Black Marsh palettes.
 - Plains retain their grass surface for visual contrast and settlement placement.
 
 ## Natural generation
@@ -29,13 +30,14 @@
 - Ashen Wastes and Cursed Mountains: matching rock outcrops and sparse dry vegetation.
 - Frostlands: packed-ice spires and sparse snow cover.
 - Forgotten Plains: grass tufts, occasional flowers and a seed-aligned, chunk-continuous gravel road grid.
+- Large tree candidates use a two-block chunk margin; all natural-feature passes write only to their owning chunk.
 
 ## Structures and exploration
-- Small ruins, crypts, abandoned hamlets, shrines, watchtowers and rare compact fortresses.
+- Small partially collapsed ruins, crypts, abandoned hamlets, shrines, watchtowers and rare compact fortresses.
 - Ruins, crypts, hamlets, shrines, watchtowers and fortresses have separate loot tables with distinct reward profiles.
 - Major structures share deterministic 3x3-chunk spacing arbitration and a single structure slot per winning chunk.
 - Candidate sites validate biome continuity, ground support, slope and vertical clearance.
-- Structure footprints remain within their candidate chunk; roads and biome-region transitions are generated from absolute coordinates and remain continuous across chunk borders.
+- Structure footprints remain within their candidate chunk; roads and biome-region transitions are continuous across chunk borders.
 
 ## Phase completion gates
 - New worlds expose the DarkBlades world preset and all seven biomes.
