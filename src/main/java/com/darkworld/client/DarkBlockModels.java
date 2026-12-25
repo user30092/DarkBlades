@@ -20,8 +20,9 @@ public final class DarkBlockModels {
         register(DarkBlocks.DEAD_SOIL); register(DarkBlocks.MARSH_MUD); register(DarkBlocks.ASHSTONE);
         register(DarkBlocks.FROSTSTONE); register(DarkBlocks.DARKSTONE); register(DarkBlocks.RUIN_BRICK);
         registerItem(DarkItems.CLEANSING_TONIC); registerItem(DarkItems.ASHEN_CORE);
-        registerItem(DarkItems.WARD_CHARM); registerItem(DarkWeaponItems.SCAVENGER_KNIFE);
-        registerItem(DarkWeaponItems.RUSTED_SWORD); registerItem(DarkWeaponItems.HEAVY_CLEAVER);
+        registerItem(DarkItems.ANCIENT_SEAL); registerItem(DarkItems.WARD_CHARM);
+        registerItem(DarkWeaponItems.SCAVENGER_KNIFE); registerItem(DarkWeaponItems.RUSTED_SWORD);
+        registerItem(DarkWeaponItems.HEAVY_CLEAVER); registerItem(DarkWeaponItems.OATHBREAKER);
     }
     private static void register(Block block) {
         Item item = Item.getItemFromBlock(block); if (item != null) registerItem(item);

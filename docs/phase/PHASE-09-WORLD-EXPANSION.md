@@ -42,7 +42,11 @@
 - Контент поздней игры имеет проверяемые рецепты, источники и награды.
 - Баланс не требует обязательного бесконечного повторения одной активности.
 
-
 ## Settlement inhabitants
+Hamlet generation may place one persistent NPC at the central hut. The spawn is decided by the chunk generation random source, and the NPC stores its profession in entity NBT.
 
-Hamlet generation may place one persistent NPC at the central hut. The spawn is decided by the chunk generation random source, and the NPC stores its profession in entity NBT. This avoids client-side or per-tick spawning and preserves empty abandoned settlements as the common result.
+## Relic progression
+- Ancient Seal is a rare relic found in crypt, shrine, and fortress chest loot.
+- Oathbreaker is a high-tier diamond-material weapon with a deliberately expensive stamina profile and slower recovery.
+- Its shaped recipe requires an Ancient Seal, two diamonds, two iron ingots, and two sticks, gating it behind exploration.
+- Both items have localized names and inventory models.
