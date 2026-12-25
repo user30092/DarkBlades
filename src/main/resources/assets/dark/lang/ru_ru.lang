@@ -1,7 +1,7 @@
-tile.dark.dead_soil.name=Мёртвая почва
-tile.dark.marsh_mud.name=Болотная грязь
-tile.dark.ashstone.name=Пепельный камень
-tile.dark.froststone.name=Морозный камень
-tile.dark.darkstone.name=Тёмный камень
-tile.dark.ruin_brick.name=Кирпич руин
-generator.darkblades=DarkBlades
+message.dark.temperature.cold_severe=Сильный холод замедляет движения.
+message.dark.temperature.cold_warning=Вы опасно замерзаете. Найдите укрытие или источник тепла.
+message.dark.temperature.heat_severe=Жара лишает вас сил.
+message.dark.temperature.heat_warning=Жара становится опасной. Найдите тень или прохладу.
+message.dark.corruption.rising=Вы чувствуете, как порча проникает в вас.
+message.dark.corruption.high=Порча подавляет ваши чувства.
+message.dark.corruption.critical=Критическая порча ослабляет ваше тело.

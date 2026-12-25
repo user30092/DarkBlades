@@ -1,7 +1,7 @@
-tile.dark.dead_soil.name=Dead Soil
-tile.dark.marsh_mud.name=Marsh Mud
-tile.dark.ashstone.name=Ashstone
-tile.dark.froststone.name=Froststone
-tile.dark.darkstone.name=Darkstone
-tile.dark.ruin_brick.name=Ruin Brick
-generator.darkblades=DarkBlades
+message.dark.temperature.cold_severe=Severe cold is slowing your movements.
+message.dark.temperature.cold_warning=You are getting dangerously cold. Find shelter or warmth.
+message.dark.temperature.heat_severe=The heat is draining your strength.
+message.dark.temperature.heat_warning=The heat is becoming dangerous. Seek shade or cooler air.
+message.dark.corruption.rising=You feel corruption taking hold.
+message.dark.corruption.high=The corruption is overwhelming your senses.
+message.dark.corruption.critical=Critical corruption weakens your body.
