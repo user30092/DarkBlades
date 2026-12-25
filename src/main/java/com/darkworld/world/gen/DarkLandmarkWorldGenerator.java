@@ -77,10 +77,8 @@ public final class DarkLandmarkWorldGenerator implements IWorldGenerator {
   }
   for(int dx=1;dx<=5;dx++)for(int dz=1;dz<=5;dz++)
    if(dx==1||dx==5||dz==1||dz==5)w.setBlockState(new BlockPos(x+dx,y+6,z+dz),DARK,2);
-  for(int level=1;level<=4;level++){
-   w.setBlockState(new BlockPos(x+3,y+level,z+1),Blocks.LADDER.getDefaultState(),2);
-   w.setBlockState(new BlockPos(x+3,y+level,z+2),Blocks.LADDER.getDefaultState(),2);
-  }
+  for(int level=1;level<=5;level++)w.setBlockState(new BlockPos(x+3,y+level,z+3),STONE,2);
+  for(int level=1;level<=4;level++)w.setBlockState(new BlockPos(x+3,y+level,z+2),Blocks.LADDER.getDefaultState(),2);
   w.setBlockState(new BlockPos(x+3,y+5,z+3),Blocks.TORCH.getDefaultState(),2);
   BlockPos chest=new BlockPos(x+4,y+1,z+4);
   w.setBlockState(chest,Blocks.CHEST.getDefaultState(),2);

@@ -55,7 +55,7 @@ public final class DarkFortressWorldGenerator implements IWorldGenerator {
    BlockPos top=world.getHeight(new BlockPos(x+dx,0,z+dz));
    if(Math.abs(top.getY()-y)>2||world.getBiome(top)!=biome)return false;
    IBlockState ground=world.getBlockState(top.down());
-   if(ground.getBlock()!=Blocks.STONE&&ground.getBlock()!=DarkBlocks.DARKSTONE.getBlock()&&ground.getBlock()!=DarkBlocks.ASHSTONE.getBlock())return false;
+   if(ground.getBlock()!=Blocks.STONE&&ground.getBlock()!=DarkBlocks.DARKSTONE&&ground.getBlock()!=DarkBlocks.ASHSTONE.getBlock())return false;
    for(int dy=0;dy<9;dy++)if(!world.isAirBlock(top.up(dy)))return false;
   }
   return true;
