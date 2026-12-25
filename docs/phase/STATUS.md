@@ -4,9 +4,9 @@ Last updated: 2026-12-25
 
 | Phase | Status | Notes |
 |---|---|---|
-| 00 — Foundation | Build verified | ForgeGradle 3.x / Gradle 5.6.4 / Java 8 build passes in GitHub Actions. Runtime launch remains pending. |
-| 01 — Core | In progress | Versioned player Capability, shared world state, stamina/mana, server-side regeneration/drain, XP/levels/skill points and client snapshots implemented. Needs runtime and dedicated-server validation. |
-| 02 — World | In progress | Seven registered biome definitions and weighted biome pools compile. Biome-specific natural features and the first rare 7×7 stone ruin generator are implemented. Custom world type/provider, custom blocks/assets, loot integration and in-game generation validation remain pending. |
+| 00 — Foundation | Implemented; validation pending | ForgeGradle 3.x / Gradle 5.6.4 / Java 8 foundation and CI workflow are in place. |
+| 01 — Core | In progress | Versioned player Capability, shared world state, stamina/mana, XP/levels/skill points and client snapshots implemented. Runtime and dedicated-server validation deferred until phase coding is complete. |
+| 02 — World | In progress | Seven biomes, weighted pools, five native terrain blocks, blockstates/models, biome-specific natural features and the first small ruin generator are implemented. Custom world type/provider, dedicated textures, additional structures, loot and runtime validation remain. |
 | 03 — Environment | Not started | — |
 | 04 — Combat & Progression | Not started | — |
 | 05 — Creatures & Bosses | Not started | — |
@@ -16,4 +16,4 @@ Last updated: 2026-12-25
 | 09 — World Expansion | Not started | — |
 | 10 — Optimization & Release | Not started | — |
 
-A phase is not complete until its acceptance criteria have been tested. CI compilation alone does not prove runtime validation.
+Implementation is batched by phase. CI and runtime checks are run after the phase's planned coding package is complete, not after every incremental package.
