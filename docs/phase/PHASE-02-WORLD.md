@@ -3,12 +3,12 @@
 **Goal:** make new DarkBlades worlds recognizable through contiguous regions, native terrain materials, biome-specific natural features and discoverable landmarks.
 
 ## Biomes
-- Dead Forest — dead soil, branching dead trees, dead bushes, fungal undergrowth and scattered fallen timber.
-- Black Marsh — marsh mud, sparse trees, mushrooms, reeds, occasional driftwood and wooden crossings over shallow channels.
-- Ashen Wastes — ashstone ground, dry shrubs and ashstone outcrops.
+- Dead Forest — dead soil, branching dead trees, dead bushes, fungal undergrowth, scattered fallen timber and darkstone cave formations.
+- Black Marsh — marsh mud, sparse trees, mushrooms, reeds, occasional driftwood, clay cave formations and wooden crossings over shallow channels.
+- Ashen Wastes — ashstone ground, dry shrubs, ashstone outcrops and ashstone cave formations.
 - Forgotten Plains — open grassland, wild grass, flowers, abandoned hamlets and a seed-aligned gravel road network.
-- Cursed Mountains — darkstone terrain, boulder clusters, crypts, watchtowers and rare fortresses.
-- Frostlands — froststone ground, packed-ice spires and snow cover.
+- Cursed Mountains — darkstone terrain, boulder clusters, darkstone cave formations, crypts, watchtowers and rare fortresses.
+- Frostlands — froststone ground, packed-ice spires, froststone cave formations and snow cover.
 - Ancient Thicket — dead soil, dense leafy trees, tall grass, mushrooms, fallen timber, shrines and abandoned hamlets.
 
 ## World selection and biome distribution
@@ -25,13 +25,14 @@
 - Plains retain their grass surface for contrast and settlement placement.
 
 ## Natural generation
-- Dead Forest: branching dead trees, dead bushes, sparse mushrooms and occasional fallen trunks.
+- Dead Forest: branching dead trees, dead bushes, sparse mushrooms, fallen trunks and darkstone cave teeth.
 - Ancient Thicket: leafy trees with uneven low branches, tall grass, mushrooms and fallen timber.
-- Black Marsh: sparse trees, mushrooms, reeds, occasional driftwood and shallow-channel bridges.
-- Ashen Wastes and Cursed Mountains: matching rock outcrops and sparse dry vegetation.
-- Frostlands: packed-ice spires and sparse snow cover.
+- Black Marsh: sparse trees, mushrooms, reeds, occasional driftwood, clay cave formations and shallow-channel bridges.
+- Ashen Wastes and Cursed Mountains: matching rock outcrops, sparse dry vegetation and biome-colored cave formations.
+- Frostlands: packed-ice spires, sparse snow cover and froststone cave formations.
 - Forgotten Plains: grass tufts, occasional flowers and a seed-aligned, chunk-continuous gravel road grid.
-- Large tree candidates and fallen-timber segments are constrained to their owning chunk; no natural-feature pass intentionally writes across chunk boundaries.
+- Cave formations require a naturally enclosed stone pocket with a valid floor and ceiling; they do not replace open air, water or player-placed blocks.
+- Large tree candidates, fallen-timber segments and cave formations are constrained to their owning chunk.
 
 ## Structures and exploration
 - Small partially collapsed ruins, crypts, abandoned hamlets, shrines, watchtowers and rare compact fortresses.
@@ -53,4 +54,4 @@
 - Verify surface strata do not overwrite structure footprints or player-built blocks during chunk generation.
 - Check road continuity, marsh crossing placement, save/reload and chunk-border behavior.
 - Profile biome queries and total generation cost on a representative world.
-- Review final visual quality of generated structures and vegetation in-game.
+- Review final visual quality of generated structures and vegetation.
