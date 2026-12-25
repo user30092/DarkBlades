@@ -12,6 +12,7 @@ public final class ClientProxy extends CommonProxy {
     @Override
     public void init() {
         DarkEntityRenderers.register();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DarkHudOverlay());
         DarkClientInput.register();
     }
 

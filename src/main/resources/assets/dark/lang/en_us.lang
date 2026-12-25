@@ -35,3 +35,7 @@ faction.dark.last_humans=Last Humans
 faction.dark.void_cult=Cult of the Void
 faction.dark.ancient_guardians=Ancient Guardians
 message.dark.faction.reputation_gain=Reputation with %1$s increased by %2$s.
+
+hud.dark.stamina=Stamina
+hud.dark.mana=Mana
+hud.dark.corruption=Corruption

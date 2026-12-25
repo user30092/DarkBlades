@@ -35,3 +35,7 @@ faction.dark.last_humans=Последние люди
 faction.dark.void_cult=Культ Бездны
 faction.dark.ancient_guardians=Стражи Древних
 message.dark.faction.reputation_gain=Репутация у фракции «%1$s» повышена на %2$s.
+
+hud.dark.stamina=Выносливость
+hud.dark.mana=Мана
+hud.dark.corruption=Порча
