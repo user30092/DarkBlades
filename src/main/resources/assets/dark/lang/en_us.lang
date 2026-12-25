@@ -5,3 +5,5 @@ message.dark.temperature.heat_warning=The heat is becoming dangerous. Seek shade
 message.dark.corruption.rising=You feel corruption taking hold.
 message.dark.corruption.high=The corruption is overwhelming your senses.
 message.dark.corruption.critical=Critical corruption weakens your body.
+message.dark.corruption.cleansed=The tonic cleanses some of the corruption.
+item.dark.cleansing_tonic.name=Cleansing Tonic

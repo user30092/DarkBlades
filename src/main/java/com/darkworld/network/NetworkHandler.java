@@ -2,7 +2,10 @@ package com.darkworld.network;
 
 import com.darkworld.DarkBlades;
 import com.darkworld.core.PlayerData;
+import com.darkworld.environment.DarkWeatherService;
+import com.darkworld.environment.DarkWeatherType;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.world.biome.Biome;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
@@ -18,10 +21,32 @@ public final class NetworkHandler {
     public static void register() {
         if (registered) return;
         CHANNEL.registerMessage(PlayerDataSyncHandler.class, PlayerDataSyncMessage.class, 0, Side.CLIENT);
+        CHANNEL.registerMessage(WeatherSyncHandler.class, WeatherSyncMessage.class, 1, Side.CLIENT);
         registered = true;
     }
     public static void sendPlayerData(EntityPlayerMP player, PlayerData data) {
         CHANNEL.sendTo(new PlayerDataSyncMessage(data), player);
+    }
+    public static void sendWeather(EntityPlayerMP player) {
+        if (player == null || player.world == null) return;
+        Biome biome = player.world.getBiome(player.getPosition());
+        DarkWeatherType weather = DarkWeatherService.getWeather(player.world, biome);
+        CHANNEL.sendTo(new WeatherSyncMessage(weather.ordinal()), player);
+    }
+
+    public static final class WeatherSyncMessage implements IMessage {
+        private int weather;
+        public WeatherSyncMessage() { }
+        public WeatherSyncMessage(int weather) { this.weather = weather; }
+        @Override public void fromBytes(ByteBuf buf) { weather = buf.readUnsignedByte(); }
+        @Override public void toBytes(ByteBuf buf) { buf.writeByte(Math.max(0, Math.min(255, weather))); }
+    }
+    public static final class WeatherSyncHandler implements IMessageHandler<WeatherSyncMessage, IMessage> {
+        @Override public IMessage onMessage(final WeatherSyncMessage message, MessageContext context) {
+            if (context.side == Side.CLIENT)
+                DarkBlades.PROXY.handleWeatherSync(message.weather);
+            return null;
+        }
     }
 
     public static final class PlayerDataSyncMessage implements IMessage {

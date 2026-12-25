@@ -10,6 +10,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class ClientProxy extends CommonProxy {
     @Override
+    public void handleWeatherSync(final int weatherOrdinal) {
+        Minecraft.getMinecraft().addScheduledTask(new Runnable() {
+            @Override public void run() { DarkClientWeather.set(weatherOrdinal); }
+        });
+    }
+
+    @Override
     public void handlePlayerDataSync(final double strength, final double agility, final double vitality,
         final double intellect, final double willpower, final float corruption, final float thermalStress,
         final float stamina, final float mana, final int level, final int experience,

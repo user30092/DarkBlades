@@ -20,7 +20,6 @@ public final class PlayerDataEvents {
     public void attachCapabilities(AttachCapabilitiesEvent<Entity> event) {
         if (event.getObject() instanceof EntityPlayer) event.addCapability(KEY, new PlayerData.Provider());
     }
-
     @SubscribeEvent
     public void onClone(Clone event) {
         if (event.getOriginal().hasCapability(PlayerData.CAPABILITY, null)
@@ -30,35 +29,28 @@ public final class PlayerDataEvents {
             replacement.deserializeNBT(original.serializeNBT());
         }
     }
-
-    @SubscribeEvent
-    public void onLogin(PlayerLoggedInEvent event) { sync(event.player); }
-    @SubscribeEvent
-    public void onRespawn(PlayerRespawnEvent event) { sync(event.player); }
-    @SubscribeEvent
-    public void onDimensionChange(PlayerChangedDimensionEvent event) { sync(event.player); }
+    @SubscribeEvent public void onLogin(PlayerLoggedInEvent event) { sync(event.player); syncWeather(event.player); }
+    @SubscribeEvent public void onRespawn(PlayerRespawnEvent event) { sync(event.player); syncWeather(event.player); }
+    @SubscribeEvent public void onDimensionChange(PlayerChangedDimensionEvent event) { sync(event.player); syncWeather(event.player); }
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.player.world.isRemote
                 || !(event.player instanceof EntityPlayerMP)) return;
         if (!event.player.hasCapability(PlayerData.CAPABILITY, null)) return;
-
         PlayerData data = event.player.getCapability(PlayerData.CAPABILITY, null);
         if (event.player.isSprinting()) {
-            if (event.player.ticksExisted % 2 == 0 && !data.consumeStamina(0.25F)) {
+            if (event.player.ticksExisted % 2 == 0 && !data.consumeStamina(0.25F))
                 event.player.setSprinting(false);
-            }
-        } else if (event.player.ticksExisted % 10 == 0) {
-            data.regenerateResources(2.0F, 1.0F);
-        }
+        } else if (event.player.ticksExisted % 10 == 0) data.regenerateResources(2.0F, 1.0F);
         if (event.player.ticksExisted % 20 == 0) sync(event.player);
+        if (event.player.ticksExisted % 100 == 0) syncWeather(event.player);
     }
-
     private void sync(EntityPlayer player) {
-        if (player instanceof EntityPlayerMP && player.hasCapability(PlayerData.CAPABILITY, null)) {
-            NetworkHandler.sendPlayerData((EntityPlayerMP) player,
-                player.getCapability(PlayerData.CAPABILITY, null));
-        }
+        if (player instanceof EntityPlayerMP && player.hasCapability(PlayerData.CAPABILITY, null))
+            NetworkHandler.sendPlayerData((EntityPlayerMP) player, player.getCapability(PlayerData.CAPABILITY, null));
+    }
+    private void syncWeather(EntityPlayer player) {
+        if (player instanceof EntityPlayerMP) NetworkHandler.sendWeather((EntityPlayerMP) player);
     }
 }

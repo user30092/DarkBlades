@@ -16,7 +16,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.biome.Biome;
 
-/** Server-authoritative environmental exposure and consequence calculations. */
 public final class DarkEnvironmentService {
     private DarkEnvironmentService() { }
 
@@ -28,7 +27,6 @@ public final class DarkEnvironmentService {
         if (worldData != null) corruption += worldData.getGlobalCorruption() * 0.0005F;
         float resistance = Math.min(0.75F, (float) data.getWillpower() * 0.0025F);
         corruption *= 1.0F - resistance;
-
         float oldCorruption = data.getCorruption();
         if (corruption > 0.0F) data.addCorruption(corruption);
         else if (biome == DarkBiomes.FORGOTTEN_PLAINS || biome == DarkBiomes.ANCIENT_THICKET)
@@ -39,7 +37,6 @@ public final class DarkEnvironmentService {
         if (ambient < -0.15F) data.addThermalStress(-(Math.abs(ambient) * 0.16F));
         else if (ambient > 0.85F) data.addThermalStress((ambient - 0.85F) * 0.16F);
         else data.addThermalStress(-Math.signum(oldStress) * Math.min(Math.abs(oldStress), 0.22F));
-
         applyConsequences(player, data);
         return Math.abs(oldCorruption - data.getCorruption()) > 0.00001F
             || Math.abs(oldStress - data.getThermalStress()) > 0.0001F;
@@ -52,29 +49,31 @@ public final class DarkEnvironmentService {
             if (stress <= -65.0F) {
                 player.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, 120, 0, true, true));
                 player.addPotionEffect(new PotionEffect(MobEffects.MINING_FATIGUE, 120, 0, true, true));
-                player.sendStatusMessage(new TextComponentTranslation("message.dark.temperature.cold_severe"), true);
             } else if (stress <= -35.0F) {
                 player.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, 100, 0, true, true));
-                player.sendStatusMessage(new TextComponentTranslation("message.dark.temperature.cold_warning"), true);
             } else if (stress >= 70.0F) {
                 player.addPotionEffect(new PotionEffect(MobEffects.WEAKNESS, 120, 0, true, true));
+            }
+        }
+        if (tick % 600 == 0) {
+            if (stress <= -65.0F)
+                player.sendStatusMessage(new TextComponentTranslation("message.dark.temperature.cold_severe"), true);
+            else if (stress <= -35.0F)
+                player.sendStatusMessage(new TextComponentTranslation("message.dark.temperature.cold_warning"), true);
+            else if (stress >= 70.0F)
                 player.sendStatusMessage(new TextComponentTranslation("message.dark.temperature.heat_severe"), true);
-            } else if (stress >= 40.0F) {
+            else if (stress >= 40.0F)
                 player.sendStatusMessage(new TextComponentTranslation("message.dark.temperature.heat_warning"), true);
-            }
             float corruption = data.getCorruption();
-            if (corruption >= 80.0F) {
-                player.addPotionEffect(new PotionEffect(MobEffects.WEAKNESS, 120, 0, true, true));
+            if (corruption >= 80.0F)
                 player.sendStatusMessage(new TextComponentTranslation("message.dark.corruption.critical"), true);
-            } else if (corruption >= 50.0F) {
+            else if (corruption >= 50.0F)
                 player.sendStatusMessage(new TextComponentTranslation("message.dark.corruption.high"), true);
-            } else if (corruption >= 25.0F) {
+            else if (corruption >= 25.0F)
                 player.sendStatusMessage(new TextComponentTranslation("message.dark.corruption.rising"), true);
-            }
         }
     }
 
-    /** Explicit hook for future shrines, cleansing items and story rewards. */
     public static void cleanseCorruption(PlayerData data, float amount) {
         if (data == null || Float.isNaN(amount) || Float.isInfinite(amount) || amount <= 0.0F) return;
         data.addCorruption(-Math.min(100.0F, amount));
@@ -88,12 +87,10 @@ public final class DarkEnvironmentService {
         if (!player.world.isDaytime()) ambient -= 0.18F;
         if (player.world.isRainingAt(pos)) ambient -= 0.12F;
         if (!player.world.canSeeSky(pos)) ambient += 0.12F;
-
         DarkWeatherType weather = DarkWeatherService.getWeather(player.world, biome);
         if (weather == DarkWeatherType.HEAVY_RAIN) ambient -= 0.18F;
         else if (weather == DarkWeatherType.SNOWSTORM) ambient -= 0.55F;
         else if (weather == DarkWeatherType.ASHFALL) ambient += 0.08F;
-
         boolean nearHeat = false;
         for (BlockPos check : BlockPos.getAllInBoxMutable(pos.add(-2, -1, -2), pos.add(2, 2, 2))) {
             IBlockState state = player.world.getBlockState(check);
@@ -102,7 +99,6 @@ public final class DarkEnvironmentService {
                     || block instanceof BlockFire) { nearHeat = true; break; }
         }
         if (nearHeat) ambient += 0.65F;
-
         float insulation = 0.0F;
         for (ItemStack armor : player.getArmorInventoryList()) {
             if (!armor.isEmpty() && armor.getItem() instanceof ItemArmor) {
@@ -114,7 +110,6 @@ public final class DarkEnvironmentService {
         ambient *= 1.0F - Math.min(0.25F, insulation);
         return Math.max(-2.0F, Math.min(2.0F, ambient));
     }
-
     private static float corruptionExposure(Biome biome) {
         if (biome == DarkBiomes.ASHEN_WASTES) return 0.018F;
         if (biome == DarkBiomes.CURSED_MOUNTAINS) return 0.014F;

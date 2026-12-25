@@ -5,3 +5,5 @@ message.dark.temperature.heat_warning=Жара становится опасно
 message.dark.corruption.rising=Вы чувствуете, как порча проникает в вас.
 message.dark.corruption.high=Порча подавляет ваши чувства.
 message.dark.corruption.critical=Критическая порча ослабляет ваше тело.
+message.dark.corruption.cleansed=Тоник очищает часть порчи.
+item.dark.cleansing_tonic.name=Очищающий тоник
