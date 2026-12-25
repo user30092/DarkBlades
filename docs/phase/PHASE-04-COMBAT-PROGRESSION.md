@@ -43,3 +43,12 @@ DarkBlades намеренно начинает с крайне враждебн�
 - Стартовая сложность суровая, но честная.
 
 **Статус:** реализованы ранние архетипы оружия, серверная стоимость атак, восстановление, блокирование с отключённой регенерацией, парирование, базовый бонус силы и серверное уклонение. Типы урона, расширенная прогрессия и валидация ещё впереди.
+
+
+## Attribute gameplay effects
+
+- Strength increases outgoing player damage by 1% per point above the starting value, capped at +50%.
+- Agility increases movement speed by 0.25% per point above the starting value, capped at +25%.
+- Vitality grants +0.5 maximum health per point above the starting value, capped at +20 health.
+- Intellect continues to increase maximum mana; Willpower reduces corruption exposure in the environment simulation.
+- Attribute modifiers are server-applied and use stable UUIDs; they are refreshed at a low frequency and are not trusted from client state.

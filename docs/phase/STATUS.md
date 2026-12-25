@@ -19,3 +19,5 @@ Last updated: 2026-12-25
 Implementation is batched by phase. Consolidated validation follows completion of planned phase coding.
 
 - Phase 08: Character attribute screen and server-validated skill-point spending added; runtime validation pending.
+
+- Attribute gameplay effects implemented: Strength damage, Agility movement speed, Vitality maximum health; Intellect and Willpower already affect resource/environment systems. Runtime validation pending.

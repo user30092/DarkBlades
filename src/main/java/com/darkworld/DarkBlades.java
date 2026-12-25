@@ -2,6 +2,7 @@ package com.darkworld;
 
 import com.darkworld.combat.DarkCombatEvents;
 import com.darkworld.combat.DarkCombatTickEvents;
+import com.darkworld.combat.DarkAttributeEvents;
 import com.darkworld.core.CommonProxy;
 import com.darkworld.core.ModConfig;
 import com.darkworld.core.PlayerData;
@@ -40,6 +41,7 @@ public final class DarkBlades {
         MinecraftForge.EVENT_BUS.register(new DarkWeatherEvents());
         MinecraftForge.EVENT_BUS.register(new DarkCombatEvents());
         MinecraftForge.EVENT_BUS.register(new DarkCombatTickEvents());
+        MinecraftForge.EVENT_BUS.register(new DarkAttributeEvents());
         PROXY.preInit();
     }
     @EventHandler public void init(FMLInitializationEvent event) {
