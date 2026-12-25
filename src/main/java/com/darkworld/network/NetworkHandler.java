@@ -1,6 +1,7 @@
 package com.darkworld.network;
 
 import com.darkworld.DarkBlades;
+import com.darkworld.combat.DarkDodgeService;
 import com.darkworld.core.PlayerData;
 import com.darkworld.environment.DarkWeatherService;
 import com.darkworld.environment.DarkWeatherType;
@@ -22,6 +23,7 @@ public final class NetworkHandler {
         if (registered) return;
         CHANNEL.registerMessage(PlayerDataSyncHandler.class, PlayerDataSyncMessage.class, 0, Side.CLIENT);
         CHANNEL.registerMessage(WeatherSyncHandler.class, WeatherSyncMessage.class, 1, Side.CLIENT);
+        CHANNEL.registerMessage(DodgeRequestHandler.class, DodgeRequestMessage.class, 2, Side.SERVER);
         registered = true;
     }
     public static void sendPlayerData(EntityPlayerMP player, PlayerData data) {
@@ -32,6 +34,25 @@ public final class NetworkHandler {
         Biome biome = player.world.getBiome(player.getPosition());
         DarkWeatherType weather = DarkWeatherService.getWeather(player.world, biome);
         CHANNEL.sendTo(new WeatherSyncMessage(weather.ordinal()), player);
+    }
+    public static void sendDodgeRequest() {
+        CHANNEL.sendToServer(new DodgeRequestMessage());
+    }
+
+    public static final class DodgeRequestMessage implements IMessage {
+        @Override public void fromBytes(ByteBuf buf) { }
+        @Override public void toBytes(ByteBuf buf) { }
+    }
+    public static final class DodgeRequestHandler implements IMessageHandler<DodgeRequestMessage, IMessage> {
+        @Override public IMessage onMessage(DodgeRequestMessage message, final MessageContext context) {
+            if (context.side == Side.SERVER) {
+                final EntityPlayerMP player = context.getServerHandler().player;
+                player.getServerWorld().addScheduledTask(new Runnable() {
+                    @Override public void run() { DarkDodgeService.tryDodge(player); }
+                });
+            }
+            return null;
+        }
     }
 
     public static final class WeatherSyncMessage implements IMessage {

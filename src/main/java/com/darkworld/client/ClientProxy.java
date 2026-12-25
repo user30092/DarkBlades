@@ -12,6 +12,7 @@ public final class ClientProxy extends CommonProxy {
     @Override
     public void init() {
         DarkEntityRenderers.register();
+        DarkClientInput.register();
     }
 
     @Override

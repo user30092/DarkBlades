@@ -5,6 +5,7 @@ import com.darkworld.item.ItemDarkWeapon;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.MobEffects;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.PotionEffect;
@@ -43,8 +44,6 @@ public final class DarkCombatEvents {
     public void onLivingHurt(LivingHurtEvent event) {
         if (event.getEntityLiving().world.isRemote || event.getAmount() <= 0.0F) return;
 
-        // Attribute scaling is deliberately modest: strength improves weapon use,
-        // but cannot turn early enemies into irrelevant damage sponges.
         Entity trueSource = event.getSource().getTrueSource();
         if (trueSource instanceof EntityPlayer) {
             EntityPlayer attacker = (EntityPlayer) trueSource;
@@ -58,16 +57,19 @@ public final class DarkCombatEvents {
 
         if (!(event.getEntityLiving() instanceof EntityPlayer)) return;
         EntityPlayer defender = (EntityPlayer) event.getEntityLiving();
+        if (defender instanceof EntityPlayerMP && DarkDodgeService.hasCombatIFrames((EntityPlayerMP) defender)
+                && trueSource != null) {
+            event.setCanceled(true);
+            return;
+        }
         if (defender.isCreative() || defender.isSpectator()
                 || !defender.hasCapability(PlayerData.CAPABILITY, null)
                 || !defender.isHandActive()
                 || defender.getActiveHand() != EnumHand.MAIN_HAND) return;
 
         if (!(defender.getActiveItemStack().getItem() instanceof ItemDarkWeapon)) return;
-        Entity source = event.getSource().getTrueSource();
-        if (!(source instanceof EntityLivingBase) || source == defender) return;
-        // A shield-like guard only works against a visible attacker in front.
-        Vec3d towardAttacker = source.getPositionVector()
+        if (!(trueSource instanceof EntityLivingBase) || trueSource == defender) return;
+        Vec3d towardAttacker = trueSource.getPositionVector()
                 .subtract(defender.getPositionVector()).normalize();
         if (defender.getLookVec().dotProduct(towardAttacker) < 0.20D) return;
 
@@ -75,11 +77,9 @@ public final class DarkCombatEvents {
         PlayerData data = defender.getCapability(PlayerData.CAPABILITY, null);
         int useTicks = weapon.getMaxItemUseDuration(defender.getActiveItemStack())
                 - defender.getItemInUseCount();
-
-        // A correctly timed first six ticks of guard parry one melee hit.
         if (useTicks <= PARRY_WINDOW_TICKS && data.consumeStamina(3.0F)) {
             event.setCanceled(true);
-            ((EntityLivingBase) source).addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, 20, 0));
+            ((EntityLivingBase) trueSource).addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, 20, 0));
             return;
         }
 
