@@ -37,7 +37,18 @@ public class PlayerData {
     public int getLevel() { return level; }
     public int getExperience() { return experience; }
     public int getExperienceToNextLevel() { return experienceRequired(level); }
-    public int getSkillPoints() { return skillPoints; }\n\n    public void setResourcesFromSync(float stamina, float mana) {\n        this.stamina = (float) clamp(stamina, 0.0D, getMaxStamina());\n        this.mana = (float) clamp(mana, 0.0D, getMaxMana());\n    }\n\n    public void setProgressionFromSync(int level, int experience, int skillPoints) {\n        this.level = Math.max(1, Math.min(1000, level));\n        this.experience = Math.max(0, Math.min(experienceRequired(this.level) - 1, experience));\n        this.skillPoints = Math.max(0, Math.min(1000000, skillPoints));\n    }
+    public int getSkillPoints() { return skillPoints; }
+
+    public void setResourcesFromSync(float stamina, float mana) {
+        this.stamina = (float) clamp(stamina, 0.0D, getMaxStamina());
+        this.mana = (float) clamp(mana, 0.0D, getMaxMana());
+    }
+
+    public void setProgressionFromSync(int level, int experience, int skillPoints) {
+        this.level = Math.max(1, Math.min(1000, level));
+        this.experience = Math.max(0, Math.min(experienceRequired(this.level) - 1, experience));
+        this.skillPoints = Math.max(0, Math.min(1000000, skillPoints));
+    }
 
     public void setAttributes(double strength, double agility, double vitality,
                               double intellect, double willpower) {

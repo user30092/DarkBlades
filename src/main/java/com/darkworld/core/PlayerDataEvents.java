@@ -49,15 +49,13 @@ public final class PlayerDataEvents {
         if (!event.player.hasCapability(PlayerData.CAPABILITY, null)) return;
 
         PlayerData data = event.player.getCapability(PlayerData.CAPABILITY, null);
-        boolean changed = false;
         if (event.player.isSprinting()) {
             if (event.player.ticksExisted % 2 == 0) {
-                if (data.consumeStamina(0.25F)) changed = true;
+                data.consumeStamina(0.25F);
                 else event.player.setSprinting(false);
             }
         } else if (event.player.ticksExisted % 10 == 0) {
             data.regenerateResources(2.0F, 1.0F);
-            changed = true;
         }
 
         if (event.player.ticksExisted % 20 == 0) {
