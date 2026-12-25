@@ -1,0 +1,22 @@
+package com.darkworld.entity;
+
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.world.World;
+
+/** Fragile ashland pack creature; its danger comes from numbers, not durability. */
+public final class EntityAshling extends EntityScavenger {
+    public EntityAshling(World world) {
+        super(world);
+        experienceValue = 2;
+        setSize(0.48F, 1.45F);
+    }
+
+    @Override
+    protected void applyEntityAttributes() {
+        super.applyEntityAttributes();
+        getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(7.0D);
+        getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.27D);
+        getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(1.5D);
+        getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).setBaseValue(16.0D);
+    }
+}

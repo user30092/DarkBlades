@@ -9,9 +9,9 @@ Last updated: 2026-12-25
 | 02 — World | Code package implemented; validation pending | Seven regional biomes, world preset, terrain and structure blocks with textures and model bindings, deterministic surface strata and transitions, biome-specific underground geology and cave formations, vegetation, ground cover, fallen timber, chunk-safe structures, continuous road grid, loot tables and deterministic structure spacing are implemented. Fresh-world, chunk-border, save/reload, visual and performance checks remain. |
 | 03 — Environment | Code package implemented; validation pending | Persistent regional weather, client weather sync, fog/ash/snowstorm presentation, thermal exposure and stress, corruption progression, reversible threshold effects, player warnings and a craftable cleansing tonic are implemented in code. Client/server runtime, rendering, recipe, multiplayer synchronization and balance checks remain. |
 | 04 — Combat & Progression | In progress | Three stamina-gated weapon archetypes, recovery windows, stamina-draining frontal guard, timed parry, capped Strength weapon-damage bonus and server-authoritative directional dodge (V, 22 stamina, 30-tick cooldown, 4 combat iframe ticks) are implemented in code. Damage types, broader attribute/skill integration, balance and validation remain. |
-| 05 — Creatures & Bosses | In progress | First hostile entity Scavenger registered with low-frequency biome spawns, basic melee AI, bounded pursuit and temporary vanilla Zombie renderer/texture. Unique telegraphs, pack tactics, other archetypes, loot and validation remain. |
+| 05 — Creatures & Bosses | In progress | Scavenger and Ashling registered with biome-specific low-frequency spawns. Shared melee AI includes telegraphed wind-up, line-of-sight/range recheck at impact, recovery and bounded chase; temporary zombie renderer remains. Other archetypes, bespoke visuals, loot and validation remain. |
 | 06 — Items, Crafting & Magic | Not started | — |
-| 07 — NPCs, Factions & Story | Not started | — |
+| 07 — NPCs, Factions & Story | Not started | NPCs are planned to use the standard Steve player model/skin as the initial baseline. |
 | 08 — Presentation | Not started | — |
 | 09 — World Expansion | Not started | — |
 | 10 — Optimization & Release | Not started | — |

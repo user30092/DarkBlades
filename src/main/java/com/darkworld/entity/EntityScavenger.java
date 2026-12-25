@@ -2,7 +2,6 @@ package com.darkworld.entity;
 
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.monster.EntityMob;
-import net.minecraft.entity.ai.EntityAIAttackMelee;
 import net.minecraft.entity.ai.EntityAIHurtByTarget;
 import net.minecraft.entity.ai.EntityAILookIdle;
 import net.minecraft.entity.ai.EntityAINearestAttackableTarget;
@@ -10,14 +9,13 @@ import net.minecraft.entity.ai.EntityAIWander;
 import net.minecraft.entity.ai.EntityAIWatchClosest;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
+import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-/**
- * First low-tier DarkBlades hostile. It pressures isolated survivors but abandons
- * a chase when the player creates enough distance or breaks sight for long enough.
- */
-public final class EntityScavenger extends EntityMob {
+/** Fast, fragile scavenger that warns before each melee strike. */
+public class EntityScavenger extends EntityMob {
     private int lostSightTicks;
 
     public EntityScavenger(World world) {
@@ -28,7 +26,7 @@ public final class EntityScavenger extends EntityMob {
 
     @Override
     protected void initEntityAI() {
-        tasks.addTask(1, new EntityAIAttackMelee(this, 1.18D, false));
+        tasks.addTask(1, new EntityTelegraphedMeleeAI(this, 1.18D, 12, 24, 20.0D));
         tasks.addTask(5, new EntityAIWander(this, 0.85D));
         tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
         tasks.addTask(7, new EntityAILookIdle(this));
@@ -72,6 +70,24 @@ public final class EntityScavenger extends EntityMob {
                 setAttackTarget(null);
                 lostSightTicks = 0;
             }
+        }
+    }
+
+    @Override
+    public void handleStatusUpdate(byte id) {
+        if (id == 4) {
+            world.playSound(posX, posY, posZ, net.minecraft.init.SoundEvents.ENTITY_ZOMBIE_AMBIENT,
+                    SoundCategory.HOSTILE, 0.55F, 1.45F, false);
+            if (world.isRemote) {
+                for (int i = 0; i < 7; i++) {
+                    double ox = (rand.nextDouble() - 0.5D) * width;
+                    double oz = (rand.nextDouble() - 0.5D) * width;
+                    world.spawnParticle(EnumParticleTypes.CRIT, posX + ox, posY + height * 0.65D,
+                            posZ + oz, 0.0D, 0.08D, 0.0D);
+                }
+            }
+        } else {
+            super.handleStatusUpdate(id);
         }
     }
 
