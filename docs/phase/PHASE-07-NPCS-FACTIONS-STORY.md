@@ -37,3 +37,10 @@
 - Репутация сохраняется, синхронизируется и влияет на реакции.
 - Уникальные награды защищены от повторного получения.
 - Журнал заданий восстанавливает состояние после перезахода.
+
+
+### Hamlet survivors
+
+- A generated hamlet has a 38% chance to contain one persistent survivor NPC.
+- The survivor receives one of the existing Trader, Blacksmith, or Ash Keeper professions and uses the shared Steve player-like model.
+- Empty hamlets remain common; survivors are not inserted into every structure.

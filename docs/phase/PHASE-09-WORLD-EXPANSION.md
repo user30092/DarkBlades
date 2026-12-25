@@ -41,3 +41,8 @@
 - Генерация воспроизводима по seed.
 - Контент поздней игры имеет проверяемые рецепты, источники и награды.
 - Баланс не требует обязательного бесконечного повторения одной активности.
+
+
+## Settlement inhabitants
+
+Hamlet generation may place one persistent NPC at the central hut. The spawn is decided by the chunk generation random source, and the NPC stores its profession in entity NBT. This avoids client-side or per-tick spawning and preserves empty abandoned settlements as the common result.

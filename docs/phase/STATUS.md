@@ -21,3 +21,5 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Phase 08: Character attribute screen and server-validated skill-point spending added; runtime validation pending.
 
 - Attribute gameplay effects implemented: Strength damage, Agility movement speed, Vitality maximum health; Intellect and Willpower already affect resource/environment systems. Runtime validation pending.
+
+- Settlement worldgen now has a deterministic chance to place one persistent survivor NPC in a generated hamlet; runtime validation pending.

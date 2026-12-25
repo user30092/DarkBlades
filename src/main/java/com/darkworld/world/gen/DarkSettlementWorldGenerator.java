@@ -2,6 +2,8 @@ package com.darkworld.world.gen;
 
 import java.util.Random;
 import com.darkworld.world.biome.DarkBiomes;
+import com.darkworld.entity.EntitySettlementNPC;
+import com.darkworld.entity.SettlementProfession;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.tileentity.TileEntity;
@@ -42,6 +44,14 @@ public final class DarkSettlementWorldGenerator implements IWorldGenerator {
   TileEntity tile=world.getTileEntity(chest);
   if(tile instanceof TileEntityChest)((TileEntityChest)tile).setLootTable(LOOT,random.nextLong());
   world.setBlockState(new BlockPos(x+6,y+1,z+5),Blocks.TORCH.getDefaultState(),2);
+  // Most hamlets are empty; a few retain one guarded survivor with a useful trade.
+  if(random.nextInt(100)<38){
+   EntitySettlementNPC survivor=new EntitySettlementNPC(world);
+   SettlementProfession[] professions=SettlementProfession.values();
+   survivor.setProfession(professions[random.nextInt(professions.length)]);
+   survivor.setPosition(x+3.5D,y,z+3.5D);
+   world.spawnEntity(survivor);
+  }
  }
 
  private static boolean validSite(World w,int x,int z,int y,Biome biome){
