@@ -8,16 +8,22 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 @Mod.EventBusSubscriber(modid = DarkBlades.MODID)
 public final class DarkWeaponItems {
-    public static final ItemDarkWeapon SCAVENGER_KNIFE = weapon("scavenger_knife", Item.ToolMaterial.WOOD, 7.0F, 8);
-    public static final ItemDarkWeapon RUSTED_SWORD = weapon("rusted_sword", Item.ToolMaterial.STONE, 11.0F, 12);
-    public static final ItemDarkWeapon HEAVY_CLEAVER = weapon("heavy_cleaver", Item.ToolMaterial.IRON, 17.0F, 18);
+    public static final ItemDarkWeapon SCAVENGER_KNIFE =
+            weapon("scavenger_knife", Item.ToolMaterial.WOOD, 7.0F, 8, 0.30F);
+    public static final ItemDarkWeapon RUSTED_SWORD =
+            weapon("rusted_sword", Item.ToolMaterial.STONE, 11.0F, 12, 0.55F);
+    public static final ItemDarkWeapon HEAVY_CLEAVER =
+            weapon("heavy_cleaver", Item.ToolMaterial.IRON, 17.0F, 18, 0.42F);
 
     private DarkWeaponItems() { }
-    private static ItemDarkWeapon weapon(String name, Item.ToolMaterial material, float cost, int recovery) {
-        return (ItemDarkWeapon) new ItemDarkWeapon(material, cost, recovery)
+
+    private static ItemDarkWeapon weapon(String name, Item.ToolMaterial material,
+                                         float cost, int recovery, float guard) {
+        return (ItemDarkWeapon) new ItemDarkWeapon(material, cost, recovery, guard)
                 .setRegistryName(DarkBlades.MODID, name)
                 .setUnlocalizedName(DarkBlades.MODID + "." + name);
     }
+
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
         event.getRegistry().registerAll(SCAVENGER_KNIFE, RUSTED_SWORD, HEAVY_CLEAVER);
