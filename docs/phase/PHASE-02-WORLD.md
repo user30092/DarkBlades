@@ -1,53 +1,55 @@
 # Phase 02 — World Overhaul
 
-**Цель:** создать узнаваемый мир DarkBlades с собственными биомами, регионами и исследуемыми структурами.
+**Goal:** make new DarkBlades worlds recognizable through contiguous regions, native terrain materials, biome-specific natural features and discoverable landmarks.
 
-## Биомы первой волны
+## Biomes
+- Dead Forest — dead soil, branching dead trees, dead bushes and rare ruins.
+- Black Marsh — marsh mud and sparse trees.
+- Ashen Wastes — ashstone ground and ashstone outcrops.
+- Forgotten Plains — open grassland and chunk-aligned gravel tracks.
+- Cursed Mountains — darkstone terrain, boulder clusters and crypt landmarks.
+- Frostlands — froststone ground and packed-ice spires.
+- Ancient Thicket — dead soil, dense leafy trees and shrine/ruin sites.
 
-- Мёртвый лес — выцветшая растительность, туман и редкие руины.
-- Чёрные болота — влажная местность, токсичные участки и опасные растения.
-- Пепельные пустоши — пепел, обожжённая земля и следы катастрофы.
-- Забытые равнины — открытые пространства, дороги и разрушенные поселения.
-- Проклятые горы — высоты, опасные перевалы и древние крепости.
-- Ледяные земли — снег, метели и температурные угрозы.
-- Древние чащи — редкие ресурсы и необычные существа.
+## World selection and biome distribution
+- Register a selectable DarkBlades world preset.
+- Use deterministic, seed-based Voronoi regions for large contiguous biome areas.
+- Implement biome lookup, generation-array queries, viability checks and biome-position search.
+- Keep region selection stable for a given world seed.
 
-Список является стартовым набором; каждый биом должен иметь собственные параметры генерации, цветовую палитру, растительность, поверхности и spawn rules.
+## Native terrain materials
+- Register Dead Soil, Marsh Mud, Ashstone, Froststone and Darkstone.
+- Register matching ItemBlock entries and model/blockstate resources.
+- Replace temporary vanilla biome surfaces with native block states.
+- Replace transitional placeholder textures with dedicated DarkBlades art before release.
 
-## Генерация
+## Natural generation
+- Dead Forest: branching dead trees and dead bushes.
+- Ancient Thicket: leafy trees.
+- Black Marsh: sparse trees.
+- Ashen Wastes and Cursed Mountains: matching rock outcrops.
+- Frostlands: packed-ice spires.
+- Forgotten Plains: sparse grass tufts and gravel tracks.
+- All generation is server-side and must remain seed-deterministic.
 
-- Настроить biome provider и регистрацию биомов под Forge 1.12.2.
-- Определить распределение биомов, размеры регионов и переходы.
-- Настроить высотный профиль и поверхности.
-- Добавить собственные деревья, растения, камни и природные объекты.
-- Обеспечить детерминированность по world seed.
-- Не выполнять тяжёлую генерацию на клиенте.
-- Проверить границы чанков и отсутствие швов.
+## Structures and exploration
+- Small ruins in Dead Forest, Forgotten Plains and Ancient Thicket.
+- Compact crypt landmarks in Dead Forest and Cursed Mountains.
+- Separate loot tables for ruins and crypts.
+- Planned next landmarks: shrines, watchtowers, bridges, settlements and larger fortifications.
+- Structure placement validates biome, ground, slope, clearance and chunk footprint before writing.
 
-## Структуры
+## Remaining implementation
+- Add more landmarks and settlement/road connections.
+- Add dedicated terrain textures and biome vegetation assets.
+- Add structure spacing and overlap controls.
+- Improve regional transitions and biome-specific surface decoration.
+- Add runtime diagnostics and world-generation profiling.
 
-Первая волна:
-- руины домов и деревень;
-- сторожевые башни;
-- склепы и небольшие катакомбы;
-- святилища;
-- разрушенные мосты и дороги;
-- малые крепости.
-
-Структуры должны иметь правила размещения, ограничения по биому/рельефу, контроль пересечений и loot/spawn integration. Генерация не должна создавать непроходимые или некорректные чанки.
-
-## Исследование
-
-- Дороги и ориентиры помогают навигации без обязательных маркеров.
-- Секреты и ответвления поощряют исследование.
-- Лут зависит от типа и опасности структуры.
-- Некоторые места раскрывают историю через окружение.
-
-## Критерии приёмки
-
-- Новые миры генерируют все заявленные биомы.
-- Один и тот же seed даёт воспроизводимую генерацию.
-- Проверены границы чанков, перезаход и загрузка сохранения.
-- Структуры не дублируются чрезмерно и не ломают рельеф неприемлемым образом.
-- Генерация не вызывает заметных зависаний сверх установленного бюджета.
-- Мир остаётся играбельным без обязательного resource pack стороннего автора.
+## Acceptance criteria
+- New worlds expose the DarkBlades world preset and all seven biomes.
+- Same seed produces reproducible regional biome assignment.
+- Structures do not write outside their intended chunk footprint.
+- Loot tables resolve and populate the correct structure chests.
+- Chunk borders, save/reload and generation performance are checked in fresh worlds.
+- No phase is marked complete based only on source code or CI compilation.
