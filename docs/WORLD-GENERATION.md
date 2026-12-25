@@ -1,22 +1,34 @@
-# World generation foundation
+# World generation
 
 ## Biome registry
 
-The first world-overhaul increment registers seven Forge 1.12.2 biomes: Dead Forest, Black Marsh, Ashen Wastes, Forgotten Plains, Cursed Mountains, Frostlands and Ancient Thicket.
+The first world pass registers seven biomes and adds them to Forge's biome pools. This is an integration with the default 1.12.2 biome provider, not yet a custom world type or dimension provider. Existing chunks are not retroactively changed; create a new world to inspect biome distribution.
 
-Each biome has an independent registry name, climate profile, terrain profile, water tint and surface/filler states. Forge weighted biome pools are used by the standard 1.12.2 biome provider. Existing vanilla entries remain enabled during this incremental migration; this is not yet a full replacement biome provider.
+## Natural features — first pass
 
-## Current limitations
+`DarkNaturalWorldGenerator` is registered once through `GameRegistry.registerWorldGenerator` and runs only on the server in the Overworld. It uses the world-generation random source and chunk coordinates, so feature placement is reproducible for a given seed and generation order.
 
-- The initial palette uses vanilla block states as temporary terrain materials. Dedicated DarkBlades blocks and textures are a separate increment.
-- Custom tree generators, structures, region transitions and a custom WorldType are not yet implemented.
-- Biome pool registration affects newly generated chunks/worlds; it does not rewrite existing chunks.
-- Existing worlds are not silently converted. Test on a new world and retain backups.
+| Biome | Initial natural features |
+|---|---|
+| Dead Forest | Bare, branching dead trees and sparse dead bushes |
+| Ancient Thicket | Oak-like leafy trees with asymmetric branches |
+| Black Marsh | Lower-density leafy trees |
+| Ashen Wastes | Small cobblestone/mossy-cobblestone boulder clusters |
+| Cursed Mountains | Small exposed-rock boulder clusters |
+| Forgotten Plains | No dedicated feature pass yet |
+| Frostlands | No dedicated feature pass yet |
 
-## Acceptance checks
+The first pass deliberately uses vanilla block states as temporary materials. Custom logs, leaves, plants, rocks, block models and textures remain a later asset/block-registration task.
 
-- All seven registry names resolve without duplicate registration.
-- New chunks can select custom biomes through Forge biome pools.
-- A fixed seed produces repeatable biome placement.
-- Existing saved chunks remain untouched.
-- Dedicated-server startup succeeds without loading client-only classes.
+## Placement constraints
+
+- Only Overworld server generation is modified.
+- Each attempt checks the biome at the selected surface position.
+- Trees require grass, dirt or mycelium ground and clear vertical space.
+- Boulder placement requires stone, grass or dirt ground and only fills air.
+- Leaf decay is disabled for generated canopy blocks.
+- The generator does not edit already-generated chunks.
+
+## Validation still required
+
+CI compilation is necessary but does not prove correct in-game placement. Create fresh worlds with multiple seeds; inspect each biome, chunk edges, tree clearance, surface collisions, save/reload behavior and generation performance. Existing worlds will not gain features in already-generated chunks.

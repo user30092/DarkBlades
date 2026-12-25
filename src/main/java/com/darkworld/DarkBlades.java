@@ -6,6 +6,7 @@ import com.darkworld.core.PlayerData;
 import com.darkworld.core.PlayerDataEvents;
 import com.darkworld.network.NetworkHandler;
 import com.darkworld.world.biome.DarkBiomes;
+import com.darkworld.world.gen.DarkWorldGeneration;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.fml.common.Mod;
@@ -13,7 +14,6 @@ import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 
 @Mod(modid = DarkBlades.MODID, name = DarkBlades.NAME, version = DarkBlades.VERSION,
@@ -42,6 +42,7 @@ public final class DarkBlades {
     @EventHandler
     public void init(FMLInitializationEvent event) {
         DarkBiomes.registerBiomePools();
+        DarkWorldGeneration.register();
         PROXY.init();
     }
 

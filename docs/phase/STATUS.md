@@ -6,7 +6,7 @@ Last updated: 2026-12-25
 |---|---|---|
 | 00 — Foundation | Build verified | ForgeGradle 3.x / Gradle 5.6.4 / Java 8 build passes in GitHub Actions. Runtime launch remains pending. |
 | 01 — Core | In progress | Versioned player Capability, shared world state, stamina/mana, server-side regeneration/drain, XP/levels/skill points and client snapshots implemented. Needs runtime and dedicated-server validation. |
-| 02 — World | Not started | Begins after Core runtime acceptance. |
+| 02 — World | In progress | Seven registered biome definitions and weighted biome pools compile. First server-side natural-feature pass adds dead trees, leafy trees and boulder clusters. Custom world type/provider, structures, custom blocks/assets and in-game generation validation remain pending. |
 | 03 — Environment | Not started | — |
 | 04 — Combat & Progression | Not started | — |
 | 05 — Creatures & Bosses | Not started | — |
