@@ -5,24 +5,16 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityInject;
 import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 
-/** Persistent, server-authoritative progression data attached to a player. */
+/** Persistent, server-authoritative progression and survival data attached to a player. */
 public class PlayerData {
-    public static final int DATA_VERSION = 2;
+    public static final int DATA_VERSION = 3;
 
     @CapabilityInject(PlayerData.class)
     public static Capability<PlayerData> CAPABILITY = null;
 
-    private double strength = 1.0D;
-    private double agility = 1.0D;
-    private double vitality = 1.0D;
-    private double intellect = 1.0D;
-    private double willpower = 1.0D;
-    private float corruption;
-    private float stamina = 105.0F;
-    private float mana = 105.0F;
-    private int level = 1;
-    private int experience;
-    private int skillPoints;
+    private double strength = 1.0D, agility = 1.0D, vitality = 1.0D, intellect = 1.0D, willpower = 1.0D;
+    private float corruption, thermalStress, stamina = 105.0F, mana = 105.0F;
+    private int level = 1, experience, skillPoints;
 
     public double getStrength() { return strength; }
     public double getAgility() { return agility; }
@@ -30,6 +22,8 @@ public class PlayerData {
     public double getIntellect() { return intellect; }
     public double getWillpower() { return willpower; }
     public float getCorruption() { return corruption; }
+    /** -100 is severe cold stress, +100 is severe heat stress, zero is comfortable. */
+    public float getThermalStress() { return thermalStress; }
     public float getStamina() { return stamina; }
     public float getMaxStamina() { return 100.0F + (float) vitality * 5.0F; }
     public float getMana() { return mana; }
@@ -50,8 +44,7 @@ public class PlayerData {
         this.skillPoints = Math.max(0, Math.min(1000000, skillPoints));
     }
 
-    public void setAttributes(double strength, double agility, double vitality,
-                              double intellect, double willpower) {
+    public void setAttributes(double strength, double agility, double vitality, double intellect, double willpower) {
         this.strength = clamp(strength, 0.0D, 1000.0D);
         this.agility = clamp(agility, 0.0D, 1000.0D);
         this.vitality = clamp(vitality, 0.0D, 1000.0D);
@@ -61,8 +54,15 @@ public class PlayerData {
         mana = Math.min(mana, getMaxMana());
     }
 
-    public void addCorruption(float amount) {\n        if (Float.isNaN(amount) || Float.isInfinite(amount)) return;\n        setCorruption(corruption + amount);\n    }\n\n    public void setCorruption(float value) {
-        corruption = (float) clamp(value, 0.0D, 100.0D);
+    public void addCorruption(float amount) {
+        if (Float.isNaN(amount) || Float.isInfinite(amount)) return;
+        setCorruption(corruption + amount);
+    }
+
+    public void setCorruption(float value) { corruption = (float) clamp(value, 0.0D, 100.0D); }
+    public void setThermalStress(float value) { thermalStress = (float) clamp(value, -100.0D, 100.0D); }
+    public void addThermalStress(float amount) {
+        if (!Float.isNaN(amount) && !Float.isInfinite(amount)) setThermalStress(thermalStress + amount);
     }
 
     public boolean consumeStamina(float amount) {
@@ -70,13 +70,11 @@ public class PlayerData {
         stamina -= amount;
         return true;
     }
-
     public boolean consumeMana(float amount) {
         if (!isFinitePositive(amount) || mana < amount) return false;
         mana -= amount;
         return true;
     }
-
     public void regenerateResources(float staminaAmount, float manaAmount) {
         if (isFinitePositive(staminaAmount)) stamina = Math.min(getMaxStamina(), stamina + staminaAmount);
         if (isFinitePositive(manaAmount)) mana = Math.min(getMaxMana(), mana + manaAmount);
@@ -96,28 +94,12 @@ public class PlayerData {
     public boolean upgradeAttribute(PlayerAttribute attribute) {
         if (attribute == null || skillPoints < 1) return false;
         switch (attribute) {
-            case STRENGTH:
-                if (strength >= 1000.0D) return false;
-                strength += 1.0D;
-                break;
-            case AGILITY:
-                if (agility >= 1000.0D) return false;
-                agility += 1.0D;
-                break;
-            case VITALITY:
-                if (vitality >= 1000.0D) return false;
-                vitality += 1.0D;
-                break;
-            case INTELLECT:
-                if (intellect >= 1000.0D) return false;
-                intellect += 1.0D;
-                break;
-            case WILLPOWER:
-                if (willpower >= 1000.0D) return false;
-                willpower += 1.0D;
-                break;
-            default:
-                return false;
+            case STRENGTH: if (strength >= 1000.0D) return false; strength++; break;
+            case AGILITY: if (agility >= 1000.0D) return false; agility++; break;
+            case VITALITY: if (vitality >= 1000.0D) return false; vitality++; break;
+            case INTELLECT: if (intellect >= 1000.0D) return false; intellect++; break;
+            case WILLPOWER: if (willpower >= 1000.0D) return false; willpower++; break;
+            default: return false;
         }
         skillPoints--;
         stamina = Math.min(stamina, getMaxStamina());
@@ -134,7 +116,6 @@ public class PlayerData {
     private static int experienceRequired(int currentLevel) {
         return (int) Math.min(1000000000L, 100L + (long) Math.max(1, currentLevel) * 50L);
     }
-
     private static boolean isFinitePositive(float value) {
         return value > 0.0F && !Float.isNaN(value) && !Float.isInfinite(value);
     }
@@ -142,16 +123,12 @@ public class PlayerData {
     public NBTTagCompound serializeNBT() {
         NBTTagCompound tag = new NBTTagCompound();
         tag.setInteger("DataVersion", DATA_VERSION);
-        tag.setDouble("Strength", strength);
-        tag.setDouble("Agility", agility);
-        tag.setDouble("Vitality", vitality);
-        tag.setDouble("Intellect", intellect);
+        tag.setDouble("Strength", strength); tag.setDouble("Agility", agility);
+        tag.setDouble("Vitality", vitality); tag.setDouble("Intellect", intellect);
         tag.setDouble("Willpower", willpower);
-        tag.setFloat("Corruption", corruption);
-        tag.setFloat("Stamina", stamina);
-        tag.setFloat("Mana", mana);
-        tag.setInteger("Level", level);
-        tag.setInteger("Experience", experience);
+        tag.setFloat("Corruption", corruption); tag.setFloat("ThermalStress", thermalStress);
+        tag.setFloat("Stamina", stamina); tag.setFloat("Mana", mana);
+        tag.setInteger("Level", level); tag.setInteger("Experience", experience);
         tag.setInteger("SkillPoints", skillPoints);
         return tag;
     }
@@ -161,17 +138,12 @@ public class PlayerData {
         if (tag == null) return;
         int version = tag.hasKey("DataVersion") ? tag.getInteger("DataVersion") : 0;
         if (version <= 0 || version > DATA_VERSION) return;
-
-        setAttributes(
-            tag.hasKey("Strength") ? tag.getDouble("Strength") : 1.0D,
+        setAttributes(tag.hasKey("Strength") ? tag.getDouble("Strength") : 1.0D,
             tag.hasKey("Agility") ? tag.getDouble("Agility") : 1.0D,
             tag.hasKey("Vitality") ? tag.getDouble("Vitality") : 1.0D,
             tag.hasKey("Intellect") ? tag.getDouble("Intellect") : 1.0D,
-            tag.hasKey("Willpower") ? tag.getDouble("Willpower") : 1.0D
-        );
+            tag.hasKey("Willpower") ? tag.getDouble("Willpower") : 1.0D);
         setCorruption(tag.hasKey("Corruption") ? tag.getFloat("Corruption") : 0.0F);
-
-        // Version 1 saves migrate naturally: resources and progression keep defaults.
         if (version >= 2) {
             level = Math.max(1, Math.min(1000, tag.getInteger("Level")));
             experience = Math.max(0, Math.min(experienceRequired(level) - 1, tag.getInteger("Experience")));
@@ -179,52 +151,35 @@ public class PlayerData {
             stamina = (float) clamp(tag.getFloat("Stamina"), 0.0D, getMaxStamina());
             mana = (float) clamp(tag.getFloat("Mana"), 0.0D, getMaxMana());
         }
+        if (version >= 3) setThermalStress(tag.getFloat("ThermalStress"));
     }
 
     private void resetToDefaults() {
         strength = agility = vitality = intellect = willpower = 1.0D;
-        corruption = 0.0F;
+        corruption = thermalStress = 0.0F;
         stamina = mana = 105.0F;
-        level = 1;
-        experience = skillPoints = 0;
+        level = 1; experience = skillPoints = 0;
     }
-
     private static double clamp(double value, double min, double max) {
         if (Double.isNaN(value) || Double.isInfinite(value)) return min;
         return Math.max(min, Math.min(max, value));
     }
 
     public static final class Storage implements Capability.IStorage<PlayerData> {
-        @Override
-        public NBTTagCompound writeNBT(Capability<PlayerData> capability, PlayerData instance,
-                                       net.minecraft.util.EnumFacing side) {
+        @Override public NBTTagCompound writeNBT(Capability<PlayerData> capability, PlayerData instance, net.minecraft.util.EnumFacing side) {
             return instance.serializeNBT();
         }
-
-        @Override
-        public void readNBT(Capability<PlayerData> capability, PlayerData instance,
-                            net.minecraft.util.EnumFacing side, net.minecraft.nbt.NBTBase nbt) {
+        @Override public void readNBT(Capability<PlayerData> capability, PlayerData instance, net.minecraft.util.EnumFacing side, net.minecraft.nbt.NBTBase nbt) {
             if (nbt instanceof NBTTagCompound) instance.deserializeNBT((NBTTagCompound) nbt);
         }
     }
-
     public static final class Provider implements ICapabilitySerializable<NBTTagCompound> {
         private final PlayerData instance = new PlayerData();
-
-        @Override
-        public boolean hasCapability(Capability<?> capability, net.minecraft.util.EnumFacing facing) {
-            return capability == CAPABILITY;
-        }
-
-        @Override
-        public <T> T getCapability(Capability<T> capability, net.minecraft.util.EnumFacing facing) {
+        @Override public boolean hasCapability(Capability<?> capability, net.minecraft.util.EnumFacing facing) { return capability == CAPABILITY; }
+        @Override public <T> T getCapability(Capability<T> capability, net.minecraft.util.EnumFacing facing) {
             return capability == CAPABILITY ? CAPABILITY.cast(instance) : null;
         }
-
-        @Override
-        public NBTTagCompound serializeNBT() { return instance.serializeNBT(); }
-
-        @Override
-        public void deserializeNBT(NBTTagCompound nbt) { instance.deserializeNBT(nbt); }
+        @Override public NBTTagCompound serializeNBT() { return instance.serializeNBT(); }
+        @Override public void deserializeNBT(NBTTagCompound nbt) { instance.deserializeNBT(nbt); }
     }
 }

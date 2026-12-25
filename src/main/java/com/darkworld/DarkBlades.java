@@ -1,8 +1,10 @@
 package com.darkworld;
-import com.darkworld.core.CommonProxy;\nimport com.darkworld.environment.DarkEnvironmentEvents;
+
+import com.darkworld.core.CommonProxy;
 import com.darkworld.core.ModConfig;
 import com.darkworld.core.PlayerData;
 import com.darkworld.core.PlayerDataEvents;
+import com.darkworld.environment.DarkEnvironmentEvents;
 import com.darkworld.network.NetworkHandler;
 import com.darkworld.world.DarkWorldType;
 import com.darkworld.world.biome.DarkBiomes;
@@ -15,14 +17,28 @@ import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.Mod.EventHandler;
-@Mod(modid=DarkBlades.MODID,name=DarkBlades.NAME,version=DarkBlades.VERSION,acceptedMinecraftVersions="[1.12.2]",acceptableRemoteVersions="*")
+
+@Mod(modid=DarkBlades.MODID, name=DarkBlades.NAME, version=DarkBlades.VERSION,
+    acceptedMinecraftVersions="[1.12.2]", acceptableRemoteVersions="*")
 public final class DarkBlades {
- public static final String MODID="dark",NAME="DarkBlades",VERSION="0.1.0";
- /** Static registration exposes the selectable world preset to the world-creation screen. */
- public static final DarkWorldType WORLD_TYPE=new DarkWorldType();
- @SidedProxy(clientSide="com.darkworld.client.ClientProxy",serverSide="com.darkworld.core.CommonProxy") public static CommonProxy PROXY;
- @Mod.Instance(MODID) public static DarkBlades INSTANCE;
- @EventHandler public void preInit(FMLPreInitializationEvent event){ModConfig.load(event.getSuggestedConfigurationFile());CapabilityManager.INSTANCE.register(PlayerData.class,new PlayerData.Storage(),PlayerData::new);NetworkHandler.register();MinecraftForge.EVENT_BUS.register(new PlayerDataEvents());MinecraftForge.EVENT_BUS.register(new DarkEnvironmentEvents());PROXY.preInit();}
- @EventHandler public void init(FMLInitializationEvent event){DarkBiomes.registerBiomePools();DarkWorldGeneration.register();PROXY.init();}
- @EventHandler public void serverStarting(FMLServerStartingEvent event){}
+    public static final String MODID="dark", NAME="DarkBlades", VERSION="0.1.0";
+    public static final DarkWorldType WORLD_TYPE = new DarkWorldType();
+    @SidedProxy(clientSide="com.darkworld.client.ClientProxy", serverSide="com.darkworld.core.CommonProxy")
+    public static CommonProxy PROXY;
+    @Mod.Instance(MODID) public static DarkBlades INSTANCE;
+
+    @EventHandler public void preInit(FMLPreInitializationEvent event) {
+        ModConfig.load(event.getSuggestedConfigurationFile());
+        CapabilityManager.INSTANCE.register(PlayerData.class, new PlayerData.Storage(), PlayerData::new);
+        NetworkHandler.register();
+        MinecraftForge.EVENT_BUS.register(new PlayerDataEvents());
+        MinecraftForge.EVENT_BUS.register(new DarkEnvironmentEvents());
+        PROXY.preInit();
+    }
+    @EventHandler public void init(FMLInitializationEvent event) {
+        DarkBiomes.registerBiomePools();
+        DarkWorldGeneration.register();
+        PROXY.init();
+    }
+    @EventHandler public void serverStarting(FMLServerStartingEvent event) { }
 }

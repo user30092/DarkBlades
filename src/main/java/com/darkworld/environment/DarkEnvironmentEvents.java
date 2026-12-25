@@ -1,6 +1,7 @@
 package com.darkworld.environment;
 
 import com.darkworld.core.PlayerData;
+import com.darkworld.network.NetworkHandler;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -16,6 +17,9 @@ public final class DarkEnvironmentEvents {
 
         EntityPlayerMP player = (EntityPlayerMP) event.player;
         PlayerData data = player.getCapability(PlayerData.CAPABILITY, null);
-        DarkEnvironmentService.tickPlayer(player, data);
+        if (DarkEnvironmentService.tickPlayer(player, data)) {
+            // PlayerDataEvents may have sent its regular snapshot earlier in this same tick.
+            NetworkHandler.sendPlayerData(player, data);
+        }
     }
 }
