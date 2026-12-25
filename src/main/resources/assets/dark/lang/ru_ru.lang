@@ -28,3 +28,10 @@ message.dark.npc.trade_hint.ash_keeper=Красться — поговорить
 message.dark.npc.trade.trader=Выживший забирает гнилую плоть и отдаёт вам хлеб.
 message.dark.npc.trade.blacksmith=Кузнец забирает железо и отдаёт вам ржавый меч.
 message.dark.npc.trade.ash_keeper=Хранитель принимает ядро и отдаёт вам очищающий тоник.
+
+faction.dark.ashen_order=Орден Пепла
+faction.dark.blacksmiths=Чёрные кузнецы
+faction.dark.last_humans=Последние люди
+faction.dark.void_cult=Культ Бездны
+faction.dark.ancient_guardians=Стражи Древних
+message.dark.faction.reputation_gain=Репутация у фракции «%1$s» повышена на %2$s.

@@ -11,7 +11,7 @@ Last updated: 2026-12-25
 | 04 — Combat & Progression | In progress | Stamina-gated weapon archetypes, recovery, guard, parry, Strength damage cap and directional dodge are implemented. Damage types, broader attribute/skill integration, balance and validation remain. |
 | 05 — Creatures & Bosses | In progress | Scavenger, Ashling and Marsh Vermin have regional spawns and shared telegraphed melee AI with bounded chase and pack alerting. Temporary zombie renderers remain. More archetypes, bespoke visuals, loot and validation remain. |
 | 06 — Items, Crafting & Magic | In progress | Ashen Core, Ward Charm, cleansing tonic, models, recipe and RU/EN localization are present. Further consumables, crafting progression and validation remain. |
-| 07 — NPCs, Factions & Story | Foundation implemented; validation pending | Persistent settlement humanoid NPC with Trader, Blacksmith and Ash Keeper roles; Steve/ModelPlayer renderer; manual spawn egg; localized dialogue and server-authoritative barter trades with inventory validation. Dialogue trees, factions, quests and settlement population remain. |
+| 07 — NPCs, Factions & Story | Foundation implemented; validation pending | Persistent settlement humanoid NPC with Trader, Blacksmith and Ash Keeper roles; Steve/ModelPlayer renderer; localized dialogue and server-authoritative barter trades; five persistent faction reputation values with trade-based gains. Dialogue trees, quests and settlement population remain. |
 | 08 — Presentation | Not started | — |
 | 09 — World Expansion | Not started | — |
 | 10 — Optimization & Release | Not started | — |

@@ -28,3 +28,10 @@ message.dark.npc.trade_hint.ash_keeper=Sneak to talk. Bring an Ashen Core for a 
 message.dark.npc.trade.trader=The survivor takes the rotten flesh and hands you bread.
 message.dark.npc.trade.blacksmith=The blacksmith takes the iron and hands you a rusted sword.
 message.dark.npc.trade.ash_keeper=The ash keeper accepts the core and gives you a cleansing tonic.
+
+faction.dark.ashen_order=Order of Ash
+faction.dark.blacksmiths=Blacksmiths
+faction.dark.last_humans=Last Humans
+faction.dark.void_cult=Cult of the Void
+faction.dark.ancient_guardians=Ancient Guardians
+message.dark.faction.reputation_gain=Reputation with %1$s increased by %2$s.

@@ -7,7 +7,7 @@ import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 
 /** Persistent, server-authoritative progression and survival data attached to a player. */
 public class PlayerData {
-    public static final int DATA_VERSION = 3;
+    public static final int DATA_VERSION = 4;
 
     @CapabilityInject(PlayerData.class)
     public static Capability<PlayerData> CAPABILITY = null;
@@ -15,6 +15,7 @@ public class PlayerData {
     private double strength = 1.0D, agility = 1.0D, vitality = 1.0D, intellect = 1.0D, willpower = 1.0D;
     private float corruption, thermalStress, stamina = 105.0F, mana = 105.0F;
     private int level = 1, experience, skillPoints;
+    private final NBTTagCompound factionReputation = new NBTTagCompound();
 
     public double getStrength() { return strength; }
     public double getAgility() { return agility; }
@@ -32,6 +33,15 @@ public class PlayerData {
     public int getExperience() { return experience; }
     public int getExperienceToNextLevel() { return experienceRequired(level); }
     public int getSkillPoints() { return skillPoints; }
+
+    public int getFactionReputation(DarkFaction faction) {
+        return faction == null ? 0 : Math.max(-100, Math.min(100, factionReputation.getInteger(faction.getKey())));
+    }
+    public void addFactionReputation(DarkFaction faction, int amount) {
+        if (faction == null || amount == 0) return;
+        int current = getFactionReputation(faction);
+        factionReputation.setInteger(faction.getKey(), Math.max(-100, Math.min(100, current + amount)));
+    }
 
     public void setResourcesFromSync(float stamina, float mana) {
         this.stamina = (float) clamp(stamina, 0.0D, getMaxStamina());
@@ -130,6 +140,7 @@ public class PlayerData {
         tag.setFloat("Stamina", stamina); tag.setFloat("Mana", mana);
         tag.setInteger("Level", level); tag.setInteger("Experience", experience);
         tag.setInteger("SkillPoints", skillPoints);
+        tag.setTag("FactionReputation", factionReputation.copy());
         return tag;
     }
 
@@ -152,6 +163,13 @@ public class PlayerData {
             mana = (float) clamp(tag.getFloat("Mana"), 0.0D, getMaxMana());
         }
         if (version >= 3) setThermalStress(tag.getFloat("ThermalStress"));
+        if (version >= 4 && tag.hasKey("FactionReputation", 10)) {
+            NBTTagCompound saved = tag.getCompoundTag("FactionReputation");
+            for (DarkFaction faction : DarkFaction.values()) {
+                int value = Math.max(-100, Math.min(100, saved.getInteger(faction.getKey())));
+                if (value != 0) factionReputation.setInteger(faction.getKey(), value);
+            }
+        }
     }
 
     private void resetToDefaults() {
@@ -159,6 +177,11 @@ public class PlayerData {
         corruption = thermalStress = 0.0F;
         stamina = mana = 105.0F;
         level = 1; experience = skillPoints = 0;
+        factionReputation.removeTag("ashen_order");
+        factionReputation.removeTag("blacksmiths");
+        factionReputation.removeTag("last_humans");
+        factionReputation.removeTag("void_cult");
+        factionReputation.removeTag("ancient_guardians");
     }
     private static double clamp(double value, double min, double max) {
         if (Double.isNaN(value) || Double.isInfinite(value)) return min;

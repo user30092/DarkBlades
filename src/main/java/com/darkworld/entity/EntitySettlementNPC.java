@@ -1,6 +1,8 @@
 package com.darkworld.entity;
 
 import com.darkworld.item.DarkItems;
+import com.darkworld.core.DarkFaction;
+import com.darkworld.core.PlayerData;
 import com.darkworld.item.DarkWeaponItems;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -86,7 +88,23 @@ public class EntitySettlementNPC extends EntityCreature {
         }
         player.inventoryContainer.detectAndSendChanges();
         player.sendMessage(new TextComponentTranslation(messageKey));
+        if (player.hasCapability(PlayerData.CAPABILITY, null)) {
+            PlayerData data = player.getCapability(PlayerData.CAPABILITY, null);
+            DarkFaction faction = factionForProfession();
+            data.addFactionReputation(faction, 2);
+            player.sendMessage(new TextComponentTranslation("message.dark.faction.reputation_gain",
+                    new TextComponentTranslation("faction.dark." + faction.getKey()), 2));
+        }
         return true;
+    }
+
+    private DarkFaction factionForProfession() {
+        switch (profession) {
+            case TRADER: return DarkFaction.LAST_HUMANS;
+            case BLACKSMITH: return DarkFaction.BLACKSMITHS;
+            case ASH_KEEPER: return DarkFaction.ASHEN_ORDER;
+            default: return null;
+        }
     }
 
     private boolean hasItems(EntityPlayer player, Item item, int count) {
