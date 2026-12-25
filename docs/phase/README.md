@@ -1,46 +1,15 @@
-# DarkBlades — план фаз разработки
+# DarkBlades implementation phases
 
-Документы этой директории описывают последовательные фазы разработки DarkBlades для Minecraft Java 1.12.2, Forge 14.23.5.2861 и Java 8.
+The project is implemented in cohesive phase-sized batches. Build/runtime validation is intentionally consolidated after planned coding is complete.
 
-## Принципы планирования
-
-- Каждая фаза должна завершаться работающей, проверяемой частью игры, а не только набором классов.
-- Не создавать фиктивные реализации, заглушки контента или тестовые ответы в production-коде.
-- Сервер авторитетен для игрового состояния; клиент отвечает за ввод, GUI, звук и рендеринг.
-- Существующие миры и данные игрока нельзя молча ломать: форматы сохраняемых данных версионируются, миграции тестируются.
-- Сначала вертикальный срез механики, затем расширение контента.
-- Производительность измеряется на целевой версии Minecraft/Forge, а не оценивается только по коду.
-- Все новые текстуры, модели, звуки и прочие ассеты должны иметь подтверждённое право использования; предпочтение — оригинальным ассетам DarkBlades.
-
-## Карта фаз
-
-| Документ | Фаза | Результат |
-|---|---|---|
-| [PHASE-00](PHASE-00-FOUNDATION.md) | Foundation | Сборка, загрузка Forge-мода, структура и правила проекта |
-| [PHASE-01](PHASE-01-CORE.md) | Core | Игровые данные, конфигурация, сеть, сохранения и события |
-| [PHASE-02](PHASE-02-WORLD.md) | World | Биомы, генерация, структуры и регионы |
-| [PHASE-03](PHASE-03-ENVIRONMENT.md) | Environment | Погода, температура, освещение и порча мира |
-| [PHASE-04](PHASE-04-COMBAT-PROGRESSION.md) | Combat & Progression | Характеристики, выносливость, оружие, бой и навыки |
-| [PHASE-05](PHASE-05-CREATURES-BOSSES.md) | Creatures & Bosses | Существа, поведение AI, экосистема и боссы |
-| [PHASE-06](PHASE-06-ITEMS-CRAFTING-MAGIC.md) | Items, Crafting & Magic | Предметы, экипировка, ремёсла, алхимия и магия |
-| [PHASE-07](PHASE-07-NPCS-FACTIONS-STORY.md) | NPCs, Factions & Story | Поселения, NPC, репутация, фракции и сюжет |
-| [PHASE-08](PHASE-08-PRESENTATION.md) | Presentation | GUI, модели, анимации, эффекты и звук |
-| [PHASE-09](PHASE-09-WORLD-EXPANSION.md) | World Expansion | Измерения, поздняя прогрессия и эндгейм |
-| [PHASE-10](PHASE-10-OPTIMIZATION-RELEASE.md) | Optimization & Release | Профилирование, совместимость, тестирование и выпуск |
-
-## Сквозные требования
-
-Каждая фаза обязана учитывать:
-
-1. **Совместимость:** Minecraft 1.12.2, Forge 14.23.5.2861, Java 8; не использовать API более новых версий.
-2. **Сеть:** важные решения и изменение инвентаря/характеристик валидируются сервером.
-3. **Сохранения:** данные имеют версию, безопасные значения по умолчанию и миграции.
-4. **Стороны:** dedicated server не должен загружать клиентские классы.
-5. **Диагностика:** ошибки логируются с контекстом, но без спама каждый тик.
-6. **Тестируемость:** чистые алгоритмы покрываются unit-тестами; игровые сценарии — интеграционными/ручными проверками.
-7. **Контент:** реестр, локализация, рецепты и таблицы лута согласованы между собой.
-8. **Производительность:** не выполнять тяжёлые операции каждый тик без необходимости; избегать повторного поиска сущностей и блоков в больших радиусах.
-
-## Правило завершения фазы
-
-Фаза считается завершённой только после выполнения её критериев приёмки, успешной сборки и проверки затронутых сценариев. Если часть функциональности отложена, она явно перечисляется как deferred, а не объявляется готовой.
+- [Phase 00 — Foundation](PHASE-00-FOUNDATION.md)
+- [Phase 01 — Core](PHASE-01-CORE.md)
+- [Phase 02 — World](PHASE-02-WORLD.md)
+- [Phase 03 — Environment](PHASE-03-ENVIRONMENT.md)
+- [Phase 04 — Combat & Progression](PHASE-04-COMBAT-PROGRESSION.md)
+- [Phase 05 — Creatures & Bosses](PHASE-05-CREATURES-BOSSES.md)
+- [Phase 06 — Items, Crafting & Magic](PHASE-06-ITEMS-CRAFTING-MAGIC.md)
+- [Phase 07 — NPCs, Factions & Story](PHASE-07-NPCS-FACTIONS-STORY.md)
+- [Phase 08 — Presentation](PHASE-08-PRESENTATION.md)
+- [Phase 09 — World Expansion](PHASE-09-WORLD-EXPANSION.md)
+- [Phase 10 — Optimization & Release](PHASE-10-OPTIMIZATION-RELEASE.md)

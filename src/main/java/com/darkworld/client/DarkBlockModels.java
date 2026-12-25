@@ -16,27 +16,18 @@ import net.minecraftforge.fml.relauncher.Side;
 @Mod.EventBusSubscriber(modid = DarkBlades.MODID, value = Side.CLIENT)
 public final class DarkBlockModels {
     private DarkBlockModels() { }
-
-    @SubscribeEvent
-    public static void registerModels(ModelRegistryEvent event) {
-        register(DarkBlocks.DEAD_SOIL);
-        register(DarkBlocks.MARSH_MUD);
-        register(DarkBlocks.ASHSTONE);
-        register(DarkBlocks.FROSTSTONE);
-        register(DarkBlocks.DARKSTONE);
-        register(DarkBlocks.RUIN_BRICK);
-        registerItem(DarkItems.CLEANSING_TONIC);
-        registerItem(DarkWeaponItems.SCAVENGER_KNIFE);
-        registerItem(DarkWeaponItems.RUSTED_SWORD);
-        registerItem(DarkWeaponItems.HEAVY_CLEAVER);
+    @SubscribeEvent public static void registerModels(ModelRegistryEvent event) {
+        register(DarkBlocks.DEAD_SOIL); register(DarkBlocks.MARSH_MUD); register(DarkBlocks.ASHSTONE);
+        register(DarkBlocks.FROSTSTONE); register(DarkBlocks.DARKSTONE); register(DarkBlocks.RUIN_BRICK);
+        registerItem(DarkItems.CLEANSING_TONIC); registerItem(DarkItems.ASHEN_CORE);
+        registerItem(DarkItems.WARD_CHARM); registerItem(DarkWeaponItems.SCAVENGER_KNIFE);
+        registerItem(DarkWeaponItems.RUSTED_SWORD); registerItem(DarkWeaponItems.HEAVY_CLEAVER);
     }
     private static void register(Block block) {
-        Item item = Item.getItemFromBlock(block);
-        if (item != null) registerItem(item);
+        Item item = Item.getItemFromBlock(block); if (item != null) registerItem(item);
     }
     private static void registerItem(Item item) {
         if (item.getRegistryName() != null)
-            ModelLoader.setCustomModelResourceLocation(item, 0,
-                    new ModelResourceLocation(item.getRegistryName(), "inventory"));
+            ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
     }
 }
