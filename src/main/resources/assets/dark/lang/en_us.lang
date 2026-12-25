@@ -21,26 +21,30 @@ item.dark.scavenger_knife.name=Scavenger Knife
 item.dark.rusted_sword.name=Rusted Sword
 item.dark.heavy_cleaver.name=Heavy Cleaver
 key.dark.dodge=Dodge
-
 message.dark.npc.trade_hint.trader=Sneak to talk. Bring 2 rotten flesh for bread.
 message.dark.npc.trade_hint.blacksmith=Sneak to talk. Bring 4 iron ingots for a rusted sword.
 message.dark.npc.trade_hint.ash_keeper=Sneak to talk. Bring an Ashen Core for a cleansing tonic.
 message.dark.npc.trade.trader=The survivor takes the rotten flesh and hands you bread.
 message.dark.npc.trade.blacksmith=The blacksmith takes the iron and hands you a rusted sword.
 message.dark.npc.trade.ash_keeper=The ash keeper accepts the core and gives you a cleansing tonic.
-
 faction.dark.ashen_order=Order of Ash
 faction.dark.blacksmiths=Blacksmiths
 faction.dark.last_humans=Last Humans
 faction.dark.void_cult=Cult of the Void
 faction.dark.ancient_guardians=Ancient Guardians
 message.dark.faction.reputation_gain=Reputation with %1$s increased by %2$s.
-
 hud.dark.stamina=Stamina
 hud.dark.mana=Mana
 hud.dark.corruption=Corruption
-
 message.dark.quest.ashen_remnants.accepted=Quest accepted: bring 3 Ashen Cores to the Ash Keeper.
 message.dark.quest.ashen_remnants.progress=The Ash Keeper still needs 3 Ashen Cores.
 message.dark.quest.ashen_remnants.completed=You have already completed Ashen Remnants.
 message.dark.quest.ashen_remnants.reward=Quest complete. The Ash Keeper gives you an Ashen Ward Charm.
+key.dark.journal=Open DarkBlades Journal
+gui.dark.journal.title=Chronicle
+gui.dark.journal.quest=Current Quest
+gui.dark.journal.factions=Faction Standing
+gui.dark.journal.close=Press E or Esc to close
+gui.dark.quest.ashen_remnants.not_started=Ashen Remnants — not yet discovered
+gui.dark.quest.ashen_remnants.active=Ashen Remnants — bring 3 Ashen Cores to the Ash Keeper
+gui.dark.quest.ashen_remnants.complete=Ashen Remnants — completed

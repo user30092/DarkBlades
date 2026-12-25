@@ -35,6 +35,10 @@ public class PlayerData {
     public int getExperienceToNextLevel() { return experienceRequired(level); }
     public int getSkillPoints() { return skillPoints; }
 
+    public void setFactionReputationFromSync(DarkFaction faction, int value) {
+        if (faction != null) factionReputation.setInteger(faction.getKey(), Math.max(-100, Math.min(100, value)));
+    }
+
     public int getFactionReputation(DarkFaction faction) {
         return faction == null ? 0 : Math.max(-100, Math.min(100, factionReputation.getInteger(faction.getKey())));
     }

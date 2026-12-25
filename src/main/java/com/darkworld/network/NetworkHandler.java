@@ -2,6 +2,7 @@ package com.darkworld.network;
 
 import com.darkworld.DarkBlades;
 import com.darkworld.combat.DarkDodgeService;
+import com.darkworld.core.DarkFaction;
 import com.darkworld.core.PlayerData;
 import com.darkworld.environment.DarkWeatherService;
 import com.darkworld.environment.DarkWeatherType;
@@ -26,18 +27,14 @@ public final class NetworkHandler {
         CHANNEL.registerMessage(DodgeRequestHandler.class, DodgeRequestMessage.class, 2, Side.SERVER);
         registered = true;
     }
-    public static void sendPlayerData(EntityPlayerMP player, PlayerData data) {
-        CHANNEL.sendTo(new PlayerDataSyncMessage(data), player);
-    }
+    public static void sendPlayerData(EntityPlayerMP player, PlayerData data) { CHANNEL.sendTo(new PlayerDataSyncMessage(data), player); }
     public static void sendWeather(EntityPlayerMP player) {
         if (player == null || player.world == null) return;
         Biome biome = player.world.getBiome(player.getPosition());
         DarkWeatherType weather = DarkWeatherService.getWeather(player.world, biome);
         CHANNEL.sendTo(new WeatherSyncMessage(weather.ordinal()), player);
     }
-    public static void sendDodgeRequest() {
-        CHANNEL.sendToServer(new DodgeRequestMessage());
-    }
+    public static void sendDodgeRequest() { CHANNEL.sendToServer(new DodgeRequestMessage()); }
 
     public static final class DodgeRequestMessage implements IMessage {
         @Override public void fromBytes(ByteBuf buf) { }
@@ -54,7 +51,6 @@ public final class NetworkHandler {
             return null;
         }
     }
-
     public static final class WeatherSyncMessage implements IMessage {
         private int weather;
         public WeatherSyncMessage() { }
@@ -64,16 +60,16 @@ public final class NetworkHandler {
     }
     public static final class WeatherSyncHandler implements IMessageHandler<WeatherSyncMessage, IMessage> {
         @Override public IMessage onMessage(final WeatherSyncMessage message, MessageContext context) {
-            if (context.side == Side.CLIENT)
-                DarkBlades.PROXY.handleWeatherSync(message.weather);
+            if (context.side == Side.CLIENT) DarkBlades.PROXY.handleWeatherSync(message.weather);
             return null;
         }
     }
-
     public static final class PlayerDataSyncMessage implements IMessage {
         private double strength, agility, vitality, intellect, willpower;
         private float corruption, thermalStress, stamina, mana;
         private int level, experience, experienceToNextLevel, skillPoints;
+        private int[] reputation = new int[DarkFaction.values().length];
+        private int questState;
         public PlayerDataSyncMessage() { }
         public PlayerDataSyncMessage(PlayerData data) {
             strength=data.getStrength(); agility=data.getAgility(); vitality=data.getVitality();
@@ -82,32 +78,32 @@ public final class NetworkHandler {
             stamina=data.getStamina(); mana=data.getMana(); level=data.getLevel();
             experience=data.getExperience(); experienceToNextLevel=data.getExperienceToNextLevel();
             skillPoints=data.getSkillPoints();
+            for (DarkFaction faction : DarkFaction.values()) reputation[faction.ordinal()] = data.getFactionReputation(faction);
+            questState=data.getQuestState("ashen_remnants");
         }
         @Override public void fromBytes(ByteBuf buf) {
             strength=buf.readDouble(); agility=buf.readDouble(); vitality=buf.readDouble();
             intellect=buf.readDouble(); willpower=buf.readDouble();
-            corruption=buf.readFloat(); thermalStress=buf.readFloat();
-            stamina=buf.readFloat(); mana=buf.readFloat();
-            level=buf.readInt(); experience=buf.readInt();
-            experienceToNextLevel=buf.readInt(); skillPoints=buf.readInt();
+            corruption=buf.readFloat(); thermalStress=buf.readFloat(); stamina=buf.readFloat(); mana=buf.readFloat();
+            level=buf.readInt(); experience=buf.readInt(); experienceToNextLevel=buf.readInt(); skillPoints=buf.readInt();
+            for (int i=0;i<reputation.length;i++) reputation[i]=buf.readInt();
+            questState=buf.readUnsignedByte();
         }
         @Override public void toBytes(ByteBuf buf) {
             buf.writeDouble(strength); buf.writeDouble(agility); buf.writeDouble(vitality);
             buf.writeDouble(intellect); buf.writeDouble(willpower);
-            buf.writeFloat(corruption); buf.writeFloat(thermalStress);
-            buf.writeFloat(stamina); buf.writeFloat(mana);
-            buf.writeInt(level); buf.writeInt(experience);
-            buf.writeInt(experienceToNextLevel); buf.writeInt(skillPoints);
+            buf.writeFloat(corruption); buf.writeFloat(thermalStress); buf.writeFloat(stamina); buf.writeFloat(mana);
+            buf.writeInt(level); buf.writeInt(experience); buf.writeInt(experienceToNextLevel); buf.writeInt(skillPoints);
+            for (int value : reputation) buf.writeInt(value);
+            buf.writeByte(Math.max(0, Math.min(2, questState)));
         }
     }
     public static final class PlayerDataSyncHandler implements IMessageHandler<PlayerDataSyncMessage, IMessage> {
         @Override public IMessage onMessage(final PlayerDataSyncMessage message, MessageContext context) {
-            if (context.side == Side.CLIENT) {
-                DarkBlades.PROXY.handlePlayerDataSync(message.strength,message.agility,message.vitality,
-                    message.intellect,message.willpower,message.corruption,message.thermalStress,
-                    message.stamina,message.mana,message.level,message.experience,
-                    message.experienceToNextLevel,message.skillPoints);
-            }
+            if (context.side == Side.CLIENT) DarkBlades.PROXY.handlePlayerDataSync(
+                message.strength,message.agility,message.vitality,message.intellect,message.willpower,
+                message.corruption,message.thermalStress,message.stamina,message.mana,message.level,
+                message.experience,message.experienceToNextLevel,message.skillPoints,message.reputation,message.questState);
             return null;
         }
     }

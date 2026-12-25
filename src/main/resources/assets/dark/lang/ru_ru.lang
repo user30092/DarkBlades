@@ -21,26 +21,30 @@ item.dark.scavenger_knife.name=Нож падальщика
 item.dark.rusted_sword.name=Ржавый меч
 item.dark.heavy_cleaver.name=Тяжёлый тесак
 key.dark.dodge=Уклонение
-
 message.dark.npc.trade_hint.trader=Присесть — поговорить. Принесите 2 гнилые плоти за хлеб.
 message.dark.npc.trade_hint.blacksmith=Красться — поговорить. Принесите 4 железных слитка за ржавый меч.
 message.dark.npc.trade_hint.ash_keeper=Красться — поговорить. Принесите Пепельное ядро за очищающий тоник.
 message.dark.npc.trade.trader=Выживший забирает гнилую плоть и отдаёт вам хлеб.
-message.dark.npc.trade.blacksmith=Кузнец забирает железо и отдаёт вам ржавый меч.
-message.dark.npc.trade.ash_keeper=Хранитель принимает ядро и отдаёт вам очищающий тоник.
-
+message.dark.npc.trade.blacksmith=Кузнец забирает железо и отдаёт ржавый меч.
+message.dark.npc.trade.ash_keeper=Хранитель принимает ядро и отдаёт очищающий тоник.
 faction.dark.ashen_order=Орден Пепла
 faction.dark.blacksmiths=Чёрные кузнецы
 faction.dark.last_humans=Последние люди
 faction.dark.void_cult=Культ Бездны
 faction.dark.ancient_guardians=Стражи Древних
 message.dark.faction.reputation_gain=Репутация у фракции «%1$s» повышена на %2$s.
-
 hud.dark.stamina=Выносливость
 hud.dark.mana=Мана
 hud.dark.corruption=Порча
-
 message.dark.quest.ashen_remnants.accepted=Задание принято: принесите Хранителю пепла 3 Пепельных ядра.
 message.dark.quest.ashen_remnants.progress=Хранителю пепла всё ещё нужны 3 Пепельных ядра.
 message.dark.quest.ashen_remnants.completed=Вы уже выполнили задание «Пепельные останки».
 message.dark.quest.ashen_remnants.reward=Задание выполнено. Хранитель пепла вручает вам Пепельный оберег.
+key.dark.journal=Открыть журнал DarkBlades
+gui.dark.journal.title=Летопись
+gui.dark.journal.quest=Текущее задание
+gui.dark.journal.factions=Отношения с фракциями
+gui.dark.journal.close=Нажмите E или Esc для закрытия
+gui.dark.quest.ashen_remnants.not_started=Пепельные останки — ещё не обнаружено
+gui.dark.quest.ashen_remnants.active=Пепельные останки — принесите 3 Пепельных ядра Хранителю пепла
+gui.dark.quest.ashen_remnants.complete=Пепельные останки — выполнено
