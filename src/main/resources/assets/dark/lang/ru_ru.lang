@@ -3,4 +3,5 @@ tile.dark.marsh_mud.name=Болотная грязь
 tile.dark.ashstone.name=Пепельный камень
 tile.dark.froststone.name=Морозный камень
 tile.dark.darkstone.name=Тёмный камень
+tile.dark.ruin_brick.name=Кирпич руин
 generator.darkblades=DarkBlades

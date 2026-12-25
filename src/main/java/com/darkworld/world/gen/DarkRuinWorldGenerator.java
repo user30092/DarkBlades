@@ -2,6 +2,7 @@ package com.darkworld.world.gen;
 
 import java.util.Random;
 
+import com.darkworld.block.DarkBlocks;
 import com.darkworld.world.biome.DarkBiomes;
 
 import net.minecraft.block.state.IBlockState;
@@ -18,10 +19,10 @@ import net.minecraftforge.fml.common.IWorldGenerator;
 
 /** Chunk-contained, partially collapsed ruin with a small relic cache. */
 public final class DarkRuinWorldGenerator implements IWorldGenerator {
-    private static final IBlockState FLOOR = Blocks.STONEBRICK.getDefaultState();
+    private static final IBlockState FLOOR = DarkBlocks.RUIN_BRICK.getDefaultState();
     private static final IBlockState WALL = Blocks.MOSSY_COBBLESTONE.getDefaultState();
     private static final IBlockState PILLAR = Blocks.COBBLESTONE.getDefaultState();
-    private static final IBlockState ALTAR = Blocks.STONEBRICK.getDefaultState();
+    private static final IBlockState ALTAR = DarkBlocks.RUIN_BRICK.getDefaultState();
     private static final IBlockState CRACKED = Blocks.STONEBRICK.getStateFromMeta(2);
     private static final IBlockState MOSSY = Blocks.STONEBRICK.getStateFromMeta(1);
     private static final ResourceLocation RUIN_LOOT = new ResourceLocation("dark", "chests/ruins");
@@ -78,7 +79,6 @@ public final class DarkRuinWorldGenerator implements IWorldGenerator {
             ((TileEntityChest) tile).setLootTable(RUIN_LOOT, random.nextLong());
         }
 
-        // Rubble stays on the inner approach, safely inside the candidate chunk.
         for (int i = 0; i < 4; i++) {
             int rx = x + random.nextInt(5) - 2;
             int rz = z + 2;

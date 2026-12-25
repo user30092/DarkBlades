@@ -12,7 +12,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
-/** Explicit inventory-model binding for every custom terrain block. */
+/** Explicit inventory-model binding for every custom terrain and structure block. */
 @Mod.EventBusSubscriber(modid = DarkBlades.MODID, value = Side.CLIENT)
 public final class DarkBlockModels {
     private DarkBlockModels() { }
@@ -24,6 +24,7 @@ public final class DarkBlockModels {
         register(DarkBlocks.ASHSTONE);
         register(DarkBlocks.FROSTSTONE);
         register(DarkBlocks.DARKSTONE);
+        register(DarkBlocks.RUIN_BRICK);
     }
 
     private static void register(Block block) {

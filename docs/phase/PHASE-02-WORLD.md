@@ -16,12 +16,13 @@
 - Deterministic, seed-based Voronoi regions.
 - Biome lookup, generation-array queries, viability checks and biome-position search.
 
-## Native terrain materials and strata
-- Dead Soil, Marsh Mud, Ashstone, Froststone and Darkstone.
-- ItemBlock entries, explicit client inventory-model bindings, blockstates and original base textures.
+## Native terrain and structure materials
+- Dead Soil, Marsh Mud, Ashstone, Froststone, Darkstone and original Ruin Brick.
+- ItemBlock entries, explicit client inventory-model bindings, blockstates, item models and original pixel textures.
+- Ruin Brick is used in ruins, crypts and shrine masonry; other structures retain contrasting stone palettes.
 - Deterministic per-column surface caps and 2–5 block shallow filler strata for non-plains biomes.
 - Seeded underground geology deposits reinforce the Ashen Wastes, Cursed Mountains, Dead Forest, Frostlands and Black Marsh palettes.
-- Plains retain their grass surface for visual contrast and settlement placement.
+- Plains retain their grass surface for contrast and settlement placement.
 
 ## Natural generation
 - Dead Forest: branching dead trees, dead bushes and sparse mushrooms.
