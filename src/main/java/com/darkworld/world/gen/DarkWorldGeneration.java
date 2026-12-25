@@ -15,6 +15,7 @@ public final class DarkWorldGeneration {
         GameRegistry.registerWorldGenerator(new DarkCaveFormationWorldGenerator(), 17);
         GameRegistry.registerWorldGenerator(new DarkNaturalWorldGenerator(), 20);
         GameRegistry.registerWorldGenerator(new DarkVegetationWorldGenerator(), 25);
+        GameRegistry.registerWorldGenerator(new DarkGroundCoverWorldGenerator(), 26);
         GameRegistry.registerWorldGenerator(new DarkFallenTimberWorldGenerator(), 27);
         GameRegistry.registerWorldGenerator(new DarkRuinWorldGenerator(), 30);
         GameRegistry.registerWorldGenerator(new DarkCryptWorldGenerator(), 40);

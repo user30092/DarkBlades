@@ -30,6 +30,7 @@
 - Black Marsh: sparse trees, mushrooms, reeds, occasional driftwood, clay cave formations and shallow-channel bridges.
 - Ashen Wastes and Cursed Mountains: matching rock outcrops, sparse dry vegetation and biome-colored cave formations.
 - Frostlands: packed-ice spires, sparse snow cover and froststone cave formations.
+- Ground-cover patches add podzol and fungal soil in forests, clay in marshes, gravelly scars in wastes and mountains, coarse dirt in plains, and snow flecks in Frostlands. Patches are irregular, biome-checked and chunk-confined.
 - Forgotten Plains: grass tufts, occasional flowers and a seed-aligned, chunk-continuous gravel road grid.
 - Cave formations require a naturally enclosed stone pocket with a valid floor and ceiling; they do not replace open air, water or player-placed blocks.
 - Large tree candidates, fallen-timber segments and cave formations are constrained to their owning chunk.
