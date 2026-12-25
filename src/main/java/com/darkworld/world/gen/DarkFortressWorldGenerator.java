@@ -17,7 +17,7 @@ import net.minecraftforge.fml.common.IWorldGenerator;
 
 /** Rare compact mountain fortress; the complete footprint stays in one chunk. */
 public final class DarkFortressWorldGenerator implements IWorldGenerator {
- private static final ResourceLocation LOOT=new ResourceLocation("dark","chests/crypt");
+ private static final ResourceLocation LOOT=new ResourceLocation("dark","chests/fortress");
  private static final IBlockState WALL=DarkBlocks.DARKSTONE.getDefaultState();
  private static final IBlockState TRIM=Blocks.NETHER_BRICK.getDefaultState();
 

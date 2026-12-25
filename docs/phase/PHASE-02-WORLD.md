@@ -31,7 +31,7 @@
 
 ## Structures and exploration
 - Small ruins, crypts, abandoned hamlets, shrines, watchtowers and rare compact fortresses.
-- Loot tables are connected; several structures temporarily reuse the ruin/crypt tables pending final balancing.
+- Ruins, crypts, hamlets, shrines, watchtowers and fortresses have separate loot tables with distinct reward profiles.
 - Major structures share deterministic 3x3-chunk spacing arbitration and a single structure slot per winning chunk.
 - Candidate sites validate biome continuity, ground support, slope and vertical clearance.
 - Chunk-contained structures do not intentionally write beyond their candidate chunk.

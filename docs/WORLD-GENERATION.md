@@ -22,5 +22,5 @@ Forgotten Plains chunks can receive a chunk-aligned, three-block-wide gravel tra
 - Hamlet, shrine, tower and fortress chests currently reuse one of the existing loot tables pending balancing.
 - New structures validate local biome continuity, terrain slope, ground support and clearance. Their footprints stay within the candidate chunk.
 
-## Remaining Phase 02 work
+## Structure-specific loot\nHamlets, shrines, watchtowers and fortresses now use separate loot tables tuned to their role: basic provisions, arcane relics, scouting supplies and rare fortress valuables.\n\n## Remaining Phase 02 work
 Dedicated terrain/vegetation textures, regional transition blending, multi-chunk fortifications and road links, and in-game validation remain.

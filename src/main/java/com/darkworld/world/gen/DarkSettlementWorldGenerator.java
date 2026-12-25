@@ -16,7 +16,7 @@ import net.minecraftforge.fml.common.IWorldGenerator;
 
 /** Small abandoned hamlet. Every building is placed inside its candidate chunk. */
 public final class DarkSettlementWorldGenerator implements IWorldGenerator {
- private static final ResourceLocation LOOT=new ResourceLocation("dark","chests/ruins");
+ private static final ResourceLocation LOOT=new ResourceLocation("dark","chests/hamlet");
  private static final IBlockState FOUNDATION=Blocks.COBBLESTONE.getDefaultState();
  private static final IBlockState WALL=Blocks.PLANKS.getDefaultState();
  private static final IBlockState LOG=Blocks.LOG.getDefaultState();
