@@ -6,7 +6,7 @@ Last updated: 2026-12-25
 |---|---|---|
 | 00 — Foundation | Implemented; validation pending | ForgeGradle 3.x / Gradle 5.6.4 / Java 8 foundation and CI workflow are in place. |
 | 01 — Core | In progress | Versioned player Capability, shared world state, stamina/mana, XP/levels/skill points and client snapshots implemented. Runtime and dedicated-server validation deferred until phase coding is complete. |
-| 02 — World | In progress | Seven biomes, weighted pools, five native terrain blocks, blockstates/models, biome-specific natural features and the first small ruin generator are implemented. Custom world type/provider, dedicated textures, additional structures, loot and runtime validation remain. |
+| 02 — World | In progress | Seven biomes, weighted pools, selectable DarkBlades world preset, five native terrain blocks, blockstates/models, biome-specific natural features, small ruins and a dedicated ruin loot table are implemented. Custom regional biome provider, roads, additional structures, dedicated textures and runtime validation remain. |
 | 03 — Environment | Not started | — |
 | 04 — Combat & Progression | Not started | — |
 | 05 — Creatures & Bosses | Not started | — |
@@ -16,4 +16,4 @@ Last updated: 2026-12-25
 | 09 — World Expansion | Not started | — |
 | 10 — Optimization & Release | Not started | — |
 
-Implementation is batched by phase. CI and runtime checks are run after the phase's planned coding package is complete, not after every incremental package.
+Implementation is batched by phase. CI and runtime checks are run after the phase's planned coding package is complete.
