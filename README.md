@@ -7,34 +7,30 @@ Dark fantasy sandbox/RPG total conversion for **Minecraft Java 1.12.2**.
 - Minecraft: 1.12.2
 - Forge: 14.23.5.2861
 - Java: 8
-- ForgeGradle: 2.3
+- ForgeGradle: 3.x (UserDev 3 compatible)
+- Gradle: 5.6.4
 - Mod ID: `dark`
 - Main package: `com.darkworld`
 
 ## Build
 
-Install a full JDK 8 and a compatible Gradle 4.x installation, then run:
+Install a full JDK 8 and Gradle 5.6.4, then run:
 
 ```bash
-gradle setupDecompWorkspace
-gradle build
+gradle clean build
 ```
 
 The distributable JAR is written to `build/libs/`.
 
-For a development client:
+For development, generate/run the client or server configurations with:
 
 ```bash
+gradle genIntellijRuns
 gradle runClient
-```
-
-For a development server:
-
-```bash
 gradle runServer
 ```
 
-ForgeGradle 2.3 is an old toolchain. Use Java 8; newer Java versions are not a supported build environment for this project.
+Forge 1.12.2's current Maven artifacts use the UserDev 3 format. ForgeGradle 2.3 expects the older `-userdev.jar` artifact and cannot consume those artifacts; this project therefore uses ForgeGradle 3.x and the matching Gradle 5.6.4 toolchain.
 
 ## Current implementation
 
