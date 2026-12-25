@@ -16,7 +16,8 @@ import net.minecraftforge.fml.common.IWorldGenerator;
 
 /** Seeded, chunk-contained shrines and watchtowers for remote exploration. */
 public final class DarkLandmarkWorldGenerator implements IWorldGenerator {
- private static final ResourceLocation SHRINE_LOOT=new ResourceLocation("dark","chests/shrine");\n private static final ResourceLocation TOWER_LOOT=new ResourceLocation("dark","chests/watchtower");
+ private static final ResourceLocation SHRINE_LOOT=new ResourceLocation("dark","chests/shrine");
+ private static final ResourceLocation TOWER_LOOT=new ResourceLocation("dark","chests/watchtower");
  private static final IBlockState STONE=Blocks.STONEBRICK.getDefaultState();
  private static final IBlockState MOSS=Blocks.MOSSY_COBBLESTONE.getDefaultState();
  private static final IBlockState DARK=Blocks.NETHER_BRICK.getDefaultState();
@@ -83,6 +84,6 @@ public final class DarkLandmarkWorldGenerator implements IWorldGenerator {
   BlockPos chest=new BlockPos(x+4,y+1,z+4);
   w.setBlockState(chest,Blocks.CHEST.getDefaultState(),2);
   TileEntity tile=w.getTileEntity(chest);
-  if(tile instanceof TileEntityChest)((TileEntityChest)tile).setLootTable(LOOT,r.nextLong());
+  if(tile instanceof TileEntityChest)((TileEntityChest)tile).setLootTable(TOWER_LOOT,r.nextLong());
  }
 }
