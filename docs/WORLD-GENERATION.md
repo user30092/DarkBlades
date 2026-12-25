@@ -6,8 +6,8 @@ The selectable DarkBlades world type uses a seed-based Voronoi provider. Large c
 ## Biomes and materials
 Seven biomes are registered. Five native terrain blocks are available: Dead Soil, Marsh Mud, Ashstone, Froststone and Darkstone. Five original 16x16 pixel textures are assigned to the native terrain blocks, with matching blockstates and item models. Structure-specific art is still a visual polish task; the current structures use a deliberate vanilla dark-stone palette.
 
-## Surface strata and biome transitions
-A deterministic surface-strata pass gives Dead Forest, Ancient Thicket, Black Marsh, Ashen Wastes, Cursed Mountains and Frostlands a native top layer with a shallow biome-matched filler layer. Forgotten Plains deliberately retain grass and dirt for contrast and settlement placement. A separate transition pass applies a narrow, irregular surface-only blend near regional borders.
+## Surface strata, cave geology and biome transitions
+A deterministic surface-strata pass gives Dead Forest, Ancient Thicket, Black Marsh, Ashen Wastes, Cursed Mountains and Frostlands a native top layer with a shallow biome-matched filler layer. Forgotten Plains deliberately retain grass and dirt for contrast and settlement placement. Underground, small seeded stone deposits reinforce Ashen Wastes (Ashstone), Cursed Mountains and Dead Forest (Darkstone), Frostlands (Froststone) and Black Marsh (clay). Deposits replace only natural stone and remain below the surface layer. A separate transition pass applies a narrow, irregular surface-only blend near regional borders.
 
 ## Natural features and chunk ownership
 Dead Forest has branching dead trees and dead bushes; Ancient Thicket has leafy trees; Black Marsh has sparse trees; Ashen Wastes and Cursed Mountains have matching boulder clusters; Frostlands have packed-ice spires; Forgotten Plains have sparse grass tufts. Large natural-feature candidates are sampled inside a two-block safety margin of their owning chunk, so tree branches and canopies stay within that chunk. Small undergrowth attempts are also written only at positions inside their owning chunk.
@@ -26,4 +26,4 @@ Forgotten Plains receive a seed-aligned grid of three-block-wide gravel routes. 
 - Structure candidates validate biome continuity, terrain slope, ground support and clearance. Their footprints stay within the candidate chunk; cross-chunk continuity is handled by coordinate-derived roads rather than unsafe structure writes.
 
 ## Remaining Phase 02 work
-Fresh-world exploration, structure/vegetation visual polish, chunk-border and save/reload acceptance, and generation profiling remain. Phase 02 must not be marked complete until these runtime checks pass.
+Fresh-world exploration, structure/vegetation visual polish, chunk-border and save/reload acceptance, and generation profiling remain. Phase 02 must not be marked complete until those runtime checks pass.
