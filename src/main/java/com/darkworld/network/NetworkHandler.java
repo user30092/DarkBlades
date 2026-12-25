@@ -16,8 +16,7 @@ public final class NetworkHandler {
         NetworkRegistry.INSTANCE.newSimpleChannel(DarkBlades.MODID);
     private static boolean registered;
 
-    private NetworkHandler() {
-    }
+    private NetworkHandler() { }
 
     public static void register() {
         if (registered) return;
@@ -31,10 +30,10 @@ public final class NetworkHandler {
 
     public static final class PlayerDataSyncMessage implements IMessage {
         private double strength, agility, vitality, intellect, willpower;
-        private float corruption;
+        private float corruption, stamina, maxStamina, mana, maxMana;
+        private int level, experience, experienceToNextLevel, skillPoints;
 
-        public PlayerDataSyncMessage() {
-        }
+        public PlayerDataSyncMessage() { }
 
         public PlayerDataSyncMessage(PlayerData data) {
             strength = data.getStrength();
@@ -43,6 +42,14 @@ public final class NetworkHandler {
             intellect = data.getIntellect();
             willpower = data.getWillpower();
             corruption = data.getCorruption();
+            stamina = data.getStamina();
+            maxStamina = data.getMaxStamina();
+            mana = data.getMana();
+            maxMana = data.getMaxMana();
+            level = data.getLevel();
+            experience = data.getExperience();
+            experienceToNextLevel = data.getExperienceToNextLevel();
+            skillPoints = data.getSkillPoints();
         }
 
         @Override
@@ -53,6 +60,14 @@ public final class NetworkHandler {
             intellect = buf.readDouble();
             willpower = buf.readDouble();
             corruption = buf.readFloat();
+            stamina = buf.readFloat();
+            maxStamina = buf.readFloat();
+            mana = buf.readFloat();
+            maxMana = buf.readFloat();
+            level = buf.readInt();
+            experience = buf.readInt();
+            experienceToNextLevel = buf.readInt();
+            skillPoints = buf.readInt();
         }
 
         @Override
@@ -63,6 +78,14 @@ public final class NetworkHandler {
             buf.writeDouble(intellect);
             buf.writeDouble(willpower);
             buf.writeFloat(corruption);
+            buf.writeFloat(stamina);
+            buf.writeFloat(maxStamina);
+            buf.writeFloat(mana);
+            buf.writeFloat(maxMana);
+            buf.writeInt(level);
+            buf.writeInt(experience);
+            buf.writeInt(experienceToNextLevel);
+            buf.writeInt(skillPoints);
         }
     }
 
@@ -73,7 +96,9 @@ public final class NetworkHandler {
             if (context.side == Side.CLIENT) {
                 DarkBlades.PROXY.handlePlayerDataSync(
                     message.strength, message.agility, message.vitality,
-                    message.intellect, message.willpower, message.corruption
+                    message.intellect, message.willpower, message.corruption,
+                    message.stamina, message.mana, message.level, message.experience,
+                    message.experienceToNextLevel, message.skillPoints
                 );
             }
             return null;

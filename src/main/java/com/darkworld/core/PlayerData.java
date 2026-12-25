@@ -7,7 +7,7 @@ import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 
 /** Persistent, server-authoritative progression data attached to a player. */
 public class PlayerData {
-    public static final int DATA_VERSION = 1;
+    public static final int DATA_VERSION = 2;
 
     @CapabilityInject(PlayerData.class)
     public static Capability<PlayerData> CAPABILITY = null;
@@ -17,7 +17,12 @@ public class PlayerData {
     private double vitality = 1.0D;
     private double intellect = 1.0D;
     private double willpower = 1.0D;
-    private float corruption = 0.0F;
+    private float corruption;
+    private float stamina = 105.0F;
+    private float mana = 105.0F;
+    private int level = 1;
+    private int experience;
+    private int skillPoints;
 
     public double getStrength() { return strength; }
     public double getAgility() { return agility; }
@@ -25,6 +30,14 @@ public class PlayerData {
     public double getIntellect() { return intellect; }
     public double getWillpower() { return willpower; }
     public float getCorruption() { return corruption; }
+    public float getStamina() { return stamina; }
+    public float getMaxStamina() { return 100.0F + (float) vitality * 5.0F; }
+    public float getMana() { return mana; }
+    public float getMaxMana() { return 100.0F + (float) intellect * 5.0F; }
+    public int getLevel() { return level; }
+    public int getExperience() { return experience; }
+    public int getExperienceToNextLevel() { return experienceRequired(level); }
+    public int getSkillPoints() { return skillPoints; }\n\n    public void setResourcesFromSync(float stamina, float mana) {\n        this.stamina = (float) clamp(stamina, 0.0D, getMaxStamina());\n        this.mana = (float) clamp(mana, 0.0D, getMaxMana());\n    }\n\n    public void setProgressionFromSync(int level, int experience, int skillPoints) {\n        this.level = Math.max(1, Math.min(1000, level));\n        this.experience = Math.max(0, Math.min(experienceRequired(this.level) - 1, experience));\n        this.skillPoints = Math.max(0, Math.min(1000000, skillPoints));\n    }
 
     public void setAttributes(double strength, double agility, double vitality,
                               double intellect, double willpower) {
@@ -33,10 +46,54 @@ public class PlayerData {
         this.vitality = clamp(vitality, 0.0D, 1000.0D);
         this.intellect = clamp(intellect, 0.0D, 1000.0D);
         this.willpower = clamp(willpower, 0.0D, 1000.0D);
+        stamina = Math.min(stamina, getMaxStamina());
+        mana = Math.min(mana, getMaxMana());
     }
 
     public void setCorruption(float value) {
         corruption = (float) clamp(value, 0.0D, 100.0D);
+    }
+
+    public boolean consumeStamina(float amount) {
+        if (!isFinitePositive(amount) || stamina < amount) return false;
+        stamina -= amount;
+        return true;
+    }
+
+    public boolean consumeMana(float amount) {
+        if (!isFinitePositive(amount) || mana < amount) return false;
+        mana -= amount;
+        return true;
+    }
+
+    public void regenerateResources(float staminaAmount, float manaAmount) {
+        if (isFinitePositive(staminaAmount)) stamina = Math.min(getMaxStamina(), stamina + staminaAmount);
+        if (isFinitePositive(manaAmount)) mana = Math.min(getMaxMana(), mana + manaAmount);
+    }
+
+    public void addExperience(int amount) {
+        if (amount <= 0 || level >= 1000) return;
+        long remaining = (long) experience + amount;
+        while (remaining >= experienceRequired(level) && level < 1000) {
+            remaining -= experienceRequired(level);
+            level++;
+            skillPoints = Math.min(1000000, skillPoints + 1);
+        }
+        experience = (int) Math.min(remaining, experienceRequired(level) - 1L);
+    }
+
+    public boolean spendSkillPoints(int amount) {
+        if (amount <= 0 || amount > skillPoints) return false;
+        skillPoints -= amount;
+        return true;
+    }
+
+    private static int experienceRequired(int currentLevel) {
+        return (int) Math.min(1000000000L, 100L + (long) Math.max(1, currentLevel) * 50L);
+    }
+
+    private static boolean isFinitePositive(float value) {
+        return value > 0.0F && !Float.isNaN(value) && !Float.isInfinite(value);
     }
 
     public NBTTagCompound serializeNBT() {
@@ -48,18 +105,19 @@ public class PlayerData {
         tag.setDouble("Intellect", intellect);
         tag.setDouble("Willpower", willpower);
         tag.setFloat("Corruption", corruption);
+        tag.setFloat("Stamina", stamina);
+        tag.setFloat("Mana", mana);
+        tag.setInteger("Level", level);
+        tag.setInteger("Experience", experience);
+        tag.setInteger("SkillPoints", skillPoints);
         return tag;
     }
 
     public void deserializeNBT(NBTTagCompound tag) {
         resetToDefaults();
         if (tag == null) return;
-
         int version = tag.hasKey("DataVersion") ? tag.getInteger("DataVersion") : 0;
-        if (version <= 0 || version > DATA_VERSION) {
-            // Legacy data has no progression; unknown future schemas are not reinterpreted.
-            return;
-        }
+        if (version <= 0 || version > DATA_VERSION) return;
 
         setAttributes(
             tag.hasKey("Strength") ? tag.getDouble("Strength") : 1.0D,
@@ -69,11 +127,23 @@ public class PlayerData {
             tag.hasKey("Willpower") ? tag.getDouble("Willpower") : 1.0D
         );
         setCorruption(tag.hasKey("Corruption") ? tag.getFloat("Corruption") : 0.0F);
+
+        // Version 1 saves migrate naturally: resources and progression keep defaults.
+        if (version >= 2) {
+            level = Math.max(1, Math.min(1000, tag.getInteger("Level")));
+            experience = Math.max(0, Math.min(experienceRequired(level) - 1, tag.getInteger("Experience")));
+            skillPoints = Math.max(0, Math.min(1000000, tag.getInteger("SkillPoints")));
+            stamina = (float) clamp(tag.getFloat("Stamina"), 0.0D, getMaxStamina());
+            mana = (float) clamp(tag.getFloat("Mana"), 0.0D, getMaxMana());
+        }
     }
 
     private void resetToDefaults() {
         strength = agility = vitality = intellect = willpower = 1.0D;
         corruption = 0.0F;
+        stamina = mana = 105.0F;
+        level = 1;
+        experience = skillPoints = 0;
     }
 
     private static double clamp(double value, double min, double max) {

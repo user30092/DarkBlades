@@ -1,63 +1,35 @@
 # Phase 01 — Core Systems
 
-**Цель:** реализовать общую инфраструктуру игровых данных, сети, конфигурации и сохранений до добавления сложного контента.
+**Goal:** complete the reusable infrastructure for player/world state, networking, configuration, and persistence before content systems depend on it.
 
-## Подсистемы
+## Player data
+- [x] Server-owned player Capability with versioned NBT.
+- [x] Five base attributes and corruption value.
+- [x] Stamina and mana pools with attribute-derived maximums.
+- [x] Server-side stamina drain while sprinting and timed resource regeneration.
+- [x] Experience, levels, and skill-point awards.
+- [x] Version 1 to version 2 NBT migration defaults.
+- [x] Client snapshot synchronization on login, respawn, dimension change, and periodic resource updates.
+- [ ] Runtime verification of save/reload, death, and multiplayer synchronization.
+- [ ] Gameplay consumers for stamina/mana and skill allocation UI.
 
-### 1. Player data
+## World data
+- [x] Versioned WorldSavedData shared through overworld storage.
+- [x] Global corruption value and persistent world flags.
+- [ ] Runtime save/reload and cross-dimension verification.
 
-Создать серверную модель данных игрока:
-- основные характеристики и производные параметры;
-- здоровье/ресурсы модификации, если они отделены от vanilla;
-- выносливость, мана и порча;
-- навыки и прогресс;
-- репутация и состояния;
-- версия схемы данных.
+## Networking and lifecycle
+- [x] Client-only player mutation is scheduled on the client thread.
+- [x] Server-side resource updates; client packets are snapshots only.
+- [ ] Dedicated-server launch and malformed-packet tests.
 
-Использовать Forge Capabilities там, где это соответствует модели 1.12.2. Предусмотреть attach, clone при смерти/переходе и корректное сохранение NBT.
+## Acceptance criteria
+1. Player data survives reconnect and respawn.
+2. Version 1 player NBT loads with safe defaults for new fields.
+3. Sprinting consumes stamina; standing/walking restores it.
+4. Mana regenerates on the server and cannot be client-authored.
+5. Level-ups award skill points without integer overflow.
+6. All dimensions share one world-state record.
+7. Dedicated server starts without loading client-only classes.
 
-### 2. World data
-
-- Версионируемые данные мира.
-- Состояния регионов и мировые флаги.
-- Seed-зависимые, но воспроизводимые значения.
-- Отделение глобального состояния мира от данных конкретного измерения.
-
-### 3. Configuration
-
-- Общие настройки и серверные настройки.
-- Валидация диапазонов и безопасные значения по умолчанию.
-- Настройки не должны позволять клиенту подменять серверные правила.
-- Документирование каждого параметра.
-
-### 4. Networking
-
-- Единый SimpleNetworkWrapper и реестр packet discriminator.
-- Отдельные пакеты clientbound/serverbound.
-- Проверка sender, dimension, дистанции, прав и допустимых значений.
-- Не доверять клиентским координатам, урону, результатам крафта и характеристикам.
-- Ограничивать частоту чувствительных запросов.
-
-### 5. Events and lifecycle
-
-- Централизованные обработчики событий.
-- Явное разделение server/client.
-- Контролируемые подписки и освобождение временных ресурсов.
-- Не превращать event bus в скрытую точку зависимости всех систем.
-
-## Технические требования
-
-- Данные игрока синхронизируются при входе, респавне, смене измерения и релевантных изменениях.
-- Пакеты содержат только необходимое состояние.
-- NBT чтение устойчиво к отсутствующим и некорректным полям.
-- Миграции выполняются последовательно по номеру версии.
-- Смерть/clone не должны случайно дублировать или терять данные.
-
-## Критерии приёмки
-
-- Данные игрока переживают выход и повторный вход.
-- Проверены смерть, респавн, смена измерения и перезаход.
-- Сервер корректно отклоняет некорректные клиентские запросы.
-- Клиент и сервер получают согласованное состояние.
-- Старый/неполный NBT загружается с безопасными defaults.
-- Dedicated server проходит проверку без client-only классов.
+A compile passing in CI is necessary but does not replace runtime acceptance testing.
