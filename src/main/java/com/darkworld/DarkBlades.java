@@ -5,6 +5,7 @@ import com.darkworld.core.ModConfig;
 import com.darkworld.core.PlayerData;
 import com.darkworld.core.PlayerDataEvents;
 import com.darkworld.network.NetworkHandler;
+import com.darkworld.world.biome.DarkBiomes;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.fml.common.Mod;
@@ -40,6 +41,7 @@ public final class DarkBlades {
 
     @EventHandler
     public void init(FMLInitializationEvent event) {
+        DarkBiomes.registerBiomePools();
         PROXY.init();
     }
 
