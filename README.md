@@ -34,7 +34,17 @@ Forge 1.12.2's current Maven artifacts use the UserDev 3 format. ForgeGradle 2.3
 
 ## Current implementation
 
-The initial foundation includes the Forge entry point, sided proxies, configuration bootstrap, player-data capability, NBT persistence, and server-to-client state synchronization. Gameplay systems are added incrementally according to [the phase plan](docs/phase/README.md).
+- Forge entry point, sided proxies, configuration bootstrap and versioned player-data Capability.
+- Server-to-client player-state synchronization, stamina/mana, XP, levels and skill points.
+- Seven regional biomes selected through the **DarkBlades** world type.
+- Five custom terrain materials with original 16x16 pixel textures.
+- Biome-specific trees, rock formations, ice spires and grass cover.
+- Deterministic surface transition bands between neighboring biomes.
+- Ruins, crypts, abandoned hamlets, shrines, watchtowers, bridges and rare fortresses.
+- Separate loot tables for each major landmark category.
+- Seed-aligned gravel road grid through Forgotten Plains, continuous across chunk borders.
+
+The world-generation implementation and remaining work are tracked in [WORLD-GENERATION.md](docs/WORLD-GENERATION.md) and [Phase 02](docs/phase/PHASE-02-WORLD.md). Combat and creature design contracts are documented in [COMBAT-DIFFICULTY.md](docs/COMBAT-DIFFICULTY.md).
 
 ## Project rules
 
@@ -42,3 +52,4 @@ The initial foundation includes the Forge entry point, sided proxies, configurat
 - Client-only rendering/UI code stays out of dedicated-server class loading.
 - Persistent data is versioned and migrated explicitly.
 - Original DarkBlades assets only; do not assume Minecraft-derived assets are available for redistribution.
+- CI/runtime validation is performed after a coherent phase implementation package is complete.
