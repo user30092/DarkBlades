@@ -98,3 +98,8 @@ This status supersedes earlier statements in this document that no coremod boots
 - Follow-up source fixes expose tall-range TileEntity lookup and strong-power queries through TallBlockAccess, clamp the combined-light input, and treat Y=384 as open sky for neighbor-brightness queries in skylight dimensions.
 - GitHub Actions runs 602–604 also passed after these source changes.
 - Runtime correctness remains unverified until client and dedicated-server launches exercise all registered Mixins and tall chunk lifecycle paths.
+
+
+## Loaded block validity bridge — 2026-12-26
+
+`World.isValid(BlockPos)` is now dimension-gated for the three native tall dimensions. It accepts Y in `[0, 384)` only when the corresponding X/Z chunk is already loaded, using `ChunkProvider.getLoadedChunk` rather than a loading accessor. This closes a vanilla precondition that could otherwise reject positions above Y=255 before the patched Chunk facade is reached. Non-tall dimensions retain vanilla behavior. The exact Mixin target is configured with `require = 1`; runtime injection remains part of the deferred acceptance pass.
