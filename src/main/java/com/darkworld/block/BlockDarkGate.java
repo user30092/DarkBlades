@@ -31,10 +31,10 @@ public final class BlockDarkGate extends Block {
                                     float hitX, float hitY, float hitZ) {
         if (world.isRemote || !(player instanceof EntityPlayerMP)) return true;
         EntityPlayerMP serverPlayer = (EntityPlayerMP) player;
-        if (serverPlayer.dimension == targetDimension) return true;
-        WorldServer destination = serverPlayer.getServer().getWorld(targetDimension);
+        int destinationDimension = serverPlayer.dimension == targetDimension ? 0 : targetDimension;
+        WorldServer destination = serverPlayer.getServer().getWorld(destinationDimension);
         if (destination == null) return true;
-        serverPlayer.changeDimension(targetDimension, new DarkRealmTeleporter(destination));
+        serverPlayer.changeDimension(destinationDimension, new DarkRealmTeleporter(destination));
         return true;
     }
 }
