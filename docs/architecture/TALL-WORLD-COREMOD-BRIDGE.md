@@ -24,7 +24,7 @@ The transformer resolves method names and descriptors through Forge's FMLDeobfus
 - ViewFrustum: allocates and indexes 24 vertical RenderChunk rows in tall dimensions.
 - RenderGlobal.getRenderChunkOffset: uses the active world's vertical build height instead of a fixed 256 ceiling.
 
-The normal World.setBlockState body remains in control. This preserves its vanilla flag processing, neighbor notifications, observers, comparator updates and world event listener notifications. The Chunk.setBlockState hook stores the state in the tall capability and sends the custom server-to-client delta.
+The normal World.setBlockState body remains in control. This preserves its vanilla flag processing, neighbor notifications, observers, comparator updates and world event listener notifications. The Chunk.setBlockState hook stores the state in the tall capability and sends a revisioned server-to-client delta. Each chunk has a monotonically increasing block revision persisted in NBT. The client rejects stale updates, applies only the next contiguous revision, and requests a full chunk snapshot when it detects a gap.
 
 ## Fail-closed behavior
 
@@ -43,5 +43,6 @@ This bridge is not a playable 384-high implementation by itself. Still required:
 4. TileEntity lifecycle, ticking, lookup, save/load and packet synchronization.
 5. Tall-aware precipitation, spawn selection, scheduled block ticks, structure bounds and every remaining fixed-height query.
 6. Runtime verification in both integrated and dedicated-server sessions.
+7. Stress-test revision gaps, snapshot/delta ordering, and chunk-watch races under rapid block changes.
 
 Do not remove the experimental status until those items pass the acceptance checklist.
