@@ -9,9 +9,11 @@ import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 /**
  * Logical 24-section block/light storage for one DarkBlades tall chunk.
  *
- * <p>This adapter is owned by the DarkBlades Chunk capability. It remains
- * parallel to vanilla Chunk's own section array; world-level access, tile
- * entities, collision integration and light propagation are separate layers.</p>
+ * <p>This adapter is owned by the DarkBlades Chunk capability and is the
+ * authoritative block/light storage for registered tall dimensions. Vanilla
+ * Chunk sections remain untouched for legacy serialization and non-tall code;
+ * the coremod routes tall access, collision queries, rendering and ticking here.
+ * TileEntity lifecycle remains a separate integration task.</p>
  */
 public final class TallChunkStorage {
     private final int dimensionId;
@@ -179,6 +181,14 @@ public final class TallChunkStorage {
     /** Returns a shallow copy so callers cannot replace this storage's slots. */
     public ExtendedBlockStorage[] copySectionArray() {
         return Arrays.copyOf(sections, sections.length);
+    }
+
+    /**
+     * Read-only iteration view for the server random-tick loop. Callers must
+     * never replace array slots; block mutations go through TallChunkData.
+     */
+    public ExtendedBlockStorage[] getSectionsForIteration() {
+        return sections;
     }
 
     public boolean isSectionEmpty(int sectionIndex) {
