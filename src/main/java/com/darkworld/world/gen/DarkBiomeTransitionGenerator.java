@@ -69,7 +69,7 @@ public final class DarkBiomeTransitionGenerator implements IWorldGenerator {
                 || block == Blocks.GRAVEL || block == Blocks.CLAY || block == Blocks.SNOW
                 || block == Blocks.PACKED_ICE || block == Blocks.MYCELIUM
                 || block == Blocks.SAND || block == Blocks.SANDSTONE
-                || block == Blocks.COARSE_DIRT
+
                 || block == com.darkworld.block.DarkBlocks.DEAD_SOIL
                 || block == com.darkworld.block.DarkBlocks.MARSH_MUD
                 || block == com.darkworld.block.DarkBlocks.ASHSTONE
@@ -86,7 +86,7 @@ public final class DarkBiomeTransitionGenerator implements IWorldGenerator {
         }
         if (a == DarkBiomes.DEAD_FOREST || b == DarkBiomes.DEAD_FOREST
                 || a == DarkBiomes.ANCIENT_THICKET || b == DarkBiomes.ANCIENT_THICKET) {
-            return Blocks.COARSE_DIRT;
+            return Blocks.DIRT;
         }
         return Blocks.GRAVEL;
     }
