@@ -45,7 +45,7 @@ public final class DarkMixinAudit {
         for (Map.Entry<String, Integer> entry : EXPECTED.entrySet()) {
             int actual = APPLIED.containsKey(entry.getKey())
                 ? APPLIED.get(entry.getKey()).intValue() : 0;
-            out.append("\\n - ").append(entry.getKey()).append(": ")
+            out.append("\n - ").append(entry.getKey()).append(": ")
                 .append(actual).append('/').append(entry.getValue());
         }
         return out.toString();
