@@ -81,3 +81,5 @@
 - Rootbound Log/Leaves/Sprout registrations, blockstates, models, translations, and natural-world generator integration compile and pass the current Forge CI matrix. In-game placement/rendering/decay is still unverified.
 
 - Rootbound Planks/Fiber/Shafts and three starter tools provide a complete first tool progression using only DarkBlades ingredients; Minecraft tool classes remain as mechanical bases.
+
+- The starter tool progression is now two-tier and internally reachable: Rootbound harvest level 1 unlocks Ashen Ore; Ashen harvest level 2 unlocks Frost Crystal and Gloom Ore. Both tiers have original icons and DarkBlades-only recipes/repair materials.
