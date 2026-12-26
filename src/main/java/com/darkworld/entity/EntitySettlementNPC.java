@@ -3,6 +3,7 @@ package com.darkworld.entity;
 import com.darkworld.item.DarkItems;
 import com.darkworld.core.DarkFaction;
 import com.darkworld.core.DarkFactionStanding;
+import com.darkworld.core.DarkFactionRelations;
 import com.darkworld.core.PlayerData;
 import com.darkworld.item.DarkWeaponItems;
 import com.darkworld.network.NetworkHandler;
@@ -142,7 +143,7 @@ public class EntitySettlementNPC extends EntityCreature {
         DarkFaction faction = factionForProfession();
         PlayerData data = getPlayerData(player);
         DarkFactionStanding standing = data == null ? DarkFactionStanding.NEUTRAL
-                : faction.getStanding(data.getFactionReputation(faction));
+                : DarkFactionRelations.getEffectiveStanding(data, faction);
         String key = "message.dark.npc.dialogue." + profession.getKey() + "." + standing.getKey();
         player.sendMessage(new TextComponentTranslation(key));
         int state = data == null ? 0 : data.getQuestState(
@@ -156,7 +157,7 @@ public class EntitySettlementNPC extends EntityCreature {
             Item rewardItem, int rewardCount, DarkFaction faction, int reputationReward) {
         PlayerData data = getPlayerData(player);
         if (data == null) return;
-        DarkFactionStanding standing = faction.getStanding(data.getFactionReputation(faction));
+        DarkFactionStanding standing = DarkFactionRelations.getEffectiveStanding(data, faction);
         if (standing == DarkFactionStanding.HOSTILE) {
             player.sendMessage(new TextComponentTranslation("message.dark.faction.hostile"));
             return;
@@ -218,7 +219,7 @@ public class EntitySettlementNPC extends EntityCreature {
         DarkFaction faction = factionForProfession();
         PlayerData data = getPlayerData(player);
         DarkFactionStanding standing = data == null ? DarkFactionStanding.NEUTRAL
-                : faction.getStanding(data.getFactionReputation(faction));
+                : DarkFactionRelations.getEffectiveStanding(data, faction);
         if (standing == DarkFactionStanding.HOSTILE) {
             player.sendMessage(new TextComponentTranslation("message.dark.faction.hostile"));
             return true;
@@ -252,7 +253,7 @@ public class EntitySettlementNPC extends EntityCreature {
                              Item rewardItem, int rewardCount, DarkFaction faction) {
         PlayerData data = getPlayerData(player);
         if (data == null) return;
-        DarkFactionStanding standing = faction.getStanding(data.getFactionReputation(faction));
+        DarkFactionStanding standing = DarkFactionRelations.getEffectiveStanding(data, faction);
         if (standing == DarkFactionStanding.HOSTILE) {
             player.sendMessage(new TextComponentTranslation("message.dark.faction.hostile"));
             return;
