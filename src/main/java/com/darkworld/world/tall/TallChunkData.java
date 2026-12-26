@@ -8,7 +8,8 @@ import net.minecraft.block.material.Material;
 
 /**
  * Per-chunk tall data attached to Forge's Chunk capability lifecycle.
- * This stores a parallel 24-section layer; it does not replace vanilla Chunk sections.
+ * This stores the authoritative 24-section layer for registered DarkBlades dimensions.
+ * Vanilla Chunk storage remains intact for unrelated dimensions and legacy serialization.
  */
 public final class TallChunkData {
     public static final String ROOT_KEY = "DarkBladesTall";
@@ -40,8 +41,8 @@ public final class TallChunkData {
 
     /**
      * Mutates logical storage and keeps the column's exclusive top-Y value
-     * synchronized. TileEntity lifecycle and world neighbor notifications
-     * remain the responsibility of the future Chunk bridge.
+     * synchronized. The coremod Chunk bridge owns vanilla world notifications,
+     * TileEntity lifecycle remains a separately tracked integration task.
      */
     public IBlockState setBlockState(int localX, int y, int localZ, IBlockState state) {
         if (revision == Long.MAX_VALUE) {
