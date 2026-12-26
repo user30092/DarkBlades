@@ -13,7 +13,7 @@ Last updated: 2026-12-26
 | 06 — Items, Crafting & Magic | In progress | Core consumables, ward charm, regional ore materials, Dark Alloy, Darkforge Blade, complete four-piece Dark Alloy armor set and the first Dark Forge workstation. The Dark Forge repairs DarkBlades weapons and Dark Alloy armor for one Dark Alloy (up to 25% durability restored); broader upgrades and heat-based forging remain. |
 | 07 — NPCs, Factions & Story | Expanded foundation implemented; validation pending | Persistent NPC roles, Steve model, barter, five factions, five persistent profession quests (including two multi-stage faction chains), five reputation tiers, reputation-gated trade pricing, daily anti-farming faction offerings, two faction rivalries with derived diplomatic pressure, reputation-aware dialogue, native client narrator integration and a synchronized Chronicle journal. Faction-vs-faction relations, schedules and full dialogue graphs remain. |
 | 08 — Presentation | In progress | HUD, Chronicle quest/faction journal, character attribute screen; art, animation and audio remain. |
-| 09 — World Expansion | In progress | Hamlet survivors, Ancient Seal relic loot, Oathbreaker progression, Trial Grounds, and the first registered pass of three custom realms with functional gateway blocks and survival recipes, safe return-capable teleporter, realm biomes, chunk-local landmarks/deposits, initial Ashling/Scavenger ecology, realm-specific weather, corruption exposure, fog, cloud heights and day lengths. Dedicated terrain generators, natural portal complexes, quest-gated progression, expanded realm structures/creatures and endgame encounters remain. |
+| 09 — World Expansion | In progress | Three custom realms (IDs 71–73), functional gateway blocks and survival recipes, safe return-capable teleporter, realm biomes, chunk-local landmarks/deposits, initial Ashling/Scavenger ecology, realm-specific weather and corruption exposure. **CubicChunks is now a mandatory Forge dependency**; target realm height is Y=0..383. Existing terrain remains a 2D surface pipeline, so cube-native terrain/cave/structure generation above Y=255 is still required. |
 | 10 — Optimization & Release | Not started | — |
 
 Implementation is batched by phase. Consolidated validation follows completion of planned phase coding.
@@ -29,14 +29,11 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Phase 07 profession offerings are implemented: Bread to the Survivor (+2), Dark Alloy to the Blacksmith (+3), Cleansing Tonic to the Ash Keeper (+2); each faction accepts one offering per player per in-game day, persisted in PlayerData data version 6.
 - Phase 07 now includes Void Acolyte and Ancient Sentinel professions. Their two-stage quests use Gloom Shards/Ashen Cores and Frost Crystals/Dark Alloy respectively; rewards are Cleansing Tonics and an Ancient Seal, with +12 faction reputation.
 - Quest state supports 0..3 while preserving state 2 as completion for the original three one-stage quests. The two new chain states are synchronized and displayed separately in the Chronicle.
-
 - Phase 07 diplomacy now applies rival pressure to effective NPC standing without mutating saved reputation: Order of Ash/Cult of the Void and Cult of the Void/Ancient Guardians are rivals. Friendly/Allied rivals reduce standing; hostile rivals provide limited relief.
 
-- Phase 09 dimension foundation: registered the Abyss (ID 71), Ashen Limit (ID 72) and Forgotten Kingdom (ID 73), with custom surface providers, single-biome providers, fog colors, functional gateway blocks with survival recipes and return travel, safe arrival placement, realm-specific chunk landmarks and ore deposits, initial realm spawn lists, weather cycles, corruption exposure, fog colors, cloud heights and day lengths. Custom terrain noise, natural portal complexes, quest unlocks, unique realm mobs/bosses and full realm structures remain planned.
-
-
-### Latest implementation — NPC dialogue foundation
-- Implemented localized dialogue GUI, server-authoritative choice handling, attribute-gated insight responses, profession lore, quest/trade options and persistent story memory flags.
-- PlayerData schema advanced to version 7; prior data versions continue to load through the existing migration path.
-- Added dialogue protocol and documentation. Build/runtime validation is intentionally deferred until the larger coding batch is complete.
-- Added `SystemNarratorProvider`, which routes NPC dialogue openings through Minecraft 1.12.2 `NarratorChatListener` on the client; controlled by `enableNpcNarration` (default true), with no bundled TTS engine or cloud dependency. Narrator mode and host speech backend remain user/system controlled.
+### Phase 09 — mandatory CubicChunks decision implemented
+- Forge metadata now declares `required-after:cubicchunks`; there is no vanilla fallback.
+- README and `docs/integrations/CUBICCHUNKS.md` document the 384-block target range and configuration: defaultMinHeight=0, defaultMaxHeight=384, forceLoadCubicChunks=LOAD_NOT_EXCLUDED, excludedDimensions=0,1.
+- The range applies to newly created CubicChunks worlds. Existing vanilla saves are not automatically converted.
+- The 2D realm generator is not yet a cube-native generator; upper-band terrain and vertical cave/ore/structure generation remain implementation work.
+- No build or runtime checks have been run; validation remains deferred until the planned coding package is complete.
