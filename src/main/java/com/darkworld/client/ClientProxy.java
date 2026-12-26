@@ -45,6 +45,10 @@ public final class ClientProxy extends CommonProxy {
                     if (incomingRevision < data.getRevision()) return;
                     data.readFromNBT(payload);
                     TallLightingEvents.scheduleWithNeighbors(world, chunkX, chunkZ);
+                    BlockPos from = new BlockPos(chunkX << 4, TallWorldConstants.MIN_Y, chunkZ << 4);
+                    BlockPos to = new BlockPos((chunkX << 4) + 15,
+                        TallWorldConstants.MAX_Y_EXCLUSIVE - 1, (chunkZ << 4) + 15);
+                    world.markBlockRangeForRenderUpdate(from, to);
                 }
             }
         });
