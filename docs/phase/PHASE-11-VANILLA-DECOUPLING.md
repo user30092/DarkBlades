@@ -75,3 +75,5 @@ The first code package establishes a dedicated creative category and disables va
 - Rootbound Log, Leaves and Sprout now have original block textures/models, EN/RU names and client registration; tree/vegetation generators use them instead of vanilla logs/leaves/plant blocks.
 
 - Forge CI run [52012374431](https://github.com/user30092/DarkBlades/actions/runs/52012374431) passed all three supported Forge builds after Rootbound tree and undergrowth integration.
+
+- The first complete starter tool loop is now implemented: Rootbound Log → Planks/Fiber → Shafts → Pickaxe/Axe/Shovel; the pickaxe harvest level is aligned to the first regional ore tier.
