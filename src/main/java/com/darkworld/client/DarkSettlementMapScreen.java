@@ -106,7 +106,7 @@ public final class DarkSettlementMapScreen extends GuiScreen {
                 drawString(fontRenderer, TextFormatting.YELLOW + marker.name,
                     listX, y, 0xFFFFFF);
                 y += 11;
-                drawString(fontRenderer, TextFormatting.GRAY + marker.x + ", " + marker.z,
+                drawString(fontRenderer, TextFormatting.GRAY.toString() + marker.x + ", " + marker.z,
                     listX + 3, y, 0xBBBBBB);
                 y += 14;
             }
