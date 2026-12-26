@@ -140,3 +140,10 @@
 - для добываемых ресурсов — корректные drops/Fortune/XP/loot;
 - для функциональных блоков — сохранение состояния и серверная авторитетность;
 - использование генератором или рецептом там, где это предусмотрено.
+
+
+## Rootbound building and vegetation
+- `dark:rootbound_log`: authored wood trunk block used by generated trees.
+- `dark:rootbound_leaves`: cutout foliage with natural decay after the nearby trunk is removed.
+- `dark:rootbound_sprout`: native low vegetation used by regional undergrowth generation.
+- `dark:rootbound_planks`: starter building/crafting block made from Rootbound Logs.
