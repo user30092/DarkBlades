@@ -16,3 +16,5 @@
 - [Добыча](LOOT.md)
 
 Registry ID — стабильный технический идентификатор. Все числовые характеристики должны сверяться с кодом; будущие идеи не выдаются за реализованные функции.
+
+- [NPC Dialogues](DIALOGUES.md) — dialogue choices, conditions, consequences and persistent story memory.
