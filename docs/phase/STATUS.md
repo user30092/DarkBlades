@@ -81,7 +81,7 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Integrated the versioned 24-section payload into Forge chunk capability serialization, so the parallel tall data follows the owning chunk's save/load lifecycle.
 - Added `TallWorldAccess` for explicit high-Y reads/writes. TileEntity blocks are rejected until their own lifecycle/storage bridge is implemented.
 - Added `TallBlockAccess`, a read-only `IBlockAccess` adapter for future custom rendering.
-- Added `TallTerrainGenerator`: deterministic 3D realm base terrain across Y=0..383, dimension-specific materials, noise-carved cave pockets, height-map generation and direct skylight initialization above terrain.
+- Added `TallTerrainGenerator`: deterministic 3D realm base terrain across Y=0..383, dimension-specific materials, noise-carved cave pockets, seven deterministic ore veins per chunk, Abyss monoliths/Ashen bastions/Forgotten courts, height-map generation and direct skylight initialization above terrain.
 - Registered the tall terrain pass before existing realm decoration passes. Legacy generators have not yet been ported from vanilla world access.
 - Added full tall-chunk snapshot synchronization on `ChunkWatchEvent.Watch` and server-authoritative block-state delta packets for changes made through `TallWorldAccess`.
 - Added client-thread handlers for snapshot and block-delta application.
