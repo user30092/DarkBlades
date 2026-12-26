@@ -10,7 +10,10 @@
     "world.TallWorldServerTickMixin",
     "world.TallChunkCacheMixin"
   ],
-  "client": [],
+  "client": [
+    "client.TallViewFrustumMixin",
+    "client.TallRenderGlobalMixin"
+  ],
   "server": [],
   "injectors": {
     "defaultRequire": 1
