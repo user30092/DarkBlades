@@ -23,7 +23,7 @@ public final class DarkSettlementWorldGenerator implements IWorldGenerator {
  private static final IBlockState FOUNDATION=Blocks.COBBLESTONE.getDefaultState();
  private static final IBlockState WALL=Blocks.PLANKS.getDefaultState();
  private static final IBlockState LOG=Blocks.LOG.getDefaultState();
- private static final IBlockState ROOF=Blocks.SPRUCE_PLANKS.getDefaultState();
+ private static final IBlockState ROOF=Blocks.PLANKS.getDefaultState().withProperty(net.minecraft.block.BlockPlanks.VARIANT, net.minecraft.block.BlockPlanks.EnumType.SPRUCE);
 
  @Override public void generate(Random random,int chunkX,int chunkZ,World world,IChunkGenerator generator,IChunkProvider provider){
   if(world.isRemote||world.provider.getDimension()!=0||!DarkStructurePlacement.isCandidate(world,chunkX,chunkZ,2)||random.nextInt(100)>=3)return;
@@ -83,6 +83,6 @@ public final class DarkSettlementWorldGenerator implements IWorldGenerator {
   w.setBlockToAir(new BlockPos(x+2,y+1,z));
   w.setBlockState(new BlockPos(x+1,y+1,z),Blocks.GLASS_PANE.getDefaultState(),2);
   w.setBlockState(new BlockPos(x+3,y+1,z+4),Blocks.GLASS_PANE.getDefaultState(),2);
-  w.setBlockState(new BlockPos(x+2,y+3,z+2),Blocks.FENCE.getDefaultState(),2);
+  w.setBlockState(new BlockPos(x+2,y+3,z+2),Blocks.OAK_FENCE.getDefaultState(),2);
  }
 }
