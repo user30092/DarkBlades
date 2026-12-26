@@ -66,6 +66,20 @@ public class DarkContentResourceTest {
     }
 
     @Test
+    public void coreBlockModelsUseBundledDarkBladesTextures() throws Exception {
+        String[] blocks = {"ashen_ore", "frost_crystal_ore", "gloom_ore", "dark_forge"};
+        for (String block : blocks) {
+            JsonObject model = readJson("assets/dark/models/block/" + block + ".json");
+            String texture = model.getAsJsonObject("textures").get("all").getAsString();
+            assertEquals("Block model must use its own texture: " + block, "dark:blocks/" + block, texture);
+            InputStream png = DarkContentResourceTest.class.getClassLoader()
+                    .getResourceAsStream("assets/dark/textures/blocks/" + block + ".png");
+            assertNotNull("Missing original block texture: " + block, png);
+            png.close();
+        }
+    }
+
+    @Test
     public void darkAlloyArmorHasBundledLayerTextures() throws Exception {
         for (String layer : new String[] {"dark_alloy_layer_1", "dark_alloy_layer_2"}) {
             InputStream png = DarkContentResourceTest.class.getClassLoader()
