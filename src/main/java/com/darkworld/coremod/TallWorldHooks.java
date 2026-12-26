@@ -46,7 +46,9 @@ public final class TallWorldHooks {
         if (!previous.equals(state)) {
             World world = chunk.getWorld();
             TallLightingEvents.scheduleWithNeighbors(world, chunk.x, chunk.z);
-            NetworkHandler.sendTallBlockUpdate(world, pos, state);
+            if (chunk.isPopulated()) {
+                NetworkHandler.sendTallBlockUpdate(world, pos, state, data.getRevision());
+            }
         }
         return previous;
     }
