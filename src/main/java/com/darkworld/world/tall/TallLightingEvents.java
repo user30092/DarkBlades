@@ -7,6 +7,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.event.world.ChunkEvent;
+import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.WorldTickEvent;
@@ -50,6 +51,14 @@ public final class TallLightingEvents {
         if (world != null && TallWorldAccess.supports(world)) {
             scheduleWithNeighbors(world, chunk.x, chunk.z);
         }
+    }
+
+    @SubscribeEvent
+    public void onWorldUnload(WorldEvent.Unload event) {
+        World world = event.getWorld();
+        PENDING.remove(world);
+        ACTIVE.remove(world);
+        ACTIVE_KEY.remove(world);
     }
 
     @SubscribeEvent
