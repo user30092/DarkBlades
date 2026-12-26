@@ -1,1 +1,6 @@
-{"type":"minecraft:crafting_shaped","pattern":[" I "," I "," S "],"key":{"I":{"item":"minecraft:iron_ingot"},"S":{"item":"minecraft:stick"}},"result":{"item":"dark:rusted_sword"}}
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" A ", " A ", " A "],
+  "key": { "A": { "item": "dark:ashen_ore_chunk" } },
+  "result": { "item": "dark:rusted_sword" }
+}
