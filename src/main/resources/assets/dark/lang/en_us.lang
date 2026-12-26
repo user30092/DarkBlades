@@ -228,3 +228,6 @@ itemGroup.dark=DarkBlades
 
 item.dark.scavenger_meat.name=Scavenger Meat
 item.dark.field_ration.name=Field Ration
+
+tile.dark.rootbound_log.name=Rootbound Log
+tile.dark.rootbound_leaves.name=Rootbound Leaves
