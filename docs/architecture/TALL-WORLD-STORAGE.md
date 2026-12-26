@@ -10,7 +10,16 @@ The three DarkBlades realms use Y=0..383, with 24 logical 16³ sections. Logical
 
 `TallChunkStorage` owns a fixed 24-slot array of vanilla `ExtendedBlockStorage` objects. Sections are allocated lazily on the first non-air write. Empty allocated sections are retained because their light arrays may still contain data until a future relighting pass reconciles them. It validates chunk-local X/Z, dimension identity and world Y. The adapter exposes block get/set, section access, a defensive array copy and allocation count.
 
-This class is not yet attached to `net.minecraft.world.chunk.Chunk`. A caller using it must still maintain the owning chunk's height map, tile entities, dirty state, entity lifecycle and light propagation. It does not provide a complete world implementation or make blocks above Y=255 playable by itself.
+The adapter is not yet attached to `net.minecraft.world.chunk.Chunk`. `TallChunkData` now provides a mutation facade that updates its logical height map and dirty flag when blocks change. Callers must still maintain TileEntity lifecycle, entity persistence, world notifications and actual light propagation. It does not provide a complete world implementation or make blocks above Y=255 playable by itself.
+
+## Additional implemented data structures
+
+- `TallHeightMap`: 256 unsigned-short-compatible entries storing exclusive top Y in the range 0..384, with strict versioned NBT validation.
+- `TallChunkData`: dimension-bound logical chunk owner, block/light access facade, height-map maintenance and dirty tracking. Its current NBT methods deliberately persist metadata and the height map only; block sections are not serialized yet.
+- `TallChunkPos`: checked world/chunk-local X/Z conversion helper.
+- `TallChunkStorage`: block-light and skylight nibble access, geometric column-height rescanning, validated section restoration and occupancy-mask generation.
+
+These are reusable pieces of the future chunk bridge, not a claim that vanilla chunk loading, saving or rendering has been replaced.
 
 ## Vanilla baseline
 
