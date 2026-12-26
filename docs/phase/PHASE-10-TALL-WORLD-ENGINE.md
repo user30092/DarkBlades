@@ -219,3 +219,13 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Removed the unnecessary duplicate tick array. TallChunkStorage now exposes its stable 24-slot backing array directly, with null for unallocated sections and actual ExtendedBlockStorage instances for allocated sections.
 - Added TallChunkStorageTickViewTest for empty, allocated and cleared slots.
 - Tests remain unexecuted pending the agreed consolidated validation pass.
+
+
+### 10.19 — tall access consistency and automated validation (2026-12-26)
+- Corrected `TallBlockAccess.getTileEntity`: high-Y TileEntity lookup now delegates to the owning World/Chunk lifecycle instead of unconditionally returning null above Y=255.
+- Corrected `TallBlockAccess.getStrongPower`: tall positions now query the World rather than silently reporting zero redstone power.
+- Clamped the minimum block-light argument in the adapter's combined-light query to the valid 0..15 range.
+- Corrected World neighbor-brightness queries at the top boundary: the virtual position immediately above Y=383 is treated as open sky in dimensions with skylight, while dimensions without skylight return zero.
+- Updated storage and rendering architecture documentation to reflect the actual Mixin facade, entity-section expansion, TileEntity bridge and remaining runtime gaps.
+- GitHub Actions runs 602, 603 and 604 completed `gradle --no-daemon clean build` successfully after the source fixes. The Gradle build includes the unit-test task. This is automated compile/unit-test evidence, not live Forge client/server validation.
+- Remaining acceptance work: verify Mixin application, high-Y TileEntity save/load/ticking, full renderer traversal, entity persistence, vanilla packet interactions and legacy generator behavior in a running client and dedicated server.
