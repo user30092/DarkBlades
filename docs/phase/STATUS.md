@@ -9,7 +9,7 @@ Last updated: 2026-12-26
 | 02 — World | Code package implemented; validation pending | Seven regional biomes, world preset, 21 registered native blocks, dedicated texture/model/localization assets, deterministic surface strata, geology, cave formations, vegetation, ground cover, fallen timber, chunk-safe structures and loot. |
 | 03 — Environment | Code package implemented; validation pending | Persistent regional weather across the seven Overworld regions and three custom realms, client sync, fog/ash/snowstorm, realm-specific corruption exposure, thermal exposure, reversible effects, warnings and cleansing tonic. |
 | 04 — Combat & Progression | In progress | Stamina-gated weapons, recovery, guard, parry, dodge and attribute effects; consolidated validation and balance remain. |
-| 05 — Creatures & Bosses | In progress | Scavenger, Ashling and Marsh Vermin with regional spawns and telegraphed AI; temporary zombie renderers remain. |
+| 05 — Creatures & Bosses | In progress | Scavenger, Ashling and Marsh Vermin with regional spawns and telegraphed AI; the rare Trial Ground now spawns the persistent Trial Warden boss with a synchronized boss bar, warned shockwave and 50%-health enrage phase. Temporary zombie renderers remain. |
 | 06 — Items, Crafting & Magic | In progress | Core consumables, ward charm, regional ore materials, Dark Alloy, Darkforge Blade, complete four-piece Dark Alloy armor set and the first Dark Forge workstation. The Dark Forge repairs DarkBlades weapons and Dark Alloy armor for one Dark Alloy (up to 25% durability restored); broader upgrades and heat-based forging remain. |
 | 07 — NPCs, Factions & Story | Expanded foundation implemented; validation pending | Persistent NPC roles, Steve model, barter, five factions, five persistent profession quests (including two multi-stage faction chains), five reputation tiers, reputation-gated trade pricing, daily anti-farming faction offerings, two faction rivalries with derived diplomatic pressure, reputation-aware dialogue, native client narrator integration and a synchronized Chronicle journal. Faction-vs-faction relations, schedules and full dialogue graphs remain. |
 | 08 — Presentation | In progress | HUD, Chronicle quest/faction journal, character attribute screen; art, animation and audio remain. |
@@ -151,3 +151,13 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 ## Loaded block validity bridge — 2026-12-26
 
 `World.isValid(BlockPos)` is now dimension-gated for the three native tall dimensions. It accepts Y in `[0, 384)` only when the corresponding X/Z chunk is already loaded, using `ChunkProvider.getLoadedChunk` rather than a loading accessor. This closes a vanilla precondition that could otherwise reject positions above Y=255 before the patched Chunk facade is reached. Non-tall dimensions retain vanilla behavior. The exact Mixin target is configured with `require = 1`; runtime injection remains part of the deferred acceptance pass.
+
+
+### Phase 05 — Trial Warden encounter (2026-12-26)
+- Added the persistent `dark:trial_warden` boss entity and registered it as entity ID 5 without changing existing entity IDs.
+- Successful Trial Ground generation now creates one Warden at a reserved clear point inside the arena; it is not a random biome spawn.
+- Added 160-health / 8-armor boss attributes, telegraphed melee attacks, server-authoritative warned shockwaves and a vanilla boss bar.
+- The shockwave has a 30-tick warning. At or below 50% health the Warden enters an enraged phase with a larger radius, higher damage/knockback and shorter cooldown.
+- Defeat rewards one Ancient Seal and 2–4 Dark Alloy, connecting the encounter to existing Oathbreaker progression.
+- Added an immutable combat-profile class and unit tests for the phase threshold and tuning invariants.
+- The current renderer intentionally uses the temporary zombie silhouette. Dedicated boss art, animation/audio and in-game validation remain outstanding.
