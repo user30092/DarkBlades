@@ -9,7 +9,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.chunk.ChunkPrimer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -30,16 +29,6 @@ public abstract class TallChunkStorageMixin {
     @Inject(method = "<init>(Lnet/minecraft/world/World;II)V",
         at = @At("RETURN"), require = 1)
     private void darkblades$expandEntitySections(World world, int chunkX, int chunkZ, CallbackInfo callback) {
-        darkblades$ensureEntitySections(world);
-    }
-
-    // ChunkProviderServer and the Anvil loader can construct chunks directly
-    // with a ChunkPrimer, bypassing the three-argument convenience constructor.
-    // Inject both overloads; the helper is idempotent if one delegates to the other.
-    @Inject(method = "<init>(Lnet/minecraft/world/World;IILnet/minecraft/world/chunk/ChunkPrimer;)V",
-        at = @At("RETURN"), require = 1)
-    private void darkblades$expandGeneratedEntitySections(World world, int chunkX, int chunkZ,
-                                                           ChunkPrimer primer, CallbackInfo callback) {
         darkblades$ensureEntitySections(world);
     }
 
