@@ -42,8 +42,8 @@ Forge 1.12.2 exposes IFMLLoadingPlugin with getASMTransformerClass(), optional s
 ## Proposed architecture
 
 1. Coordinate contract in world.tall: constants, dimension registry and checked conversion helpers. Implemented in this foundation package.
-2. Chunk storage adapter: 24 logical sections with block and section-local light access, height-map metadata, validated section restoration and dirty tracking. This is not yet vanilla Chunk storage.
-3. Chunk lifecycle bridge: instrument the smallest necessary set of vanilla Chunk, ChunkProvider and World methods. Preserve vanilla paths outside IDs 71–73.
+2. Chunk storage adapter: 24 logical sections with block and section-local light access, height-map metadata, validated section restoration and dirty tracking. Implemented as a Forge Chunk capability; it remains parallel to vanilla Chunk storage.
+3. Chunk lifecycle bridge: capability attachment, NBT persistence, explicit tall access API and watch/delta synchronization are implemented. Instrument the smallest necessary set of vanilla Chunk, ChunkProvider and World methods next. Preserve vanilla paths outside IDs 71–73.
 4. Save format: versioned per-chunk compound under a namespaced key; checksums and fail-closed validation. Preserve original vanilla NBT untouched.
 5. Network: custom dimension handshake and chunk-section payloads with strict bounds, dimension identity, version and length validation.
 6. Lighting: vertical light storage and propagation queue, including cross-section and cross-chunk edges.
@@ -62,7 +62,7 @@ Forge 1.12.2 exposes IFMLLoadingPlugin with getASMTransformerClass(), optional s
 - net.minecraft.client.renderer.ViewFrustum, RenderGlobal and RenderChunk: vertical render-section count and culling. Client-only.
 - Entity collision uses world block queries and bounding boxes, but spawn/height/precipitation queries and tracking need a separate fixed-height audit.
 
-The logical storage/data foundation now includes `TallChunkStorage`, `TallChunkData`, `TallHeightMap`, `TallChunkPos`, `TallSectionMask` and `TallChunkSectionCodec`. Block states use registry-name/property NBT rather than transient numeric IDs; section decode is bounded and checksummed. These classes remain detached from vanilla `Chunk` and Anvil save/load.
+The tall storage layer now includes `TallChunkStorage`, `TallChunkData`, `TallHeightMap`, `TallChunkPos`, `TallSectionMask`, `TallChunkSectionCodec`, `TallChunkCapability`, `TallWorldAccess` and `TallBlockAccess`. The capability is attached to Forge Chunk instances in dimensions 71–73 and participates in the chunk capability NBT lifecycle. A deterministic `TallTerrainGenerator` fills the native layer across Y=0..383. Custom full-chunk snapshots and block-state deltas are registered. This remains a parallel storage layer: vanilla Chunk's own section array, block access, lighting, physics and renderer still use the vanilla path.
 
 This list is an investigation queue, not a claim that every class must be transformed. Prefer API integration where sufficient and a small set of explicit transformers where necessary.
 
