@@ -240,3 +240,7 @@ item.dark.rootbound_pickaxe.name=Rootbound Pickaxe
 item.dark.rootbound_axe.name=Rootbound Axe
 item.dark.rootbound_shovel.name=Rootbound Shovel
 tile.dark.rootbound_planks.name=Rootbound Planks
+
+item.dark.ashen_pickaxe.name=Ashen Pickaxe
+item.dark.ashen_axe.name=Ashen Axe
+item.dark.ashen_shovel.name=Ashen Shovel
