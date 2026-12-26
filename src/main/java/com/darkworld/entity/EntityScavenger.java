@@ -9,7 +9,7 @@ import net.minecraft.entity.ai.EntityAINearestAttackableTarget;
 import net.minecraft.entity.ai.EntityAIWander;
 import net.minecraft.entity.ai.EntityAIWatchClosest;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
+import com.darkworld.item.DarkItems;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.MathHelper;
@@ -120,7 +120,7 @@ public class EntityScavenger extends EntityMob {
     @Override
     protected void dropFewItems(boolean wasRecentlyHit, int lootingModifier) {
         if (wasRecentlyHit && rand.nextInt(3) == 0) {
-            dropItem(Items.ROTTEN_FLESH, rand.nextInt(2) + 1);
+            dropItem(DarkItems.SCAVENGER_MEAT, rand.nextInt(2) + 1);
         }
     }
 }
