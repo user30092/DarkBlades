@@ -61,6 +61,11 @@ public final class TallTerrainGenerator implements IWorldGenerator {
                     }
                     data.getStorage().setBlockState(localX, y, localZ, state);
                 }
+                // Seed direct skylight in the open column above the generated surface.
+                // Cave and lateral propagation are handled by the later lighting engine.
+                for (int y = surfaceY + 1; y < TallWorldConstants.MAX_Y_EXCLUSIVE; y++) {
+                    data.getStorage().setSkyLight(localX, y, localZ, 15);
+                }
                 data.getHeightMap().setHeight(localX, localZ, surfaceY + 1);
             }
         }
