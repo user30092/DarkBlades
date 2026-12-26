@@ -1,5 +1,8 @@
 package com.darkworld.coremod.darkmixin;
+
+import net.minecraftforge.fml.common.asm.transformers.deobf.FMLDeobfuscatingRemapper;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.InsnList;
@@ -8,11 +11,15 @@ import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
+
 import java.util.ArrayList;
 import java.util.List;
 
-/** Exact-count integer constant replacement. */
+/** Exact-count integer constant replacement with runtime-mapped hook descriptors. */
 public final class DarkConstantInjection {
+    private static final FMLDeobfuscatingRemapper REMAPPER =
+        FMLDeobfuscatingRemapper.INSTANCE;
+
     private DarkConstantInjection() { }
 
     public static void replaceWithThisHook(MethodNode method, int value, String hookOwner,
@@ -31,26 +38,42 @@ public final class DarkConstantInjection {
     private static void replace(MethodNode method, String targetOwner, String fieldName,
                                 String fieldDescriptor, int value, String hookOwner,
                                 String hookName, String hookDescriptor, String id) {
-        org.objectweb.asm.Type hook = org.objectweb.asm.Type.getMethodType(hookDescriptor);
-        org.objectweb.asm.Type[] arguments = hook.getArgumentTypes();
-        if (arguments.length != 1 || arguments[0].getSort() != org.objectweb.asm.Type.OBJECT
-            || hook.getReturnType().getSort() != org.objectweb.asm.Type.INT) {
-            throw new IllegalArgumentException("Invalid constant hook descriptor for " + id + ": " + hookDescriptor);
+        Type hookType = Type.getMethodType(hookDescriptor);
+        Type[] hookArguments = hookType.getArgumentTypes();
+        if (hookArguments.length != 1
+            || (hookArguments[0].getSort() != Type.OBJECT
+                && hookArguments[0].getSort() != Type.ARRAY)
+            || hookType.getReturnType().getSort() != Type.INT) {
+            throw new IllegalArgumentException("Invalid constant hook descriptor for "
+                + id + ": " + hookDescriptor);
         }
+
         List<AbstractInsnNode> matches = new ArrayList<AbstractInsnNode>();
-        for (AbstractInsnNode n = method.instructions.getFirst(); n != null; n = n.getNext()) {
-            Integer candidate = integerValue(n);
-            if (candidate != null && candidate.intValue() == value) matches.add(n);
+        for (AbstractInsnNode instruction = method.instructions.getFirst();
+             instruction != null; instruction = instruction.getNext()) {
+            Integer candidate = integerValue(instruction);
+            if (candidate != null && candidate.intValue() == value) matches.add(instruction);
         }
-        if (matches.size() != 1) throw new IllegalStateException("DarkMixin expected one constant "
-            + value + " for " + id + ", found " + matches.size());
+        if (matches.size() != 1) {
+            throw new IllegalStateException("DarkMixin expected one constant "
+                + value + " for " + id + ", found " + matches.size());
+        }
 
         InsnList replacement = new InsnList();
-        replacement.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        if (fieldName != null) {
-            replacement.add(new FieldInsnNode(Opcodes.GETFIELD, targetOwner, fieldName, fieldDescriptor));
+        if (fieldName == null) {
+            replacement.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        } else {
+            replacement.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            replacement.add(new FieldInsnNode(Opcodes.GETFIELD, targetOwner,
+                fieldName, fieldDescriptor));
         }
-        replacement.add(new MethodInsnNode(Opcodes.INVOKESTATIC, hookOwner, hookName, hookDescriptor, false));
+
+        // Descriptor strings are not remapped by SpecialSource. Resolve the
+        // hook descriptor in the active LaunchWrapper namespace at runtime.
+        String runtimeHookDescriptor = REMAPPER.mapMethodDesc(hookDescriptor);
+        replacement.add(new MethodInsnNode(Opcodes.INVOKESTATIC, hookOwner, hookName,
+            runtimeHookDescriptor, false));
+
         AbstractInsnNode original = matches.get(0);
         method.instructions.insertBefore(original, replacement);
         method.instructions.remove(original);
@@ -61,7 +84,8 @@ public final class DarkConstantInjection {
         if (opcode >= Opcodes.ICONST_M1 && opcode <= Opcodes.ICONST_5) {
             return Integer.valueOf(opcode - Opcodes.ICONST_0);
         }
-        if (instruction instanceof IntInsnNode && (opcode == Opcodes.BIPUSH || opcode == Opcodes.SIPUSH)) {
+        if (instruction instanceof IntInsnNode
+            && (opcode == Opcodes.BIPUSH || opcode == Opcodes.SIPUSH)) {
             return Integer.valueOf(((IntInsnNode) instruction).operand);
         }
         if (instruction instanceof LdcInsnNode) {
