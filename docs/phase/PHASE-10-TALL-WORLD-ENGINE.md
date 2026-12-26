@@ -188,3 +188,10 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Removed the corresponding direct ASM hooks. Existing ASM remains only for Chunk entity section array expansion, vanilla relight guards, WorldServer random-tick storage and renderer indexing.
 - The facade now has a coherent path for normal World block access to reach TallChunkData in registered tall dimensions; this is source-level integration only until runtime validation.
 - Existing bounds tests remain in place. No Gradle build, Mixin AP/refmap verification, client/server launch or GitHub Actions run was performed.
+
+
+### 10.15 — initial TileEntity lifecycle bridge
+- Tall block placement no longer rejects all TileEntity-bearing states.
+- Tall block replacement removes/invalidate the previous TileEntity, creates the new one through `Block#createTileEntity`, and installs it through `World#setTileEntity`.
+- Chunk dirty state is set so the vanilla TileEntity position map is included in chunk saves; existing vanilla tick lists and chunk load/unload paths are reused.
+- This is not yet a completed TileEntity milestone: verify NBT ordering at high Y, server/client synchronization, unload/reload, invalidation and ticking in a live Forge runtime.
