@@ -2,7 +2,6 @@ package com.darkworld.world.tall;
 
 import com.darkworld.world.dimension.DarkDimensions;
 import net.minecraft.init.Blocks;
-import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -15,7 +14,7 @@ public class TallChunkStorageTickViewTest {
 
         assertEquals(TallWorldConstants.SECTION_COUNT, tickView.length);
         for (ExtendedBlockStorage section : tickView) {
-            assertSame(Chunk.NULL_BLOCK_STORAGE, section);
+            assertNull(section);
         }
     }
 
@@ -27,8 +26,8 @@ public class TallChunkStorageTickViewTest {
         storage.setBlockState(1, 383, 1, Blocks.STONE.getDefaultState());
 
         assertSame(storage.getSection(23), tickView[23]);
-        assertNotSame(Chunk.NULL_BLOCK_STORAGE, tickView[23]);
-        assertSame(Chunk.NULL_BLOCK_STORAGE, tickView[22]);
+        assertNotNull(tickView[23]);
+        assertNull(tickView[22]);
     }
 
     @Test
@@ -38,6 +37,6 @@ public class TallChunkStorageTickViewTest {
 
         storage.setSection(16, null);
 
-        assertSame(Chunk.NULL_BLOCK_STORAGE, storage.getSectionsForIteration()[16]);
+        assertNull(storage.getSectionsForIteration()[16]);
     }
 }
