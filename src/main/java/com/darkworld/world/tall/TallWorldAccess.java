@@ -47,12 +47,12 @@ public final class TallWorldAccess {
         TallChunkData data = getChunkData(world, pos.getX(), pos.getZ());
         IBlockState previous = data.setBlockState(pos.getX() & 15, pos.getY(), pos.getZ() & 15, state);
         if (!previous.equals(state)) {
+            TallLightingEvents.scheduleWithNeighbors(world, pos.getX() >> 4, pos.getZ() >> 4);
             world.notifyBlockUpdate(pos, previous, state, 3);
             NetworkHandler.sendTallBlockUpdate(world, pos, state);
         }
         return previous;
     }
-
 
     /** Returns the exclusive top Y for one chunk-local column. */
     public static int getColumnTopY(World world, int blockX, int blockZ) {
