@@ -135,6 +135,28 @@ public final class TallChunkStorage {
         }
     }
 
+    public TallSectionMask createSectionMask() {
+        TallSectionMask mask = new TallSectionMask();
+        for (int i = 0; i < sections.length; i++) {
+            if (sections[i] != null) mask.set(i, true);
+        }
+        return mask;
+    }
+
+    /**
+     * Installs a decoded section after validating its vertical base. Passing
+     * null clears the slot. The supplied section remains owned by this adapter.
+     */
+    public void setSection(int sectionIndex, ExtendedBlockStorage section) {
+        requireSectionIndex(sectionIndex);
+        if (section != null
+            && section.getYLocation() != TallWorldHeight.sectionBaseY(sectionIndex)) {
+            throw new IllegalArgumentException("Section base Y mismatch for index "
+                + sectionIndex + ": " + section.getYLocation());
+        }
+        sections[sectionIndex] = section;
+    }
+
     public ExtendedBlockStorage getSection(int sectionIndex) {
         requireSectionIndex(sectionIndex);
         return sections[sectionIndex];
