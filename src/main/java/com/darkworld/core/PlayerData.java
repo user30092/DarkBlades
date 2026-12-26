@@ -45,10 +45,10 @@ public class PlayerData {
         return faction == null ? 0 : Math.max(-100, Math.min(100, factionReputation.getInteger(faction.getKey())));
     }
     public int getQuestState(String questId) {
-        return isValidProgressKey(questId) ? Math.max(0, Math.min(2, questStates.getInteger(questId))) : 0;
+        return isValidProgressKey(questId) ? Math.max(0, Math.min(3, questStates.getInteger(questId))) : 0;
     }
     public void setQuestState(String questId, int state) {
-        if (isValidProgressKey(questId)) questStates.setInteger(questId, Math.max(0, Math.min(2, state)));
+        if (isValidProgressKey(questId)) questStates.setInteger(questId, Math.max(0, Math.min(3, state)));
     }
 
     /** One donation per faction per in-game day; permits reconciliation even at hostile standing. */
@@ -201,7 +201,7 @@ public class PlayerData {
         if (version >= 5 && tag.hasKey("QuestStates", 10)) {
             NBTTagCompound savedQuests = tag.getCompoundTag("QuestStates");
             for (String key : savedQuests.getKeySet()) {
-                if (isValidProgressKey(key)) questStates.setInteger(key, Math.max(0, Math.min(2, savedQuests.getInteger(key))));
+                if (isValidProgressKey(key)) questStates.setInteger(key, Math.max(0, Math.min(3, savedQuests.getInteger(key))));
             }
         }
         if (version >= 4 && tag.hasKey("FactionReputation", 10)) {
