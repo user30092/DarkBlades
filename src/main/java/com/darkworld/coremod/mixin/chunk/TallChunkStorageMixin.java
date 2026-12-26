@@ -1,0 +1,88 @@
+package com.darkworld.coremod.mixin.chunk;
+
+import com.darkworld.coremod.TallWorldHooks;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.EnumSkyBlock;
+import net.minecraft.world.chunk.Chunk;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * Routes the vanilla Chunk facade to DarkBlades' fixed 24-section capability.
+ * Vanilla dimensions and unsupported coordinates retain vanilla behaviour.
+ */
+@Mixin(Chunk.class)
+public abstract class TallChunkStorageMixin {
+    @Inject(method = "getBlockState(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/block/state/IBlockState;",
+        at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$getBlockState(BlockPos pos, CallbackInfoReturnable<IBlockState> callback) {
+        IBlockState state = TallWorldHooks.getBlockState((Chunk) (Object) this, pos);
+        if (state != null) callback.setReturnValue(state);
+    }
+
+    @Inject(method = "setBlockState(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;)Lnet/minecraft/block/state/IBlockState;",
+        at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$setBlockState(BlockPos pos, IBlockState state,
+        CallbackInfoReturnable<IBlockState> callback) {
+        IBlockState previous = TallWorldHooks.setBlockState((Chunk) (Object) this, pos, state);
+        if (previous != null) callback.setReturnValue(previous);
+    }
+
+    @Inject(method = "getHeightValue(II)I", at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$getHeightValue(int localX, int localZ, CallbackInfoReturnable<Integer> callback) {
+        int value = TallWorldHooks.getHeightValue((Chunk) (Object) this, localX, localZ);
+        if (value >= 0) callback.setReturnValue(value);
+    }
+
+    @Inject(method = "getLowestHeight()I", at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$getLowestHeight(CallbackInfoReturnable<Integer> callback) {
+        int value = TallWorldHooks.getLowestHeight((Chunk) (Object) this);
+        if (value >= 0) callback.setReturnValue(value);
+    }
+
+    @Inject(method = "getPrecipitationHeight(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/math/BlockPos;",
+        at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$getPrecipitationHeight(BlockPos pos, CallbackInfoReturnable<BlockPos> callback) {
+        BlockPos value = TallWorldHooks.getPrecipitationHeight((Chunk) (Object) this, pos);
+        if (value != null) callback.setReturnValue(value);
+    }
+
+    @Inject(method = "getLightSubtracted(Lnet/minecraft/util/math/BlockPos;I)I",
+        at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$getLightSubtracted(BlockPos pos, int amount,
+        CallbackInfoReturnable<Integer> callback) {
+        int value = TallWorldHooks.getChunkLightSubtracted((Chunk) (Object) this, pos, amount);
+        if (value >= 0) callback.setReturnValue(value);
+    }
+
+    @Inject(method = "canSeeSky(Lnet/minecraft/util/math/BlockPos;)Z",
+        at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$canSeeSky(BlockPos pos, CallbackInfoReturnable<Boolean> callback) {
+        int value = TallWorldHooks.canChunkSeeSky((Chunk) (Object) this, pos);
+        if (value >= 0) callback.setReturnValue(value != 0);
+    }
+
+    @Inject(method = "getTopFilledSegment()I", at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$getTopFilledSegment(CallbackInfoReturnable<Integer> callback) {
+        int value = TallWorldHooks.getTopFilledSegment((Chunk) (Object) this);
+        if (value >= 0) callback.setReturnValue(value);
+    }
+
+    @Inject(method = "isEmptyBetween(II)Z", at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$isEmptyBetween(int startY, int endY,
+        CallbackInfoReturnable<Boolean> callback) {
+        int value = TallWorldHooks.isEmptyBetween((Chunk) (Object) this, startY, endY);
+        if (value >= 0) callback.setReturnValue(value != 0);
+    }
+
+    @Inject(method = "getLightFor(Lnet/minecraft/world/EnumSkyBlock;Lnet/minecraft/util/math/BlockPos;)I",
+        at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$getLightFor(EnumSkyBlock type, BlockPos pos,
+        CallbackInfoReturnable<Integer> callback) {
+        int value = TallWorldHooks.getChunkLightFor((Chunk) (Object) this, type, pos);
+        if (value >= 0) callback.setReturnValue(value);
+    }
+}
