@@ -1,0 +1,25 @@
+# Rootbound Tools
+
+## Starter material chain
+1. Mine Rootbound Logs from authored Rootbound trees.
+2. Craft one Rootbound Log into four Rootbound Planks.
+3. Rootbound Leaves drop as blocks; craft one leaf block into two Rootbound Fiber.
+4. Combine one Rootbound Plank and one Rootbound Fiber into four Rootbound Shafts.
+5. Use Rootbound Planks and Shafts to craft the starter pickaxe, axe and shovel.
+
+## Tool tier
+- Material: `DARK_ROOTBOUND`.
+- Harvest level: 1 (the first regional ore tier).
+- Durability: 160 uses.
+- Efficiency: 2.5.
+- Enchantability: 7.
+- Repair material: `dark:rootbound_fiber`.
+- Base item behavior uses Minecraft's established pickaxe/axe/shovel classes; material balance and progression are authored by DarkBlades.
+
+## Recipes
+- `rootbound_planks`: 1 Rootbound Log → 4 Rootbound Planks.
+- `rootbound_fiber`: 1 Rootbound Leaves → 2 Rootbound Fiber.
+- `rootbound_shaft`: 1 Rootbound Plank + 1 Rootbound Fiber → 4 Rootbound Shafts.
+- `rootbound_pickaxe`, `rootbound_axe`, `rootbound_shovel`: authored 3×3 patterns using only DarkBlades materials.
+
+All six recipes use DarkBlades registry IDs only. The standard Minecraft crafting grid remains the retained interaction mechanic.
