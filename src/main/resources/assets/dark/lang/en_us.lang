@@ -162,3 +162,6 @@ gui.dark.quest.oath_of_stone.not_started=Oath of Stone — undiscovered
 gui.dark.quest.oath_of_stone.active=Oath of Stone — collect 4 Frost Crystals
 gui.dark.quest.oath_of_stone.stage_two=Oath of Stone — collect 2 Dark Alloy
 gui.dark.quest.oath_of_stone.complete=Oath of Stone — completed
+
+faction.relation.rival=Rival
+faction.relation.neutral=No formal rivalry
