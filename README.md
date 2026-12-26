@@ -15,6 +15,7 @@ Dark fantasy sandbox/RPG total conversion for **Minecraft Java 1.12.2**.
 ## Runtime requirements
 
 - Minecraft 1.12.2 and Forge 14.23.5.2859.
+- **MixinBootstrap 1.1.1** is required to initialize the Mixin configuration on Forge 1.12.2. Install its separate JAR alongside DarkBlades in the instance's `mods` folder. DarkBlades intentionally does not embed Mixin or run its own early coremod bootstrap; LaunchWrapper must own Mixin's classloading.
 - DarkBlades no longer declares or requires CubicChunks. The project is moving exclusively to its native Tall World engine.
 - **Important:** the native engine is experimental and is not yet a complete playable 384-block replacement. Its logical 24-section storage currently runs alongside vanilla Chunk storage. Dimension-gated World/Chunk block access, build-height checks, height maps, light queries, random ticking, entity section allocation and bounded TileEntity synchronization have source implementations; full physics/collision behavior, complete TileEntity ticking/persistence, stock renderer integration and runtime save/reload behavior remain unverified. Treat tall realms as development-only until Phase 10 acceptance gates pass.
 - Do not install or configure CubicChunks for DarkBlades. Existing CubicChunks worlds are not automatically migrated; back up saves before testing and do not assume their chunk data is compatible with the native format.
@@ -36,6 +37,8 @@ gradle genIntellijRuns
 gradle runClient
 gradle runServer
 ```
+
+The MixinBootstrap JAR must also be present in the development `run/mods` folder before launching either run configuration.
 
 Forge 1.12.2's current Maven artifacts use the UserDev 3 format. ForgeGradle 2.3 expects the older `-userdev.jar` artifact and cannot consume those artifacts; this project therefore uses ForgeGradle 3.x and the matching Gradle 5.6.4 toolchain.
 
