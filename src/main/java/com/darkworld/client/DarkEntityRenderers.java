@@ -7,6 +7,7 @@ import com.darkworld.entity.EntitySettlementNPC;
 import com.darkworld.entity.EntityTrialWarden;
 import net.minecraft.client.model.ModelPlayer;
 import net.minecraft.client.model.ModelIronGolem;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.client.model.ModelZombie;
 import net.minecraft.client.renderer.entity.RenderBiped;
 import net.minecraft.client.renderer.entity.RenderLiving;
@@ -45,7 +46,12 @@ public final class DarkEntityRenderers {
         // the encounter logic is independent from this renderer.
         RenderingRegistry.registerEntityRenderingHandler(EntityTrialWarden.class,
                 (RenderManager manager) -> new RenderLiving<EntityTrialWarden>(
-                        manager, new ModelIronGolem(), 0.9F) {
+                        manager, new ModelIronGolem() {
+                            // The vanilla golem animation casts to EntityIronGolem.
+                            // This custom entity uses the neutral stone pose instead.
+                            @Override public void setLivingAnimations(EntityLivingBase entity,
+                                    float limbSwing, float limbSwingAmount, float partialTickTime) { }
+                        }, 0.9F) {
                     @Override protected ResourceLocation getEntityTexture(EntityTrialWarden entity) { return WARDEN_TEXTURE; }
                 });
     }
