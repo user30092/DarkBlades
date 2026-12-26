@@ -384,18 +384,24 @@ public final class TallWorldTransformer implements IClassTransformer {
             String desc = mapDesc(method.desc);
             if ("getBlockState".equals(mapped) && desc.equals("(L" + POS + ";)L" + STATE + ";")) {
                 injectChunkCacheObjectOverride(method, node.name, worldField);
+                if (!replaceHeightConstants(method, node.name, worldField)) {
+                    throw new IllegalStateException("ChunkCache.getBlockState height bound was not patched");
+                }
                 changed = true;
-                changed |= replaceHeightConstants(method, node.name, worldField);
             } else if ("getLightForExt".equals(mapped)
                 && desc.equals("(L" + SKY + ";L" + POS + ";)I")) {
                 injectChunkCacheLightOverride(method, node.name, worldField, "getLightForExt");
+                if (!replaceHeightConstants(method, node.name, worldField)) {
+                    throw new IllegalStateException("ChunkCache.getLightForExt height bound was not patched");
+                }
                 changed = true;
-                changed |= replaceHeightConstants(method, node.name, worldField);
             } else if ("getLightFor".equals(mapped)
                 && desc.equals("(L" + SKY + ";L" + POS + ";)I")) {
                 injectChunkCacheLightOverride(method, node.name, worldField, "getLightFor");
+                if (!replaceHeightConstants(method, node.name, worldField)) {
+                    throw new IllegalStateException("ChunkCache.getLightFor height bound was not patched");
+                }
                 changed = true;
-                changed |= replaceHeightConstants(method, node.name, worldField);
             }
         }
         if (!changed) throw new IllegalStateException("ChunkCache methods were not patched");
