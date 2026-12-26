@@ -21,6 +21,7 @@ import org.objectweb.asm.Type;
 
 /** Remaining 1.12.2 Chunk and renderer bridge; World height checks migrate through Mixin. */
 public final class TallWorldTransformer implements IClassTransformer {
+    private static final String WORLD = "net/minecraft/world/World";
     private static final String CHUNK = "net/minecraft/world/chunk/Chunk";
     private static final String WORLD_SERVER = "net/minecraft/world/WorldServer";
     private static final String POS = "net/minecraft/util/math/BlockPos";
