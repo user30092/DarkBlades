@@ -66,9 +66,8 @@ public final class TallChunkStorage {
 
         IBlockState previous = section.get(x, localY, z);
         section.set(x, localY, z, state);
-        if (section.isEmpty()) {
-            sections[index] = null;
-        }
+        // Keep allocated empty sections: their light arrays may still contain
+        // data until the dedicated relighting pipeline has reconciled them.
         return previous;
     }
 
@@ -91,7 +90,7 @@ public final class TallChunkStorage {
     public int getAllocatedSectionCount() {
         int count = 0;
         for (ExtendedBlockStorage section : sections) {
-            if (section != null && !section.isEmpty()) {
+            if (section != null) {
                 count++;
             }
         }
