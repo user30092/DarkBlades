@@ -67,6 +67,7 @@ public final class ClientProxy extends CommonProxy {
                 net.minecraft.block.state.IBlockState state = NBTUtil.readBlockState(stateTag);
                 if (state == null) return;
                 BlockPos pos = new BlockPos(x, y, z);
+                if (!world.isBlockLoaded(pos)) return;
                 Chunk chunk = world.getChunk(x >> 4, z >> 4);
                 TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
                 if (data == null) return;
