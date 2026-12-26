@@ -11,15 +11,25 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.text.TextFormatting;
+import org.lwjgl.input.Mouse;
 
 /** Persistent atlas of discovered settlements, centered on the player's current position. */
 public final class DarkSettlementMapScreen extends GuiScreen {
     private static final int MAP_SIZE = 190;
-    private static final double PIXELS_PER_BLOCK = 0.12D;
+    private static final double DEFAULT_PIXELS_PER_BLOCK = 0.12D;
+    private static final double MIN_PIXELS_PER_BLOCK = 0.02D;
+    private static final double MAX_PIXELS_PER_BLOCK = 0.32D;
     private final List<Marker> markers = new ArrayList<Marker>();
     private int playerX;
     private int playerZ;
     private int dimension;
+    private double viewCenterX;
+    private double viewCenterZ;
+    private double pixelsPerBlock = DEFAULT_PIXELS_PER_BLOCK;
+    private int dragLastX;
+    private int dragLastY;
+    private boolean viewInitialized;
+    private boolean dragging;
     private boolean received;
 
     @Override public void initGui() {
@@ -33,6 +43,11 @@ public final class DarkSettlementMapScreen extends GuiScreen {
         playerX = payload.getInteger("PlayerX");
         playerZ = payload.getInteger("PlayerZ");
         dimension = incomingDimension;
+        if (!viewInitialized) {
+            viewCenterX = playerX;
+            viewCenterZ = playerZ;
+            viewInitialized = true;
+        }
         markers.clear();
         NBTTagList list = payload.getTagList("Settlements", 10);
         for (int i = 0; i < list.tagCount() && markers.size() < 512; i++) {
@@ -78,17 +93,21 @@ public final class DarkSettlementMapScreen extends GuiScreen {
         int centerX = mapX + MAP_SIZE / 2;
         int centerY = mapY + MAP_SIZE / 2;
         for (Marker marker : markers) {
-            double dx = (marker.x - playerX) * PIXELS_PER_BLOCK;
-            double dz = (marker.z - playerZ) * PIXELS_PER_BLOCK;
-            int px = centerX + (int) Math.round(dx);
-            int py = centerY + (int) Math.round(dz);
+            int px = centerX + (int) Math.round((marker.x - viewCenterX) * pixelsPerBlock);
+            int py = centerY + (int) Math.round((marker.z - viewCenterZ) * pixelsPerBlock);
             if (px < mapX + 5 || px > mapX + MAP_SIZE - 5
                 || py < mapY + 5 || py > mapY + MAP_SIZE - 5) continue;
             drawRect(px - 3, py - 3, px + 4, py + 4, 0xFF20150F);
             drawRect(px - 2, py - 2, px + 3, py + 3, 0xFFE5C47A);
         }
-        drawRect(centerX - 3, centerY - 3, centerX + 4, centerY + 4, 0xFFB52D24);
-        drawRect(centerX - 1, centerY - 1, centerX + 2, centerY + 2, 0xFFFFE6C0);
+
+        int playerMapX = centerX + (int) Math.round((playerX - viewCenterX) * pixelsPerBlock);
+        int playerMapY = centerY + (int) Math.round((playerZ - viewCenterZ) * pixelsPerBlock);
+        if (playerMapX >= mapX + 3 && playerMapX <= mapX + MAP_SIZE - 3
+                && playerMapY >= mapY + 3 && playerMapY <= mapY + MAP_SIZE - 3) {
+            drawRect(playerMapX - 3, playerMapY - 3, playerMapX + 4, playerMapY + 4, 0xFFB52D24);
+            drawRect(playerMapX - 1, playerMapY - 1, playerMapX + 2, playerMapY + 2, 0xFFFFE6C0);
+        }
 
         int listX = left + MAP_SIZE + 13;
         int y = top + 2;
@@ -119,7 +138,9 @@ public final class DarkSettlementMapScreen extends GuiScreen {
 
         drawString(fontRenderer, I18n.format("gui.dark.atlas.player_legend"), left, top + MAP_SIZE + 8, 0xDDDDDD);
         drawString(fontRenderer, I18n.format("gui.dark.atlas.settlement_legend"), left + 78, top + MAP_SIZE + 8, 0xDDDDDD);
-        drawCenteredString(fontRenderer, TextFormatting.GRAY + I18n.format("gui.dark.atlas.close"),
+        drawString(fontRenderer, I18n.format("gui.dark.atlas.zoom", Math.round(pixelsPerBlock * 100.0D)),
+            left + 170, top + MAP_SIZE + 8, 0xDDDDDD);
+        drawCenteredString(fontRenderer, TextFormatting.GRAY + I18n.format("gui.dark.atlas.controls"),
             width / 2, top + MAP_SIZE + 25, 0xAAAAAA);
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
@@ -127,6 +148,46 @@ public final class DarkSettlementMapScreen extends GuiScreen {
     private static String regionLabel(String region) {
         if (region == null || region.isEmpty()) return I18n.format("gui.dark.atlas.region.unknown");
         return I18n.format("gui.dark.atlas.region." + region);
+    }
+
+    @Override public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        int wheel = Mouse.getEventDWheel();
+        if (wheel != 0) {
+            double factor = wheel > 0 ? 1.2D : (1.0D / 1.2D);
+            pixelsPerBlock = Math.max(MIN_PIXELS_PER_BLOCK,
+                    Math.min(MAX_PIXELS_PER_BLOCK, pixelsPerBlock * factor));
+        }
+    }
+
+    @Override protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        int left = width / 2 - 155;
+        int top = height / 2 - 112;
+        if (mouseButton == 0 && mouseX >= left && mouseX <= left + MAP_SIZE
+                && mouseY >= top && mouseY <= top + MAP_SIZE) {
+            dragging = true;
+            dragLastX = mouseX;
+            dragLastY = mouseY;
+            return;
+        }
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+    }
+
+    @Override protected void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton,
+                                              long timeSinceLastClick) {
+        if (dragging && clickedMouseButton == 0 && pixelsPerBlock > 0.0D) {
+            viewCenterX -= (mouseX - dragLastX) / pixelsPerBlock;
+            viewCenterZ -= (mouseY - dragLastY) / pixelsPerBlock;
+            dragLastX = mouseX;
+            dragLastY = mouseY;
+            return;
+        }
+        super.mouseClickMove(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);
+    }
+
+    @Override protected void mouseReleased(int mouseX, int mouseY, int state) {
+        dragging = false;
+        super.mouseReleased(mouseX, mouseY, state);
     }
 
     private static long distanceSquared(int x1, int z1, int x2, int z2) {
