@@ -234,7 +234,7 @@ public class PlayerData {
         factionReputation.removeTag("void_cult");
         factionReputation.removeTag("ancient_guardians");
         for (String key : questStates.getKeySet().toArray(new String[0])) questStates.removeTag(key);
-        for (String key : storyFlags.getKeySet().toArray(new String[0])) storyFlags.removeTag(key);\n        for (String key : storyFlags.getKeySet().toArray(new String[0])) storyFlags.removeTag(key);
+        for (String key : storyFlags.getKeySet().toArray(new String[0])) storyFlags.removeTag(key);
         donationDay = Long.MIN_VALUE;
         donationFactionMask = 0;
     }
