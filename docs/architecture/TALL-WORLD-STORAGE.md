@@ -61,3 +61,6 @@ No automatic conversion is allowed for unknown CubicChunks or third-party chunk 
 ## Outstanding implementation
 
 The logical section serializer and Forge Chunk capability persistence path are implemented. The capability is attached to the owning chunk and participates in its NBT lifecycle. Migration tooling, full entity persistence audit and runtime validation of the TileEntity lifecycle remain outstanding. Unit tests cover coordinate bounds, section layout, revisions, persistence round trips, section iteration and light math; they must still be supplemented by live client/server tests.
+
+
+Tall entity-section buckets are expanded at both vanilla Chunk constructor overloads (the empty-chunk convenience constructor and the ChunkPrimer-backed generation/load constructor). The expansion helper is idempotent so constructor delegation cannot allocate or overwrite the 24-section buckets twice.
