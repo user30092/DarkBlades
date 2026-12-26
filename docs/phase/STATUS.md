@@ -135,3 +135,6 @@ Implementation is batched by phase. Consolidated validation follows completion o
 
 
 - Tall chunk snapshot reception now rejects out-of-range chunk coordinates and never force-loads a client chunk to apply a delayed packet.
+
+
+- Expanded the 24-slot entity section list for both Chunk constructor overloads, including ChunkPrimer-backed chunk generation/loading. Live entity tracking remains unverified.
