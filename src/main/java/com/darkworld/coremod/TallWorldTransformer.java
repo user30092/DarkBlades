@@ -21,28 +21,22 @@ import org.objectweb.asm.Type;
 
 /** Remaining 1.12.2 client renderer bridge; gameplay hooks are migrated through Mixin. */
 public final class TallWorldTransformer implements IClassTransformer {
-    private static final String POS = "net/minecraft/util/math/BlockPos";
-    private static final String STATE = "net/minecraft/block/state/IBlockState";
-    private static final String SKY = "net/minecraft/world/EnumSkyBlock";
     private static final String HOOKS = "com/darkworld/coremod/TallWorldHooks";
     private static final String VIEW_FRUSTUM = "net/minecraft/client/renderer/ViewFrustum";
     private static final String RENDER_GLOBAL = "net/minecraft/client/renderer/RenderGlobal";
-    private static final String CHUNK_CACHE = "net/minecraft/world/ChunkCache";
 
     @Override public byte[] transform(String name, String transformedName, byte[] basicClass) {
         boolean viewFrustumClass = VIEW_FRUSTUM.replace('/', '.').equals(transformedName);
         boolean renderGlobalClass = RENDER_GLOBAL.replace('/', '.').equals(transformedName);
-        boolean chunkCacheClass = CHUNK_CACHE.replace('/', '.').equals(transformedName);
         if (basicClass == null || (!viewFrustumClass
-            && !renderGlobalClass && !chunkCacheClass)) return basicClass;
+            && !renderGlobalClass)) return basicClass;
         try {
             ClassReader reader = new ClassReader(basicClass);
             ClassNode node = new ClassNode(Opcodes.ASM5);
             reader.accept(node, 0);
             boolean changed;
             if (viewFrustumClass) changed = patchViewFrustum(node, name);
-            else if (renderGlobalClass) changed = patchRenderGlobal(node, name);
-            else changed = patchChunkCache(node, name);
+            else changed = patchRenderGlobal(node, name);
             if (!changed) return basicClass;
             ClassWriter writer = new ClassWriter(reader,
                 ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
@@ -110,42 +104,6 @@ public final class TallWorldTransformer implements IClassTransformer {
         return changed;
     }
 
-    private boolean patchChunkCache(ClassNode node, String owner) {
-        FieldNode worldField = findField(node, owner, "world");
-        if (worldField == null) throw new IllegalStateException("ChunkCache.world field was not found");
-        requireMethod(node, owner, "getBlockState", "(L" + POS + ";)L" + STATE + ";");
-        requireMethod(node, owner, "getLightForExt", "(L" + SKY + ";L" + POS + ";)I");
-        requireMethod(node, owner, "getLightFor", "(L" + SKY + ";L" + POS + ";)I");
-        boolean changed = false;
-        for (MethodNode method : node.methods) {
-            String mapped = mapName(owner, method);
-            String desc = mapDesc(method.desc);
-            if ("getBlockState".equals(mapped) && desc.equals("(L" + POS + ";)L" + STATE + ";")) {
-                injectChunkCacheObjectOverride(method, node.name, worldField);
-                if (!replaceHeightConstants(method, node.name, worldField)) {
-                    throw new IllegalStateException("ChunkCache.getBlockState height bound was not patched");
-                }
-                changed = true;
-            } else if ("getLightForExt".equals(mapped)
-                && desc.equals("(L" + SKY + ";L" + POS + ";)I")) {
-                injectChunkCacheLightOverride(method, node.name, worldField, "getLightForExt");
-                if (!replaceHeightConstants(method, node.name, worldField)) {
-                    throw new IllegalStateException("ChunkCache.getLightForExt height bound was not patched");
-                }
-                changed = true;
-            } else if ("getLightFor".equals(mapped)
-                && desc.equals("(L" + SKY + ";L" + POS + ";)I")) {
-                injectChunkCacheLightOverride(method, node.name, worldField, "getLightFor");
-                if (!replaceHeightConstants(method, node.name, worldField)) {
-                    throw new IllegalStateException("ChunkCache.getLightFor height bound was not patched");
-                }
-                changed = true;
-            }
-        }
-        if (!changed) throw new IllegalStateException("ChunkCache methods were not patched");
-        return changed;
-    }
-
     private static void requireMethod(ClassNode node, String owner, String mappedName, String mappedDesc) {
         for (MethodNode method : node.methods) {
             if (mappedName.equals(mapName(owner, method)) && mappedDesc.equals(mapDesc(method.desc))) return;
@@ -179,41 +137,6 @@ public final class TallWorldTransformer implements IClassTransformer {
             insn = next;
         }
         return changed;
-    }
-
-    private static void injectChunkCacheObjectOverride(MethodNode method, String owner, FieldNode worldField) {
-        InsnList code = new InsnList();
-        LabelNode fallback = new LabelNode();
-        code.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        code.add(new FieldInsnNode(Opcodes.GETFIELD, owner, worldField.name, worldField.desc));
-        code.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "getWorldBlockState",
-            "(Lnet/minecraft/world/World;L" + POS + ";)L" + STATE + ";", false));
-        code.add(new InsnNode(Opcodes.DUP));
-        code.add(new JumpInsnNode(Opcodes.IFNULL, fallback));
-        code.add(new InsnNode(Opcodes.ARETURN));
-        code.add(fallback);
-        code.add(new InsnNode(Opcodes.POP));
-        method.instructions.insert(code);
-    }
-
-    private static void injectChunkCacheLightOverride(MethodNode method, String owner,
-                                                      FieldNode worldField, String hook) {
-        InsnList code = new InsnList();
-        LabelNode fallback = new LabelNode();
-        code.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        code.add(new FieldInsnNode(Opcodes.GETFIELD, owner, worldField.name, worldField.desc));
-        code.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        code.add(new VarInsnNode(Opcodes.ALOAD, 2));
-        code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, hook,
-            "(Lnet/minecraft/world/World;L" + SKY + ";L" + POS + ";)I", false));
-        code.add(new InsnNode(Opcodes.DUP));
-        code.add(new InsnNode(Opcodes.ICONST_M1));
-        code.add(new JumpInsnNode(Opcodes.IF_ICMPEQ, fallback));
-        code.add(new InsnNode(Opcodes.IRETURN));
-        code.add(fallback);
-        code.add(new InsnNode(Opcodes.POP));
-        method.instructions.insert(code);
     }
 
     private static String mapName(String owner, MethodNode method) {
