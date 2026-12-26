@@ -145,3 +145,8 @@ Implementation is batched by phase. Consolidated validation follows completion o
 A proposed global interception of `Chunk.getBlockStorageArray()` was withdrawn after reviewing the vanilla Anvil save/load path: that accessor may be used by the legacy serializer, so returning 24 entries there could create incompatible `Sections` NBT and break reloads. The accessor remains vanilla. The 24-slot capability array is exposed only through explicit tall-aware hooks, including the dedicated server random-tick redirect. Rendering must consume tall block/light data through the patched `ChunkCache`/`TallBlockAccess` path rather than relying on a global section-array replacement.
 
 This is a safer source-level boundary, not proof of renderer correctness. Renderer, lighting, third-party mod iteration, and save/reload behavior still require the deferred consolidated runtime validation pass.
+
+
+## Loaded block validity bridge — 2026-12-26
+
+`World.isValid(BlockPos)` is now dimension-gated for the three native tall dimensions. It accepts Y in `[0, 384)` only when the corresponding X/Z chunk is already loaded, using `ChunkProvider.getLoadedChunk` rather than a loading accessor. This closes a vanilla precondition that could otherwise reject positions above Y=255 before the patched Chunk facade is reached. Non-tall dimensions retain vanilla behavior. The exact Mixin target is configured with `require = 1`; runtime injection remains part of the deferred acceptance pass.
