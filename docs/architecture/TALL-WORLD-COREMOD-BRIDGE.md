@@ -65,3 +65,10 @@ TallBlockUpdateMessage now carries both the block-state NBT and the new TileEnti
 Same-block state changes preserve the existing TileEntity and call updateContainingBlockInfo rather than unnecessarily replacing it. Replacing/removing a TileEntity-bearing block removes the old instance before the new block state becomes visible, avoiding World.removeTileEntity consulting the new state.
 
 Initial chunk delivery still depends on vanilla chunk TileEntity tags plus the custom TallChunkData snapshot; verify high-Y TileEntity tags in the actual 1.12.2 chunk packet and save/load path.
+
+
+## Full-snapshot TileEntity ordering
+
+TallChunkSyncMessage now carries a TallTileEntities list for all TileEntities in the chunk's 0..383 range. The client restores the 24-section TallChunkData payload first, clears stale high-Y entries from the vanilla chunk map and world tick lists, and then recreates TileEntities from their NBT tags against the restored block states. Incremental block deltas also carry the updated TileEntity NBT.
+
+This is intended to recover high-Y TileEntities even if vanilla SPacketChunkData's 16-section mask cannot represent their sections. Pending TileEntity queues and packet ordering still require runtime verification.
