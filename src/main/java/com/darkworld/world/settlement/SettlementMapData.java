@@ -1,6 +1,8 @@
 package com.darkworld.world.settlement;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.nbt.NBTTagCompound;
@@ -85,8 +87,25 @@ public final class SettlementMapData extends WorldSavedData {
         root.setInteger("PlayerX", playerX);
         root.setInteger("PlayerZ", playerZ);
         NBTTagList list = new NBTTagList();
+        List<Settlement> visible = new ArrayList<Settlement>();
+        final int mapRadius = 4096;
+        final long radiusSquared = (long) mapRadius * mapRadius;
         for (Settlement settlement : settlements) {
             if (!settlement.discovered || settlement.dimension != dimension) continue;
+            long dx = (long) settlement.x - playerX;
+            long dz = (long) settlement.z - playerZ;
+            if (dx * dx + dz * dz <= radiusSquared) visible.add(settlement);
+        }
+        Collections.sort(visible, new Comparator<Settlement>() {
+            @Override public int compare(Settlement a, Settlement b) {
+                long adx = (long) a.x - playerX, adz = (long) a.z - playerZ;
+                long bdx = (long) b.x - playerX, bdz = (long) b.z - playerZ;
+                return Long.compare(adx * adx + adz * adz, bdx * bdx + bdz * bdz);
+            }
+        });
+        // Keep the packet and client rendering bounded even in heavily explored worlds.
+        for (int i = 0; i < visible.size() && i < 256; i++) {
+            Settlement settlement = visible.get(i);
             NBTTagCompound tag = new NBTTagCompound();
             tag.setInteger("X", settlement.x);
             tag.setInteger("Z", settlement.z);
