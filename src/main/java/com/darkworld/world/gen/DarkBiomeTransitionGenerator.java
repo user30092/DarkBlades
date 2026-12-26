@@ -1,9 +1,9 @@
 package com.darkworld.world.gen;
 
+import com.darkworld.block.DarkBlocks;
 import com.darkworld.world.biome.DarkBiomes;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -23,7 +23,6 @@ public final class DarkBiomeTransitionGenerator implements IWorldGenerator {
         int baseX = chunkX * 16;
         int baseZ = chunkZ * 16;
         long seed = world.getSeed();
-
         for (int localZ = 0; localZ < 16; localZ++) {
             for (int localX = 0; localX < 16; localX++) {
                 int x = baseX + localX;
@@ -33,23 +32,19 @@ public final class DarkBiomeTransitionGenerator implements IWorldGenerator {
                 Biome current = world.getBiome(surface);
                 Biome border = nearestBorderBiome(world, x, z, current);
                 if (border == null) continue;
-
                 int noise = mix(x, z, seed);
                 int coverage = 42 + Math.floorMod(noise, 35);
                 if (Math.floorMod(noise >>> 8, 100) >= coverage) continue;
-
                 BlockPos top = surface.down();
                 IBlockState existing = world.getBlockState(top);
                 if (!isNaturalSurface(existing.getBlock())) continue;
                 Block transition = transitionBlock(current, border);
-                if (transition != null && transition != existing.getBlock()) {
+                if (transition != null && transition != existing.getBlock())
                     world.setBlockState(top, transition.getDefaultState(), 2);
-                }
             }
         }
     }
 
-    /** Returns the biome belonging to the closest cardinal sample that differs. */
     private static Biome nearestBorderBiome(World world, int x, int z, Biome current) {
         for (int distance : SAMPLE_DISTANCES) {
             Biome east = world.getBiome(new BlockPos(x + distance, 64, z));
@@ -65,30 +60,22 @@ public final class DarkBiomeTransitionGenerator implements IWorldGenerator {
     }
 
     private static boolean isNaturalSurface(Block block) {
-        return block == Blocks.GRASS || block == Blocks.DIRT || block == Blocks.STONE
-                || block == Blocks.GRAVEL || block == Blocks.CLAY || block == Blocks.SNOW
-                || block == Blocks.PACKED_ICE || block == Blocks.MYCELIUM
-                || block == Blocks.SAND || block == Blocks.SANDSTONE
-
-                || block == com.darkworld.block.DarkBlocks.DEAD_SOIL
-                || block == com.darkworld.block.DarkBlocks.MARSH_MUD
-                || block == com.darkworld.block.DarkBlocks.ASHSTONE
-                || block == com.darkworld.block.DarkBlocks.FROSTSTONE
-                || block == com.darkworld.block.DarkBlocks.DARKSTONE;
+        return block == DarkBlocks.DEAD_SOIL || block == DarkBlocks.MARSH_MUD
+                || block == DarkBlocks.ROOTBOUND_SOIL || block == DarkBlocks.PEAT_BRICKS
+                || block == DarkBlocks.MARSHSTONE || block == DarkBlocks.ASHSTONE
+                || block == DarkBlocks.FROSTSTONE || block == DarkBlocks.DARKSTONE
+                || block == DarkBlocks.CORRUPTED_STONE;
     }
 
     private static Block transitionBlock(Biome a, Biome b) {
-        if (a == DarkBiomes.BLACK_MARSH || b == DarkBiomes.BLACK_MARSH) return Blocks.CLAY;
-        if (a == DarkBiomes.FROSTLANDS || b == DarkBiomes.FROSTLANDS) return Blocks.GRAVEL;
-        if (a == DarkBiomes.ASHEN_WASTES || b == DarkBiomes.ASHEN_WASTES
-                || a == DarkBiomes.CURSED_MOUNTAINS || b == DarkBiomes.CURSED_MOUNTAINS) {
-            return Blocks.STONE;
-        }
+        if (a == DarkBiomes.BLACK_MARSH || b == DarkBiomes.BLACK_MARSH) return DarkBlocks.MARSHSTONE;
+        if (a == DarkBiomes.FROSTLANDS || b == DarkBiomes.FROSTLANDS) return DarkBlocks.FROSTSTONE;
+        if (a == DarkBiomes.ASHEN_WASTES || b == DarkBiomes.ASHEN_WASTES) return DarkBlocks.ASHSTONE;
+        if (a == DarkBiomes.CURSED_MOUNTAINS || b == DarkBiomes.CURSED_MOUNTAINS) return DarkBlocks.CORRUPTED_STONE;
         if (a == DarkBiomes.DEAD_FOREST || b == DarkBiomes.DEAD_FOREST
-                || a == DarkBiomes.ANCIENT_THICKET || b == DarkBiomes.ANCIENT_THICKET) {
-            return Blocks.DIRT;
-        }
-        return Blocks.GRAVEL;
+                || a == DarkBiomes.ANCIENT_THICKET || b == DarkBiomes.ANCIENT_THICKET)
+            return DarkBlocks.DEAD_SOIL;
+        return DarkBlocks.DARKSTONE_BRICKS;
     }
 
     private static int mix(int x, int z, long seed) {
