@@ -15,6 +15,11 @@ public final class DarkRealmTeleporter extends Teleporter {
     }
 
     @Override
+    public void placeEntity(net.minecraft.world.World world, Entity entity, float yaw) {
+        placeInPortal(entity, yaw);
+    }
+
+    @Override
     public void placeInPortal(Entity entity, float rotationYaw) {
         BlockPos safe = findSafeLanding();
         entity.setLocationAndAngles(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D,
