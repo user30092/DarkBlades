@@ -28,7 +28,9 @@ public final class TallBlockAccess implements IBlockAccess {
 
     @Override
     public TileEntity getTileEntity(BlockPos pos) {
-        if (pos.getY() >= 256) return null;
+        if (pos == null) return null;
+        // TileEntities remain owned by the vanilla Chunk position map and
+        // World tick lists. Do not hide valid tall-range instances here.
         return world.getTileEntity(pos);
     }
 
@@ -39,7 +41,9 @@ public final class TallBlockAccess implements IBlockAccess {
             return world.getCombinedLight(pos, lightValue);
         }
         TallChunkData data = getTallChunkData(pos);
-        int block = Math.max(lightValue, data.getBlockLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15));
+        int minimumBlock = Math.max(0, Math.min(15, lightValue));
+        int block = Math.max(minimumBlock,
+            data.getBlockLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15));
         int sky = data.getSkyLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15);
         return (sky << 20) | (block << 4);
     }
@@ -92,8 +96,7 @@ public final class TallBlockAccess implements IBlockAccess {
 
     @Override
     public int getStrongPower(BlockPos pos, EnumFacing direction) {
-        if (pos.getY() >= 256) return 0;
-        return world.getStrongPower(pos, direction);
+        return pos == null ? 0 : world.getStrongPower(pos, direction);
     }
 
     @Override
