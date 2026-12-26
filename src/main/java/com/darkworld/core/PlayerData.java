@@ -7,7 +7,7 @@ import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 
 /** Persistent, server-authoritative progression and survival data attached to a player. */
 public class PlayerData {
-    public static final int DATA_VERSION = 6;
+    public static final int DATA_VERSION = 7;
 
     @CapabilityInject(PlayerData.class)
     public static Capability<PlayerData> CAPABILITY = null;
@@ -17,6 +17,7 @@ public class PlayerData {
     private int level = 1, experience, skillPoints;
     private final NBTTagCompound factionReputation = new NBTTagCompound();
     private final NBTTagCompound questStates = new NBTTagCompound();
+    private final NBTTagCompound storyFlags = new NBTTagCompound();
     private long donationDay = Long.MIN_VALUE;
     private int donationFactionMask;
 
@@ -169,7 +170,7 @@ public class PlayerData {
         tag.setInteger("Level", level); tag.setInteger("Experience", experience);
         tag.setInteger("SkillPoints", skillPoints);
         tag.setTag("FactionReputation", factionReputation.copy());
-        tag.setTag("QuestStates", questStates.copy());
+        tag.setTag("QuestStates", questStates.copy());\n        tag.setTag("StoryFlags", storyFlags.copy());
         tag.setLong("DonationDay", donationDay);
         tag.setInteger("DonationFactionMask", donationFactionMask);
         return tag;
@@ -223,7 +224,7 @@ public class PlayerData {
         factionReputation.removeTag("last_humans");
         factionReputation.removeTag("void_cult");
         factionReputation.removeTag("ancient_guardians");
-        for (String key : questStates.getKeySet().toArray(new String[0])) questStates.removeTag(key);
+        for (String key : questStates.getKeySet().toArray(new String[0])) questStates.removeTag(key);\n        for (String key : storyFlags.getKeySet().toArray(new String[0])) storyFlags.removeTag(key);
         donationDay = Long.MIN_VALUE;
         donationFactionMask = 0;
     }
