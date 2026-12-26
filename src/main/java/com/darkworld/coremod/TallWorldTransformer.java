@@ -23,6 +23,7 @@ import org.objectweb.asm.Type;
 public final class TallWorldTransformer implements IClassTransformer {
     private static final String WORLD = "net/minecraft/world/World";
     private static final String CHUNK = "net/minecraft/world/chunk/Chunk";
+    private static final String WORLD_SERVER = "net/minecraft/world/WorldServer";
     private static final String POS = "net/minecraft/util/math/BlockPos";
     private static final String STATE = "net/minecraft/block/state/IBlockState";
     private static final String SKY = "net/minecraft/world/EnumSkyBlock";
@@ -37,6 +38,7 @@ public final class TallWorldTransformer implements IClassTransformer {
         boolean viewFrustumClass = VIEW_FRUSTUM.replace('/', '.').equals(transformedName);
         boolean renderGlobalClass = RENDER_GLOBAL.replace('/', '.').equals(transformedName);
         boolean chunkCacheClass = CHUNK_CACHE.replace('/', '.').equals(transformedName);
+        boolean worldServerClass = WORLD_SERVER.replace('/', '.').equals(transformedName);
         if (basicClass == null || (!worldClass && !chunkClass && !viewFrustumClass
             && !renderGlobalClass && !chunkCacheClass)) return basicClass;
         try {
@@ -138,6 +140,9 @@ public final class TallWorldTransformer implements IClassTransformer {
         requireMethod(node, owner, "canSeeSky", "(L" + POS + ";)Z");
         requireMethod(node, owner, "getTopFilledSegment", "()I");
         requireMethod(node, owner, "isEmptyBetween", "(II)Z");
+        requireMethod(node, owner, "enqueueRelightChecks", "()V");
+        requireMethod(node, owner, "checkLight", "()V");
+        requireMethod(node, owner, "recheckGaps", "(Z)V");
         requireMethod(node, owner, "getLightFor", "(L" + SKY + ";L" + POS + ";)I");
         boolean changed = false;
         for (MethodNode method : node.methods) {
@@ -180,6 +185,15 @@ public final class TallWorldTransformer implements IClassTransformer {
             } else if ("isEmptyBetween".equals(mapped) && desc.equals("(II)Z")) {
                 injectIntOverride(method, new int[] {0, 1}, "isEmptyBetween",
                     "(Lnet/minecraft/world/chunk/Chunk;II)I");
+                changed = true;
+            } else if ("enqueueRelightChecks".equals(mapped) && desc.equals("()V")) {
+                injectVoidGuard(method, "skipVanillaRelightChecks");
+                changed = true;
+            } else if ("checkLight".equals(mapped) && desc.equals("()V")) {
+                injectVoidGuard(method, "handleTallChunkLightPopulation");
+                changed = true;
+            } else if ("recheckGaps".equals(mapped) && desc.equals("(Z)V")) {
+                injectVoidGuard(method, "skipVanillaRelightChecks");
                 changed = true;
             } else if ("getLightFor".equals(mapped) && desc.equals("(L" + SKY + ";L" + POS + ";)I")) {
                 injectIntOverride(method, new int[] {0, 1}, "getChunkLightFor",
@@ -263,6 +277,47 @@ public final class TallWorldTransformer implements IClassTransformer {
         }
         if (!changed) throw new IllegalStateException("Chunk base constructor entity section expansion failed");
         return true;
+    }
+
+
+    private boolean patchWorldServer(ClassNode node, String owner) {
+        requireMethod(node, owner, "updateBlocks", "()V");
+        boolean changed = false;
+        String expectedDesc = "()[Lnet/minecraft/world/chunk/storage/ExtendedBlockStorage;";
+        for (MethodNode method : node.methods) {
+            if (!"updateBlocks".equals(mapName(owner, method)) || !"()V".equals(mapDesc(method.desc))) continue;
+            for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (!(insn instanceof MethodInsnNode)) continue;
+                MethodInsnNode call = (MethodInsnNode) insn;
+                String mappedOwner = FMLDeobfuscatingRemapper.INSTANCE.map(call.owner);
+                String mappedName = FMLDeobfuscatingRemapper.INSTANCE.mapMethodName(
+                    call.owner, call.name, call.desc);
+                String mappedDesc = mapDesc(call.desc);
+                if (CHUNK.equals(mappedOwner) && "getBlockStorageArray".equals(mappedName)
+                    && expectedDesc.equals(mappedDesc)) {
+                    call.setOpcode(Opcodes.INVOKESTATIC);
+                    call.owner = HOOKS;
+                    call.name = "getTickStorageArray";
+                    call.desc = "(L" + CHUNK + ";" + expectedDesc.substring(1);
+                    call.itf = false;
+                    changed = true;
+                }
+            }
+        }
+        if (!changed) throw new IllegalStateException("WorldServer.updateBlocks random-tick section source was not patched");
+        return true;
+    }
+
+    private static void injectVoidGuard(MethodNode method, String hook) {
+        InsnList code = new InsnList();
+        LabelNode fallback = new LabelNode();
+        code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, hook,
+            "(L" + CHUNK + ";)Z", false));
+        code.add(new JumpInsnNode(Opcodes.IFEQ, fallback));
+        code.add(new InsnNode(Opcodes.RETURN));
+        code.add(fallback);
+        method.instructions.insert(code);
     }
 
     private boolean patchViewFrustum(ClassNode node, String owner) {
