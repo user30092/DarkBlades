@@ -1,10 +1,19 @@
 # Оружие
 
-| Оружие | Материал-основа | Stamina за атаку | Recovery (ticks) | Guard efficiency |
-|---|---:|---:|---:|---:|
-| Scavenger Knife | WOOD | 7 | 8 | Общая реализация защиты |
-| Rusted Sword | STONE | 11 | 12 | Общая реализация защиты |
-| Heavy Cleaver | IRON | 17 | 18 | Общая реализация защиты |
-| Oathbreaker | DIAMOND | 22 | 24 | 0.38 |
+Оружие регистрируется в DarkWeaponItems. Все четыре предмета — ItemDarkWeapon, наследник ItemSword; вкладка CreativeTabs.COMBAT.
 
-Атака блокируется при недостатке выносливости или активном recovery. Защита расходует выносливость и приостанавливает её регенерацию. Dodge имеет отдельные серверные проверки и перезарядку. Урон также зависит от материала и атрибутов; точные значения требуют сверки с ItemDarkWeapon и combat events.
+| Registry ID | Материал-основа | Stamina за атаку | Recovery (ticks) | Guard efficiency |
+|---|---:|---:|---:|---:|
+| dark:scavenger_knife | WOOD | 7.0 | 8 | 0.30 |
+| dark:rusted_sword | STONE | 11.0 | 12 | 0.55 |
+| dark:heavy_cleaver | IRON | 17.0 | 18 | 0.42 |
+| dark:oathbreaker | DIAMOND | 22.0 | 24 | 0.38 |
+
+## Общая механика
+- ЛКМ-атака оплачивается выносливостью и запускает recovery; при недостатке ресурса или активном recovery удар отменяется.
+- ПКМ поднимает оружие в защитную стойку (vanilla BLOCK action).
+- Защита расходует 1.25 stamina каждые 10 ticks; при нехватке ресурса стойка опускается.
+- Во время защиты регенерация stamina отключается.
+- Dodge использует отдельную серверную проверку и cooldown.
+
+Значения материала определяют базовые характеристики ItemSword Minecraft; перечисленные выше stamina/recovery/guard — параметры DarkBlades.

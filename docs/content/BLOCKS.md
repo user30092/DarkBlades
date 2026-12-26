@@ -1,17 +1,17 @@
 # Блоки
 
-## Зарегистрированные блоки DarkBlades
+Все шесть блоков регистрируются в DarkBlocks и получают ItemBlock. Для всех установлена вкладка CreativeTabs.BUILDING_BLOCKS.
 
-| Registry ID | Назначение |
-|---|---|
-| dark:dead_soil | Мёртвая почва, поверхностный блок мрачных биомов. |
-| dark:marsh_mud | Болотная грязь Black Marsh. |
-| dark:ashstone | Камень Ashen Wastes; применяется в геологии и генерации. |
-| dark:froststone | Камень Frostlands; применяется в геологии и пещерных образованиях. |
-| dark:darkstone | Камень Cursed Mountains / Dead Forest и материал структур. |
-| dark:ruin_brick | Кирпич руин, используется в руинах, криптах и святилищах. |
+| Registry ID | Material | Hardness | Resistance | Назначение |
+|---|---|---:|---:|---|
+| dark:dead_soil | GROUND | 0.6 | 2.0 | Мёртвая почва, поверхностный блок мрачных биомов. |
+| dark:marsh_mud | GROUND | 0.5 | 1.5 | Болотная грязь Black Marsh. |
+| dark:ashstone | ROCK | 1.8 | 8.0 | Камень Ashen Wastes; геология и генерация. |
+| dark:froststone | ROCK | 2.0 | 9.0 | Камень Frostlands; геология и пещерные образования. |
+| dark:darkstone | ROCK | 3.0 | 18.0 | Камень Cursed Mountains / Dead Forest и материал структур. |
+| dark:ruin_brick | ROCK | 2.2 | 10.0 | Кирпич руин, используется в руинах, криптах и святилищах. |
 
 ## Ванильные блоки в генерации
 Мод также размещает ванильные stone, dirt, grass, gravel, podzol, mycelium, clay, packed ice, snow layers, mossy cobblestone, stone bricks, nether bricks, iron bars, glowstone, obsidian, soul sand, ladders, torches и chests. Они не являются отдельными блоками мода.
 
-Точные hardness, resistance, harvest level, tool class, sound и light level следует сверять с классами регистрации в пакете block; здесь не приводятся неподтверждённые значения.
+Harvest level, инструмент, звук и освещение отдельно не переопределяются в DarkBlocks; применяются значения Minecraft для соответствующего материала/блока.

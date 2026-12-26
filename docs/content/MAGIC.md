@@ -2,9 +2,11 @@
 
 ## Ward Charm
 - ID: dark:ward_charm
+- Stack size: 1; Creative tab: BREWING.
 - Стоимость: 25 mana.
-- Перезарядка: 200 ticks.
-- Эффекты: Absorption I на 100 ticks и Resistance I на 60 ticks.
+- Перезарядка: 200 ticks (10 секунд при 20 TPS).
+- Эффекты: Absorption I на 100 ticks (5 секунд) и Resistance I на 60 ticks (3 секунды).
+- Если маны недостаточно, эффект не применяется и предмет остаётся в руке.
 - Эффект применяется серверной стороной через PlayerData capability.
 
 Cleansing Tonic связан с системой порчи. Полноценные школы магии и свободный каст заклинаний пока не следует считать реализованными только на основании наличия маны и Ward Charm.
