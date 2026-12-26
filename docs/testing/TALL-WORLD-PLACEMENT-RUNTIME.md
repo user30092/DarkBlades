@@ -22,18 +22,20 @@ The coremod should report successful target rewrites:
 - `[DarkMixin] transformed net.minecraft.world.World`
 - `[DarkMixin] transformed net.minecraft.world.chunk.Chunk`
 
-At Y >= 256, the one-shot placement trace should include:
-- `[TallWorldTrace] hook=World.isOutsideBuildHeight ... result=inside`
-- `[TallWorldTrace] hook=Chunk.setBlockState ... capability=true`
+At Y >= 256, the diagnostic path should include:
+- `[TallWorldTrace] hook=World.setBlockState ... state=...` — emitted at the actual world mutation entry, not by ordinary block reads.
+- `[TallWorldTrace] hook=World.isOutsideBuildHeight ... result=inside` — the build-height gate was reached and accepted the position.
+- `[TallWorldTrace] hook=Chunk.setBlockState ... capability=true` — the custom chunk write path was reached and the capability exists.
 
-The trace is intentionally emitted at most once per hook per logical side, not once per placement. The first high-Y read can consume a World trace before the placement click; therefore correlate the World and Chunk lines with the class-transformation lines and the actual test session.
+The trace is intentionally emitted at most once per hook per logical side, not once per placement. The dedicated World.setBlockState trace is separate from the height-check trace, so ordinary high-Y block reads cannot consume the actual mutation-entry diagnostic.
 
 ## Interpreting failures
 
 | Observed result | Next investigation |
 |---|---|
 | No World/Chunk transformation lines | Coremod bootstrap, transformer registration/order, or class-loading path |
-| World transformed, but no World height trace at high Y | The runtime path did not reach the hooked method, or the trace was consumed earlier; inspect the full log and interaction path |
+| World transformed, but no World.setBlockState trace | The player interaction did not call World.setBlockState, or the targeted method transform was not reached; inspect ItemBlock and server interaction handling |
+| World.setBlockState trace appears, but no height trace | Inspect the transformed method body and any alternate call path; the mutation entry was reached but the bounds gate was not observed |
 | Height trace says `result=outside` at Y=256..383 | Dimension registration or bounds constants |
 | Height trace is inside, but no Chunk write trace | World.setBlockState did not reach the expected Chunk overload, or Chunk transformation did not apply |
 | Chunk trace says `capability=false` | Chunk capability attachment/lifecycle and event registration |
