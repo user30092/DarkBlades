@@ -35,6 +35,15 @@ public final class ClientProxy extends CommonProxy {
     }
 
 
+    @Override public void handleSettlementMapSync(final NBTTagCompound payload) {
+        Minecraft.getMinecraft().addScheduledTask(new Runnable() {
+            @Override public void run() {
+                if (Minecraft.getMinecraft().currentScreen instanceof DarkSettlementMapScreen)
+                    ((DarkSettlementMapScreen) Minecraft.getMinecraft().currentScreen).setMapData(payload);
+            }
+        });
+    }
+
     @Override public void handleTallChunkSync(final int dimension, final int chunkX,
                                                final int chunkZ, final NBTTagCompound payload) {
         Minecraft.getMinecraft().addScheduledTask(new Runnable() {
