@@ -9,7 +9,6 @@ import com.darkworld.world.tall.TallWorldRegistry;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.EnumSkyBlock;
-import net.minecraft.util.EnumFacing;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 
@@ -244,10 +243,15 @@ public final class TallWorldHooks {
     public static int getLightForExt(World world, EnumSkyBlock type, BlockPos pos) {
         if (!isTall(world) || pos == null || !contains(pos.getY()) || !world.isBlockLoaded(pos)) return -1;
         if (world.getBlockState(pos).useNeighborBrightness()) {
-            int value = getLightFor(world, type, pos.offset(EnumFacing.DOWN));
+            int value = getLightFor(world, type, pos.up());
             if (value < 0) value = type.defaultLightValue;
-            for (EnumFacing facing : EnumFacing.values()) {
-                int neighbor = getLightFor(world, type, pos.offset(facing));
+            int[] neighbors = {
+                getLightFor(world, type, pos.east()),
+                getLightFor(world, type, pos.west()),
+                getLightFor(world, type, pos.south()),
+                getLightFor(world, type, pos.north())
+            };
+            for (int neighbor : neighbors) {
                 if (neighbor < 0) neighbor = type.defaultLightValue;
                 value = Math.max(value, neighbor);
                 if (value >= 15) return 15;
