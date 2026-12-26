@@ -1,44 +1,62 @@
 # Faction diplomacy
 
-## Reputation scale
+## Reputation and standing
 
-Each faction keeps an independent integer reputation value in the range -100..100. Values are mapped to five deterministic standing bands:
+Each faction stores an independent reputation value from -100 to +100. The Chronicle displays that raw value, while NPC reactions use an effective standing derived from both reputation and faction rivalries.
 
-| Standing | Reputation | NPC / trade effect |
-|---|---:|---|
-| Hostile | -100 to -50 | Profession NPC refuses barter and new quest interaction. |
-| Unfriendly | -49 to -20 | Barter costs one additional payment item. |
-| Neutral | -19 to 24 | Standard barter prices and normal quest access. |
-| Friendly | 25 to 59 | Barter costs one fewer payment item, never below one. |
-| Allied | 60 to 100 | Barter costs two fewer payment items, never below one. |
+| Standing | Reputation |
+|---|---:|
+| Hostile | -100 to -50 |
+| Unfriendly | -49 to -20 |
+| Neutral | -19 to 24 |
+| Friendly | 25 to 59 |
+| Allied | 60 to 100 |
 
-The standing band is derived from reputation and is not separately persisted. Existing player saves therefore retain their current reputation without migration.
+## Faction relations
 
-## Sources of reputation
+Faction relations are world-lore rules, not player reputation values. They are defined centrally in `DarkFactionRelations` and do not require save migration.
 
-- Completing a profession contract: +8 with that profession's faction.
-- Completing a successful barter: +2 with that profession's faction.
+| Faction | Rival factions |
+|---|---|
+| Order of Ash | Cult of the Void |
+| Cult of the Void | Order of Ash; Ancient Guardians |
+| Ancient Guardians | Cult of the Void |
+| Blacksmiths | — |
+| Last Humans | — |
 
-Reputation is clamped to -100..100. It is not possible to gain standing with a faction by trading with a different profession.
+A player's standing with a faction is adjusted by their reputation with its rivals:
+- A rival at Friendly standing reduces the target faction's effective standing by one tier.
+- A rival at Allied standing reduces it by two tiers.
+- A rival at Hostile standing improves it by one tier (a shared enemy can open a path to cooperation).
+- Multiple rival pressures stack, but the result is clamped to the five available tiers.
 
-## Current NPC mapping
+Raw reputation is never changed by this calculation. It remains independently persisted and visible in the Chronicle. This makes diplomatic consequences reversible: changing relations with a rival changes the effective response without rewriting past actions.
+
+## NPC consequences
 
 | Profession | Faction |
 |---|---|
 | Survivor / Trader | Last Humans |
 | Blacksmith | Blacksmiths |
 | Ash Keeper | Order of Ash |
+| Void Acolyte | Cult of the Void |
+| Ancient Sentinel | Ancient Guardians |
 
-The Cult of the Void and Ancient Guardians already have independent reputation storage and journal display, but do not yet have settlement NPC professions or active diplomatic content.
+Effective standing controls hostile refusal, barter prices and reputation-sensitive dialogue. Hostile standing blocks barter and quest interactions; Unfriendly adds one payment item; Friendly reduces cost by one; Allied reduces cost by two (minimum one).
 
-## Offerings and anti-farming
+## Reputation sources
 
-Sneak-use while holding the matching offering donates one item to the NPC's faction. Each faction accepts at most one offering per in-game day per player. The donation day and per-faction mask are persisted in PlayerData (data version 6), so reconnecting or restarting does not reset the limit. Donations remain available at hostile standing as a slow reconciliation path; reputation still cannot exceed +100. At maximum reputation, the item is not consumed.
+- Completing a one-stage profession contract: +8 with its faction.
+- Completing either stage chain: +12 with its faction, awarded only on final completion.
+- Successful barter: +2 with its faction.
+- Profession offerings: one matching offering per faction per in-game day, with the daily limit persisted in PlayerData.
 
-## Server authority
+Reputation is clamped to -100..100. Offerings remain a slow reconciliation path even at hostile standing. At maximum raw reputation, the offering is not consumed.
 
-Trade prices, hostility checks, inventory validation, item removal, daily donation limits and reputation rewards are evaluated on the logical server. The Chronicle only displays the synchronized reputation and derives the same standing band locally for presentation.
+## Server authority and persistence
+
+Raw reputation, quest state, donation limits, inventory checks and rewards are server-authoritative and stored in PlayerData. Effective standing is a deterministic derived value; it is not separately persisted or synchronized. The Chronicle derives it from the synchronized raw reputation snapshot.
 
 ## Planned extensions
 
-This is the first functional diplomacy layer, not the final faction simulation. Faction-vs-faction relations, regional control, patrols, guards, attack-on-sight behavior, reputation decay, bribes, gifts, faction-specific shops and branching dialogue remain future work.
+Regional faction control, patrols, guards, attack-on-sight behavior, reputation decay, faction shops and full selectable branching dialogue remain future work.
