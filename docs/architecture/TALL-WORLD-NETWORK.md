@@ -45,3 +45,6 @@ Still verify the ordering against the actual 1.12.2 NetHandlerPlayClient/SPacket
 Client-side vanilla block placement/digging can invoke the transformed Chunk block setter before the server responds. Such predicted mutations must not increment the authoritative per-chunk revision or mark persistent chunk data dirty. The client stores the predicted state and waits for the server delta.
 
 A server delta may therefore repeat the same block state already present in the client prediction. The client must still consume that contiguous revision and apply the authoritative TileEntity NBT, if present. Otherwise the next legitimate delta would appear to have a revision gap and trigger an unnecessary full-chunk resynchronization. The current implementation separates predicted writes from authoritative writes and accepts same-state authoritative confirmations.
+
+
+Client snapshot application also validates chunk-coordinate bounds and requires the destination chunk to already be loaded. A delayed or stale custom snapshot is discarded rather than causing the client to force-load a chunk it no longer tracks.
