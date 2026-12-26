@@ -200,3 +200,5 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - Validation completed for the Phase 11 source/resource package: GitHub Actions run [52010417080](https://github.com/user30092/DarkBlades/actions/runs/52010417080) passed all three Forge 1.12.2 matrix builds (14.23.5.2768, 14.23.5.2847, 14.23.5.2859), including `compileJava`, `testClasses`, and `test`. This confirms build/test compatibility, not in-game runtime behavior.
 
 - Added original 16×16 pixel-art icons and model bindings for 10 core materials/consumables and five weapons. Automated tests now assert each model points to its bundled DarkBlades PNG.
+
+- Added original pixel-art icons for all five weapons and all four Dark Alloy armor pieces, plus custom 64×32 armor layer textures. Added original 16×16 block textures for Ashen Ore, Frost Crystal Ore, Gloom Ore and Dark Forge; model bindings and automated resource checks are included.
