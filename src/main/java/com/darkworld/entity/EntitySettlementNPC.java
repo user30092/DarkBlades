@@ -19,6 +19,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraft.world.World;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,6 +48,12 @@ public class EntitySettlementNPC extends EntityCreature {
     }
 
     public SettlementProfession getProfession() { return profession; }
+
+    /** Resolve the NPC's display name on the client, where language resources are available. */
+    @Override
+    public ITextComponent getDisplayName() {
+        return new TextComponentTranslation("entity.dark.settlement_npc." + profession.getKey());
+    }
 
     public void setProfession(SettlementProfession value) {
         profession = value == null ? SettlementProfession.TRADER : value;
