@@ -51,7 +51,8 @@ public class DarkContentResourceTest {
                 "scavenger_meat", "field_ration", "ashen_core", "frost_crystal",
                 "gloom_shard", "dark_alloy", "ancient_seal", "ward_charm",
                 "cleansing_tonic", "ashen_ore_chunk", "scavenger_knife",
-                "rusted_sword", "heavy_cleaver", "darkforge_blade", "oathbreaker"
+                "rusted_sword", "heavy_cleaver", "darkforge_blade", "oathbreaker",
+                "dark_alloy_helmet", "dark_alloy_chestplate", "dark_alloy_leggings", "dark_alloy_boots"
         };
         for (String item : items) {
             JsonObject model = readJson("assets/dark/models/item/" + item + ".json");
@@ -60,6 +61,16 @@ public class DarkContentResourceTest {
             InputStream png = DarkContentResourceTest.class.getClassLoader()
                     .getResourceAsStream("assets/dark/textures/items/" + item + ".png");
             assertNotNull("Missing original item texture: " + item, png);
+            png.close();
+        }
+    }
+
+    @Test
+    public void darkAlloyArmorHasBundledLayerTextures() throws Exception {
+        for (String layer : new String[] {"dark_alloy_layer_1", "dark_alloy_layer_2"}) {
+            InputStream png = DarkContentResourceTest.class.getClassLoader()
+                    .getResourceAsStream("assets/dark/textures/models/armor/" + layer + ".png");
+            assertNotNull("Missing Dark Alloy armor layer: " + layer, png);
             png.close();
         }
     }
