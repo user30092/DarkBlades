@@ -13,7 +13,7 @@ Last updated: 2026-12-26
 | 06 — Items, Crafting & Magic | In progress | Core consumables, ward charm, regional ore materials, Dark Alloy, Darkforge Blade, complete four-piece Dark Alloy armor set and the first Dark Forge workstation. The Dark Forge repairs DarkBlades weapons and Dark Alloy armor for one Dark Alloy (up to 25% durability restored); broader upgrades and heat-based forging remain. |
 | 07 — NPCs, Factions & Story | Expanded foundation implemented; validation pending | Persistent NPC roles, Steve model, barter, five factions, five persistent profession quests (including two multi-stage faction chains), five reputation tiers, reputation-gated trade pricing, daily anti-farming faction offerings, two faction rivalries with derived diplomatic pressure, reputation-aware dialogue, native client narrator integration and a synchronized Chronicle journal. Faction-vs-faction relations, schedules and full dialogue graphs remain. |
 | 08 — Presentation | In progress | HUD, Chronicle quest/faction journal, character attribute screen; art, animation and audio remain. |
-| 09 — World Expansion | In progress | Three custom realms (IDs 71–73), functional gateway blocks and survival recipes, safe return-capable teleporter, realm biomes, chunk-local landmarks/deposits, initial Ashling/Scavenger ecology, realm-specific weather and corruption exposure. **CubicChunks is now a mandatory Forge dependency**; target realm height is Y=0..383. Existing terrain remains a 2D surface pipeline, so cube-native terrain/cave/structure generation above Y=255 is still required. |
+| 09 — World Expansion | In progress | Three custom realms (IDs 71–73), functional gateway blocks and survival recipes, safe return-capable teleporter, realm biomes, chunk-local landmarks/deposits, initial Ashling/Scavenger ecology, realm-specific weather and corruption exposure. **CubicChunks has been removed as a runtime dependency by user decision**; the native Tall World engine is the sole target, with Y=0..383 still experimental. Existing terrain remains a 2D surface pipeline, so cube-native terrain/cave/structure generation above Y=255 is still required. |
 | 10 — Optimization & Release | Not started | — |
 
 Implementation is batched by phase. Consolidated validation follows completion of planned phase coding.
@@ -31,12 +31,12 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Quest state supports 0..3 while preserving state 2 as completion for the original three one-stage quests. The two new chain states are synchronized and displayed separately in the Chronicle.
 - Phase 07 diplomacy now applies rival pressure to effective NPC standing without mutating saved reputation: Order of Ash/Cult of the Void and Cult of the Void/Ancient Guardians are rivals. Friendly/Allied rivals reduce standing; hostile rivals provide limited relief.
 
-### Phase 09 — mandatory CubicChunks decision implemented
-- Forge metadata now declares `required-after:cubicchunks`; there is no vanilla fallback.
-- README and `docs/integrations/CUBICCHUNKS.md` document the 384-block target range and configuration: defaultMinHeight=0, defaultMaxHeight=384, forceLoadCubicChunks=LOAD_NOT_EXCLUDED, excludedDimensions=0,1.
-- The range applies to newly created CubicChunks worlds. Existing vanilla saves are not automatically converted.
-- The 2D realm generator is not yet a cube-native generator; upper-band terrain and vertical cave/ore/structure generation remain implementation work.
-- No build or runtime checks have been run; validation remains deferred until the planned coding package is complete.
+### Phase 09 — native Tall World engine selected
+- Removed `required-after:cubicchunks` from Forge metadata and removed CubicChunks from `mcmod.info` dependencies.
+- README and the retired integration guide now direct development to the native Tall World engine; do not install/configure CubicChunks for DarkBlades.
+- The native engine remains experimental: its logical 24-section storage is parallel to vanilla Chunk storage and does not yet provide complete vanilla gameplay/rendering above Y=255.
+- Existing CubicChunks saves are not automatically migrated; preserve backups and do not assume compatibility.
+- Runtime validation of the native engine remains outstanding.
 
 
 ### Phase 10 — native Tall World Engine foundation (2026-12-26)
@@ -44,7 +44,7 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Added checked Y-to-section/local-Y conversions and a dimension policy limited to DarkBlades IDs 71–73.
 - Added architecture documents for engine integration, storage, network protocol, client rendering and lighting, plus the Phase 10 implementation checklist.
 - Repository inspection confirmed that the three realm providers still inherit WorldProviderSurface and the realm generator remains a legacy IWorldGenerator surface/population pass. The current implementation does not generate a complete 3D terrain volume.
-- CubicChunks remains mandatory in Forge metadata and mcmod.info. It has deliberately not been removed.
+- CubicChunks was removed from Forge metadata and mcmod.info by user decision; native Tall World is the sole development target, but remains incomplete.
 - The new coordinate/registry classes are a foundation only. No replacement chunk storage, persistence codec, custom lighting, tall chunk network protocol, renderer transformation or runtime height support is claimed.
 - No build or runtime checks have been run for this package. Consolidated validation remains deferred until the first substantial storage/lifecycle implementation package is complete.
 
