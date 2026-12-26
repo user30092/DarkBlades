@@ -199,3 +199,5 @@ tile.dark.abyss_gate.name=Врата в Бездонье
 tile.dark.ashen_gate.name=Врата Пепельного предела
 tile.dark.forgotten_gate.name=Врата в Забытое царство
 \nkey.dark.settlement_map=Атлас поселений\n
+entity.dark.trial_warden=Страж Испытания
+message.dark.trial_warden.encounter=Под древними камнями пробуждается Страж Испытания.
