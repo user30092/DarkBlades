@@ -7,6 +7,7 @@ import com.darkworld.world.tall.TallLightingEvents;
 import com.darkworld.world.tall.TallWorldConstants;
 import com.darkworld.world.tall.TallWorldRegistry;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
@@ -19,12 +20,6 @@ public final class TallWorldHooks {
     public static boolean isTall(World world) {
         return world != null && world.provider != null
             && TallWorldRegistry.isTallDimension(world.provider.getDimension());
-    }
-
-    public static int rejectTileEntityPlacement(World world, BlockPos pos,
-                                                 IBlockState state, int flags) {
-        if (!isTall(world) || pos == null || state == null || !contains(pos.getY())) return -1;
-        return state.getBlock().hasTileEntity(state) ? 0 : -1;
     }
 
     public static boolean skipVanillaRelightChecks(Chunk chunk) {
@@ -70,12 +65,24 @@ public final class TallWorldHooks {
         TallChunkData data = getData(chunk, pos);
         if (data == null) return null;
         if (state == null) throw new IllegalArgumentException("Cannot set a null block state");
-        if (state.getBlock().hasTileEntity(state)) {
-            throw new UnsupportedOperationException("Tall TileEntity lifecycle is not implemented at " + pos);
-        }
         IBlockState previous = data.setBlockState(pos.getX() & 15, pos.getY(), pos.getZ() & 15, state);
         if (!previous.equals(state)) {
             World world = chunk.getWorld();
+
+            // Vanilla Chunk stores TileEntities in a position-keyed map, so
+            // the same lifecycle can be used above Y=255 once block access is
+            // routed through TallChunkData.
+            if (previous.getBlock().hasTileEntity(previous)) {
+                world.removeTileEntity(pos);
+            }
+            if (state.getBlock().hasTileEntity(state)) {
+                TileEntity tileEntity = state.getBlock().createTileEntity(world, state);
+                if (tileEntity != null) {
+                    world.setTileEntity(pos, tileEntity);
+                }
+            }
+
+            chunk.markDirty();
             TallLightingEvents.scheduleWithNeighbors(world, chunk.x, chunk.z);
             NetworkHandler.sendTallBlockUpdate(world, pos, state, data.getRevision());
         }
