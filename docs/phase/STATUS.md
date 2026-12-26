@@ -24,6 +24,7 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Phase 08 attribute allocation and server-side validation are implemented; runtime validation pending.
 - Strength, Agility and Vitality have bounded gameplay effects; Intellect and Willpower affect mana and corruption exposure.
 - Generated hamlets can contain one persistent profession NPC.
+- Added the persistent Settlement Atlas: generated hamlets receive deterministic names, server-side proximity discovery charts nearby known settlements, saved discovery survives reloads, and the M-key atlas displays discovered markers and coordinates. Vanilla/third-party village indexing and live runtime validation remain outstanding.
 - Ancient Seal is available as rare chest loot; Oathbreaker is craftable only after finding a seal.
 - Trial Grounds are generated from a dedicated deterministic placement slot; the chest has its own balanced loot table. No boss encounter is claimed yet.
 - Phase 07 profession offerings are implemented: Bread to the Survivor (+2), Dark Alloy to the Blacksmith (+3), Cleansing Tonic to the Ash Keeper (+2); each faction accepts one offering per player per in-game day, persisted in PlayerData data version 6.
