@@ -2,6 +2,8 @@ package com.darkworld.world.tall;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.nio.charset.StandardCharsets;
+import java.util.zip.CRC32;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTUtil;
@@ -62,11 +64,13 @@ public final class TallChunkSectionCodec {
         requireLightArray(blockLight, "block");
         encoded.setByteArray("BlockLight", blockLight.clone());
 
+        byte[] skyLight = null;
         if (hasSkyLight) {
-            byte[] skyLight = section.getSkyLight().getData();
+            skyLight = section.getSkyLight().getData();
             requireLightArray(skyLight, "sky");
             encoded.setByteArray("SkyLight", skyLight.clone());
         }
+        encoded.setLong("Checksum", checksum(palette, blockIndices, blockLight, skyLight));
         return encoded;
     }
 
@@ -112,6 +116,10 @@ public final class TallChunkSectionCodec {
         else if (encoded.hasKey("SkyLight", 7) && encoded.getByteArray("SkyLight").length != 0) {
             throw new IllegalArgumentException("Skylight data present in a dimension without skylight");
         }
+        if (!encoded.hasKey("Checksum", 4)
+            || encoded.getLong("Checksum") != checksum(paletteTag, blockIndices, blockLight, skyLight)) {
+            throw new IllegalArgumentException("Tall section checksum mismatch");
+        }
 
         ExtendedBlockStorage section = new ExtendedBlockStorage(
             TallWorldHeight.sectionBaseY(expectedSectionIndex), hasSkyLight);
@@ -127,6 +135,24 @@ public final class TallChunkSectionCodec {
         if (hasSkyLight) section.setSkyLight(new NibbleArray(skyLight.clone()));
         section.recalculateRefCounts();
         return section;
+    }
+
+    private static long checksum(NBTTagList palette, int[] indices,
+                                 byte[] blockLight, byte[] skyLight) {
+        CRC32 crc = new CRC32();
+        for (int i = 0; i < palette.tagCount(); i++) {
+            byte[] state = palette.getCompoundTagAt(i).toString().getBytes(StandardCharsets.UTF_8);
+            crc.update(state, 0, state.length);
+        }
+        for (int value : indices) {
+            crc.update(value & 0xFF);
+            crc.update((value >>> 8) & 0xFF);
+            crc.update((value >>> 16) & 0xFF);
+            crc.update((value >>> 24) & 0xFF);
+        }
+        crc.update(blockLight, 0, blockLight.length);
+        if (skyLight != null) crc.update(skyLight, 0, skyLight.length);
+        return crc.getValue();
     }
 
     private static int index(int x, int y, int z) {
