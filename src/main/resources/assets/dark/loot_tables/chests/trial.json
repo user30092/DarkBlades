@@ -1,0 +1,16 @@
+{
+  "pools": [
+    {
+      "name": "trial_ground_cache",
+      "rolls": { "min": 2, "max": 4 },
+      "entries": [
+        { "type": "item", "name": "minecraft:iron_ingot", "weight": 8, "functions": [{ "function": "set_count", "count": { "min": 2, "max": 5 } }] },
+        { "type": "item", "name": "minecraft:gold_ingot", "weight": 6, "functions": [{ "function": "set_count", "count": { "min": 1, "max": 3 } }] },
+        { "type": "item", "name": "minecraft:experience_bottle", "weight": 5, "functions": [{ "function": "set_count", "count": { "min": 2, "max": 5 } }] },
+        { "type": "item", "name": "minecraft:ender_pearl", "weight": 3, "functions": [{ "function": "set_count", "count": { "min": 1, "max": 2 } }] },
+        { "type": "item", "name": "dark:ashen_core", "weight": 3, "functions": [{ "function": "set_count", "count": { "min": 1, "max": 2 } }] },
+        { "type": "item", "name": "dark:ancient_seal", "weight": 1 }
+      ]
+    }
+  ]
+}

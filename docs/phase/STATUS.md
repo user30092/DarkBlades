@@ -13,7 +13,7 @@ Last updated: 2026-12-26
 | 06 — Items, Crafting & Magic | In progress | Core consumables, ward charm, weapons and recipes; expanded item progression remains. |
 | 07 — NPCs, Factions & Story | Foundation implemented; validation pending | Persistent NPC roles, Steve model, barter, five factions and first persistent quest. |
 | 08 — Presentation | In progress | HUD, Chronicle quest/faction journal, character attribute screen; art, animation and audio remain. |
-| 09 — World Expansion | In progress | Hamlet survivors, Ancient Seal relic loot and Oathbreaker late-tier weapon/recipe added; dimensions and endgame activities remain. |
+| 09 — World Expansion | In progress | Hamlet survivors, Ancient Seal relic loot, Oathbreaker progression and Trial Grounds exploration arena; dimensions and active endgame encounters remain. |
 | 10 — Optimization & Release | Not started | — |
 
 Implementation is batched by phase. Consolidated validation follows completion of planned phase coding.
@@ -22,3 +22,4 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Strength, Agility and Vitality have bounded gameplay effects; Intellect and Willpower affect mana and corruption exposure.
 - Generated hamlets can contain one persistent profession NPC.
 - Ancient Seal is available as rare chest loot; Oathbreaker is craftable only after finding a seal.
+- Trial Grounds are generated from a dedicated deterministic placement slot; the chest has its own balanced loot table. No boss encounter is claimed yet.
