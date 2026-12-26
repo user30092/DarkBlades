@@ -32,17 +32,17 @@ public final class DarkToolItems {
     private DarkToolItems() { }
 
     private static ItemPickaxe pickaxe(String name, Item.ToolMaterial material) {
-        return (ItemPickaxe) new ItemPickaxe(material).setCreativeTab(DarkCreativeTabs.CONTENT)
+        return (ItemPickaxe) new ItemDarkPickaxe(material).setCreativeTab(DarkCreativeTabs.CONTENT)
                 .setRegistryName(DarkBlades.MODID, name).setTranslationKey(DarkBlades.MODID + "." + name);
     }
 
     private static ItemAxe axe(String name, Item.ToolMaterial material, float damage) {
-        return (ItemAxe) new ItemAxe(material, damage, -3.0F).setCreativeTab(DarkCreativeTabs.CONTENT)
+        return (ItemAxe) new ItemDarkAxe(material, damage, -3.0F).setCreativeTab(DarkCreativeTabs.CONTENT)
                 .setRegistryName(DarkBlades.MODID, name).setTranslationKey(DarkBlades.MODID + "." + name);
     }
 
     private static ItemSpade shovel(String name, Item.ToolMaterial material) {
-        return (ItemSpade) new ItemSpade(material).setCreativeTab(DarkCreativeTabs.CONTENT)
+        return (ItemSpade) new ItemDarkSpade(material).setCreativeTab(DarkCreativeTabs.CONTENT)
                 .setRegistryName(DarkBlades.MODID, name).setTranslationKey(DarkBlades.MODID + "." + name);
     }
 
