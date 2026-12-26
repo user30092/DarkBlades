@@ -2,6 +2,7 @@ package com.darkworld.world.settlement;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import java.util.Random;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -60,6 +61,17 @@ public class SettlementMapDataTest {
         NBTTagList visible = data.createClientSnapshot(0, 0, 0).getTagList("Settlements", 10);
         assertEquals(256, visible.tagCount());
         assertEquals("Village0", visible.getCompoundTagAt(0).getString("Name"));
+    }
+
+
+    @Test public void settlementNamesAreStableAndRegionAware() {
+        String vanillaA = SettlementMapData.createName(new Random(9137L), "vanilla_village");
+        String vanillaB = SettlementMapData.createName(new Random(9137L), "vanilla_village");
+        String ash = SettlementMapData.createName(new Random(9137L), "dark:ashen_wastes");
+        assertEquals(vanillaA, vanillaB);
+        assertNotEquals(vanillaA, ash);
+        assertTrue(vanillaA.length() >= 5 && vanillaA.length() <= 32);
+        assertTrue(ash.length() >= 5 && ash.length() <= 32);
     }
 
     private static NBTTagCompound settlement(int dimension, int x, int z,
