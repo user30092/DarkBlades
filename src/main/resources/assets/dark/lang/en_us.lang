@@ -90,7 +90,11 @@ tile.dark.ashen_ore.name=Ashen Ore
 tile.dark.frost_crystal_ore.name=Frost Crystal Ore
 tile.dark.gloom_ore.name=Gloom Ore
 item.dark.darkforge_blade.name=Darkforge Blade
-tile.dark.dark_forge.name=Dark Forge\nitem.dark.dark_alloy_helmet.name=Dark Alloy Helmet
+tile.dark.dark_forge.name=Dark Forge
+message.dark.forge.not_damaged=This equipment does not need repair.
+message.dark.forge.need_alloy=You need one Dark Alloy to repair this equipment.
+message.dark.forge.repaired=The Dark Forge repairs part of the equipment's durability.
+item.dark.dark_alloy_helmet.name=Dark Alloy Helmet
 item.dark.dark_alloy_chestplate.name=Dark Alloy Chestplate
 item.dark.dark_alloy_leggings.name=Dark Alloy Leggings
 item.dark.dark_alloy_boots.name=Dark Alloy Boots
