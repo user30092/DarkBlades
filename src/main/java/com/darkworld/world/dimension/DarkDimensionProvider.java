@@ -23,6 +23,8 @@ public abstract class DarkDimensionProvider extends WorldProviderSurface {
     }
 
     @Override public DimensionType getDimensionType() { return getRealmType(); }
+    @Override public int getHeight() { return 384; }
+    @Override public int getActualHeight() { return 384; }
     @Override public float calculateCelestialAngle(long worldTime, float partialTicks) {
         long length = Math.max(12000L, getRealmDayLength());
         float phase = (float) ((Math.floorMod(worldTime, length) + partialTicks) / (double) length);
