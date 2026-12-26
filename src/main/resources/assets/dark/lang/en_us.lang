@@ -81,3 +81,11 @@ tile.dark.ruin_brick_mossy.name=Mossy Ruin Brick
 tile.dark.ancient_stone.name=Ancient Stone
 tile.dark.ancient_stone_bricks.name=Ancient Stone Bricks
 tile.dark.cracked_ancient_stone.name=Cracked Ancient Stone
+
+item.dark.ashen_ore_chunk.name=Ashen Ore Chunk
+item.dark.frost_crystal.name=Frost Crystal
+item.dark.gloom_shard.name=Gloom Shard
+item.dark.dark_alloy.name=Dark Alloy
+tile.dark.ashen_ore.name=Ashen Ore
+tile.dark.frost_crystal_ore.name=Frost Crystal Ore
+tile.dark.gloom_ore.name=Gloom Ore

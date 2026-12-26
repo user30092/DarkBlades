@@ -17,3 +17,10 @@
 - Cleansing Tonic не тратится в creative mode.
 - Ashen Core и Ancient Seal — предметы материалов, а не блоки.
 - Steve-модель NPC не является предметом.
+
+
+## Минеральные материалы
+- `dark:ashen_ore_chunk` — кусок пепельной руды.
+- `dark:frost_crystal` — морозный кристалл.
+- `dark:gloom_shard` — осколок мрака.
+- `dark:dark_alloy` — тёмный сплав из трёх региональных компонентов.

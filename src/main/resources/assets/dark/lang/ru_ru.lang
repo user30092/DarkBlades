@@ -81,3 +81,11 @@ tile.dark.ruin_brick_mossy.name=Замшелый кирпич руин
 tile.dark.ancient_stone.name=Древний камень
 tile.dark.ancient_stone_bricks.name=Кирпичи древнего камня
 tile.dark.cracked_ancient_stone.name=Треснувший древний камень
+
+item.dark.ashen_ore_chunk.name=Кусок пепельной руды
+item.dark.frost_crystal.name=Морозный кристалл
+item.dark.gloom_shard.name=Осколок мрака
+item.dark.dark_alloy.name=Тёмный сплав
+tile.dark.ashen_ore.name=Пепельная руда
+tile.dark.frost_crystal_ore.name=Руда морозных кристаллов
+tile.dark.gloom_ore.name=Руда мрака
