@@ -228,3 +228,6 @@ itemGroup.dark=DarkBlades
 
 item.dark.scavenger_meat.name=Мясо падальщика
 item.dark.field_ration.name=Полевой паёк
+
+tile.dark.rootbound_log.name=Корневой ствол
+tile.dark.rootbound_leaves.name=Корневая листва
