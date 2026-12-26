@@ -65,7 +65,7 @@ public final class TallLightingEngine {
                 int nz = chunk.z + side.getZOffset();
                 BlockPos check = new BlockPos(nx << 4, 0, nz << 4);
                 if (world.isBlockLoaded(check)) {
-                    Chunk neighbor = world.getChunkFromChunkCoords(nx, nz);
+                    Chunk neighbor = world.getChunk(nx, nz);
                     neighbors[i] = neighbor.getCapability(TallChunkCapability.CAPABILITY, null);
                 }
                 initialBoundaryHashes[i] = boundaryHash(i);
