@@ -203,3 +203,12 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Added `TallWorldServerTickMixin` to route vanilla random block ticking through the 24-section TallChunkData view.
 - Removed Chunk and WorldServer from the legacy ASM transformer. The transformer now targets only ChunkCache, ViewFrustum and RenderGlobal.
 - No build or runtime tests have been run; constructor shadowing, redirect matching and random-tick behaviour remain acceptance-test items.
+
+
+### 10.17 — retire the ASM transformer
+- Added `TallChunkCacheMixin` for cached block and light reads.
+- Added client Mixins for ViewFrustum's 24-section allocation and RenderGlobal's tall vertical render bounds.
+- Removed the last ViewFrustum/RenderGlobal ASM patches.
+- Removed `TallWorldTransformer.java`; `DarkBladesLoadingPlugin#getASMTransformerClass` now returns an empty array. All current vanilla hooks are registered through `darkblades.mixins.json`.
+- Active Mixin classes are listed in `docs/architecture/TALL-WORLD-CUBICCHUNKS-REFERENCE.md`.
+- Mixin runtime packaging and annotation-processor/refmap generation remain unverified. No Gradle build, client/server launch or GitHub Actions run was performed.
