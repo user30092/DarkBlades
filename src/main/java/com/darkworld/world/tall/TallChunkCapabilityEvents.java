@@ -2,6 +2,7 @@ package com.darkworld.world.tall;
 
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.ChunkPos;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.world.ChunkWatchEvent;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -30,7 +31,9 @@ public final class TallChunkCapabilityEvents {
     @SubscribeEvent
     public void watchChunk(ChunkWatchEvent.Watch event) {
         EntityPlayerMP player = event.getPlayer();
-        Chunk chunk = event.getChunk();
+        ChunkPos pos = event.getChunk();
+        if (player == null || pos == null || player.world == null) return;
+        Chunk chunk = player.world.getChunk(pos.x, pos.z);
         TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
         if (data != null) NetworkHandler.sendTallChunk(player, chunk, data);
     }
