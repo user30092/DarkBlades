@@ -42,7 +42,7 @@ Forge 1.12.2 exposes IFMLLoadingPlugin with getASMTransformerClass(), optional s
 ## Proposed architecture
 
 1. Coordinate contract in world.tall: constants, dimension registry and checked conversion helpers. Implemented in this foundation package.
-2. Chunk storage adapter: 24 logical sections with explicit dirty/empty state. This is not yet vanilla Chunk storage.
+2. Chunk storage adapter: 24 logical sections with block and section-local light access, height-map metadata, validated section restoration and dirty tracking. This is not yet vanilla Chunk storage.
 3. Chunk lifecycle bridge: instrument the smallest necessary set of vanilla Chunk, ChunkProvider and World methods. Preserve vanilla paths outside IDs 71–73.
 4. Save format: versioned per-chunk compound under a namespaced key; checksums and fail-closed validation. Preserve original vanilla NBT untouched.
 5. Network: custom dimension handshake and chunk-section payloads with strict bounds, dimension identity, version and length validation.
@@ -61,6 +61,8 @@ Forge 1.12.2 exposes IFMLLoadingPlugin with getASMTransformerClass(), optional s
 - net.minecraft.network.play.server.SPacketChunkData and client chunk handler: section mask and payload format.
 - net.minecraft.client.renderer.ViewFrustum, RenderGlobal and RenderChunk: vertical render-section count and culling. Client-only.
 - Entity collision uses world block queries and bounding boxes, but spawn/height/precipitation queries and tracking need a separate fixed-height audit.
+
+The logical storage/data foundation now includes `TallChunkStorage`, `TallChunkData`, `TallHeightMap`, `TallChunkPos` and `TallSectionMask`. These classes remain detached from vanilla `Chunk`.
 
 This list is an investigation queue, not a claim that every class must be transformed. Prefer API integration where sufficient and a small set of explicit transformers where necessary.
 
