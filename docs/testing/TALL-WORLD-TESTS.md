@@ -31,7 +31,7 @@ chunk IO and client chunk synchronization.
 
 ## Experimental 384-block vanilla bridge acceptance pass
 
-The current coremod bridge is experimental and has **not** been built or launched yet. Do not treat this list as passed until a Forge 14.23.5.2859 client and dedicated server complete it.
+The current coremod bridge is experimental. GitHub Actions run 604 completed `gradle --no-daemon clean build` successfully, including the unit-test task. This does not verify Mixin injection or live gameplay. Do not treat the runtime checklist below as passed until a Forge 14.23.5.2859 client and dedicated server complete it.
 
 ### Startup / transformer contract
 - [ ] Start both development client and server; verify the coremod transforms World, Chunk, WorldServer, ChunkCache, ViewFrustum and RenderGlobal without a missing-target exception.
