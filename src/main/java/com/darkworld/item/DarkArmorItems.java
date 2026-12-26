@@ -29,7 +29,7 @@ public final class DarkArmorItems {
         return (ItemArmor) new ItemArmor(MATERIAL, 0, slot)
                 .setCreativeTab(CreativeTabs.COMBAT)
                 .setRegistryName(DarkBlades.MODID, name)
-                .setUnlocalizedName(DarkBlades.MODID + "." + name);
+                .setTranslationKey(DarkBlades.MODID + "." + name);
     }
 
     @SubscribeEvent
