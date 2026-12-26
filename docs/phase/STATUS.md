@@ -17,7 +17,7 @@ Last updated: 2026-12-26
 | 10 — Optimization & Release | Not started | — |
 
 Implementation is batched by phase. Consolidated validation follows completion of planned phase coding.
-- Regional ore materials now have a crafting sink: Dark Alloy, Darkforge Blade and the four-piece Dark Alloy armor set. The Dark Forge currently provides the standard 3×3 crafting interface; specialized heat-based forging and repairs remain future work.
+- Regional ore materials now have a crafting sink: Dark Alloy, Darkforge Blade and the four-piece Dark Alloy armor set. The Dark Forge provides the standard 3×3 crafting interface and a dedicated Dark Alloy repair action; heat-based forging and broader upgrade operations remain future work.
 
 - Phase 08 attribute allocation and server-side validation are implemented; runtime validation pending.
 - Strength, Agility and Vitality have bounded gameplay effects; Intellect and Willpower affect mana and corruption exposure.
