@@ -9,7 +9,7 @@ public final class DarkBlockModels{
   register(DarkBlocks.ASHEN_ORE);register(DarkBlocks.FROST_CRYSTAL_ORE);register(DarkBlocks.GLOOM_ORE);
   register(DarkBlocks.ASHSTONE_BRICKS);register(DarkBlocks.CRACKED_ASHSTONE_BRICKS);register(DarkBlocks.DARKSTONE_BRICKS);register(DarkBlocks.CRACKED_DARKSTONE_BRICKS);register(DarkBlocks.FROSTSTONE_BRICKS);register(DarkBlocks.FROSTSTONE_TILES);register(DarkBlocks.RUIN_BRICK);register(DarkBlocks.RUIN_BRICK_CRACKED);register(DarkBlocks.RUIN_BRICK_MOSSY);register(DarkBlocks.ANCIENT_STONE);register(DarkBlocks.ANCIENT_STONE_BRICKS);register(DarkBlocks.CRACKED_ANCIENT_STONE);
   registerItem(DarkItems.CLEANSING_TONIC);registerItem(DarkItems.ASHEN_CORE);registerItem(DarkItems.ANCIENT_SEAL);registerItem(DarkItems.WARD_CHARM);registerItem(DarkItems.ASHEN_ORE_CHUNK);registerItem(DarkItems.FROST_CRYSTAL);registerItem(DarkItems.GLOOM_SHARD);registerItem(DarkItems.DARK_ALLOY);
-  registerItem(DarkWeaponItems.SCAVENGER_KNIFE);registerItem(DarkWeaponItems.RUSTED_SWORD);registerItem(DarkWeaponItems.HEAVY_CLEAVER);registerItem(DarkWeaponItems.OATHBREAKER);
+  registerItem(DarkWeaponItems.SCAVENGER_KNIFE);registerItem(DarkWeaponItems.RUSTED_SWORD);registerItem(DarkWeaponItems.HEAVY_CLEAVER);registerItem(DarkWeaponItems.OATHBREAKER);registerItem(DarkWeaponItems.DARKFORGE_BLADE);
  }
  private static void register(Block b){Item i=Item.getItemFromBlock(b);if(i!=null)registerItem(i);}
  private static void registerItem(Item i){if(i.getRegistryName()!=null)ModelLoader.setCustomModelResourceLocation(i,0,new ModelResourceLocation(i.getRegistryName(),"inventory"));}
