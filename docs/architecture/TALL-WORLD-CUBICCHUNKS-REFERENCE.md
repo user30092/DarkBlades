@@ -127,3 +127,8 @@ Active Mixin classes:
 - `client.TallRenderGlobalMixin`: dynamic tall render bounds.
 
 The project embeds Mixin 0.8.5, bootstraps it from the Forge coremod, and configures annotation processing/refmap packaging. This is a source-level migration only. The Mixin annotation processor, generated refmap, actual injection application, shaded runtime, dedicated server and client remain unverified until a local Forge 14.23.5.2859 build and launch are performed.
+
+
+## TileEntity delta synchronization
+
+The custom revisioned tall block update now transports TileEntity NBT alongside block-state NBT. The client performs matching TileEntity creation/removal, preserves an existing instance for same-block property changes, and applies the received NBT before render notification. Initial chunk delivery, packet size limits, high-Y chunk-load NBT ordering and dedicated-server/client ticking still need runtime verification.
