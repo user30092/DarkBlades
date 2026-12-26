@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Dimension-scoped height guard for the fixed 0..383 DarkBlades worlds.
  *
  * The vanilla implementation remains authoritative for every non-DarkBlades
- * dimension. This is intentionally a narrow first Mixin migration; the other
- * World and Chunk hooks remain on the existing transformer until migrated.
+ * dimension. The related Chunk, tick, cache and client-render hooks live in
+ * their own narrowly scoped Mixins.
  */
 @Mixin(World.class)
 public abstract class TallWorldHeightMixin {
