@@ -33,7 +33,7 @@ public final class TallTerrainGenerator implements IWorldGenerator {
         int dimension = world.provider.getDimension();
         if (!DarkDimensions.isDarkDimension(dimension)) return;
 
-        Chunk chunk = world.getChunkFromChunkCoords(chunkX, chunkZ);
+        Chunk chunk = world.getChunk(chunkX, chunkZ);
         TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
         if (data == null) return;
 
