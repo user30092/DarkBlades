@@ -90,3 +90,14 @@ The Mixin bridge now owns the principal fixed-height facade methods:
 - The remaining ASM bridge is now limited to Chunk constructor entity-section expansion, vanilla relight-loop guards/population handling, WorldServer random-tick storage, and the renderer-specific hooks.
 
 The Mixin injections are dimension-gated through `TallWorldHooks`; ordinary dimensions fall through to vanilla. This still does not complete TileEntity lifecycle, entity AABB/tracking, full lighting propagation correctness or real client rendering validation.
+
+
+## TileEntity lifecycle bridge — initial implementation
+
+Tall block writes no longer reject every TileEntity block. When a tall block changes, the Chunk hook now:
+- invalidates/removes an existing TileEntity when the old state owns one;
+- asks the new block for its TileEntity via `Block#createTileEntity(World, IBlockState)`;
+- installs a non-null result through `World#setTileEntity`, allowing vanilla Chunk's position-keyed map and world tick lists to own it;
+- marks the chunk dirty so vanilla chunk serialization persists its TileEntity map alongside the TallChunkData capability.
+
+This reuses vanilla's 1.12.2 TileEntity storage and lifecycle instead of inventing a second map. It remains an initial bridge: high-Y NBT load ordering, chunk unload/reload, client update packets, ticking and renderer behaviour must be verified before calling TileEntity support complete.
