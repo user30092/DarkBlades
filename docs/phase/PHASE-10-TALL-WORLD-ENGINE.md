@@ -56,6 +56,7 @@ Status: capability persistence, initial tall terrain generation, custom snapshot
 - [x] Make full-chunk relighting resumable across ticks with a 4096-operation per-world-tick budget and cancellation on chunk/world unload.
 - [x] Reconcile changed horizontal light borders by scheduling only affected loaded neighbors.
 - [ ] Replace clear-and-rebuild with incremental light removal/reseed so old light is not temporarily cleared while a job runs.
+- [x] Expose explicit tall-aware SKY/BLOCK and packed combined-light query methods through TallWorldAccess/TallBlockAccess.
 - [ ] Integrate logical light queries with vanilla World/Chunk and renderer paths.
 - [ ] Validate vertical and cross-chunk boundaries, source removal, save/reload during active jobs and load-order convergence.
 
@@ -103,3 +104,9 @@ Per user instruction, do not use GitHub Actions or run build/tests during this c
 - The job fingerprints each horizontal border before rebuilding and schedules only neighbors whose final edge light changed. This provides iterative convergence through loaded chunks without unconditional ping-pong.
 - Active jobs are cancelled if their chunk unloads; all scheduler state is cleared when the world unloads.
 - Remaining: incremental light removal/reseed without clearing the whole chunk, persisted jobs, wall-clock adaptive budgets, vanilla light query and renderer integration, and runtime validation.
+
+
+### 10.6 — tall-aware light query surface (2026-12-26)
+- Added explicit channel queries for SKY and BLOCK light and a packed combined-light method matching IBlockAccess bit layout.
+- TallBlockAccess exposes separate channel reads for future custom renderers.
+- This remains an opt-in API. Vanilla World.getLightFor and the stock renderer are not redirected.
