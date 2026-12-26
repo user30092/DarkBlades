@@ -144,7 +144,7 @@ public final class ClientProxy extends CommonProxy {
                             tileEntity = world.getTileEntity(pos);
                             if (tileEntity != null) tileEntity.updateContainingBlockInfo();
                         }
-                        if (tileEntity != null && tileEntityData != null && !tileEntityData.hasNoTags()) {
+                        if (tileEntity != null && tileEntityData != null && !tileEntityData.getKeySet().isEmpty()) {
                             tileEntity.readFromNBT(tileEntityData);
                             tileEntity.markDirty();
                         }
