@@ -5,7 +5,7 @@ Dark fantasy sandbox/RPG total conversion for **Minecraft Java 1.12.2**.
 ## Target toolchain
 
 - Minecraft: 1.12.2
-- Forge: 14.23.5.2861
+- Forge: 14.23.5.2859
 - Java: 8
 - ForgeGradle: 3.x (UserDev 3 compatible)
 - Gradle: 5.6.4
@@ -14,9 +14,9 @@ Dark fantasy sandbox/RPG total conversion for **Minecraft Java 1.12.2**.
 
 ## Runtime requirements
 
-- Minecraft 1.12.2 and Forge 14.23.5.2861.
+- Minecraft 1.12.2 and Forge 14.23.5.2859.
 - DarkBlades no longer declares or requires CubicChunks. The project is moving exclusively to its native Tall World engine.
-- **Important:** the native engine is experimental and is not yet a complete playable 384-block replacement. Its logical 24-section storage currently runs alongside vanilla Chunk storage; vanilla block access, physics, collision, TileEntity lifecycle and stock rendering are not fully integrated. Treat tall realms as development-only until Phase 10 acceptance gates pass.
+- **Important:** the native engine is experimental and is not yet a complete playable 384-block replacement. Its logical 24-section storage currently runs alongside vanilla Chunk storage. Dimension-gated World/Chunk block access, build-height checks, height maps, light queries, random ticking, entity section allocation and bounded TileEntity synchronization have source implementations; full physics/collision behavior, complete TileEntity ticking/persistence, stock renderer integration and runtime save/reload behavior remain unverified. Treat tall realms as development-only until Phase 10 acceptance gates pass.
 - Do not install or configure CubicChunks for DarkBlades. Existing CubicChunks worlds are not automatically migrated; back up saves before testing and do not assume their chunk data is compatible with the native format.
 
 ## Build
