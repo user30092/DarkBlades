@@ -2,6 +2,7 @@ package com.darkworld.entity;
 
 import com.darkworld.item.DarkItems;
 import com.darkworld.core.DarkFaction;
+import com.darkworld.core.DarkFactionStanding;
 import com.darkworld.core.PlayerData;
 import com.darkworld.item.DarkWeaponItems;
 import net.minecraft.entity.EntityCreature;
@@ -94,16 +95,33 @@ public class EntitySettlementNPC extends EntityCreature {
         }
     }
 
-    private boolean exchange(EntityPlayer player, Item payment, int paymentCount,
+    private boolean exchange(EntityPlayer player, Item payment, int baseCost,
                              Item reward, int rewardCount, String messageKey) {
-        if (!hasItems(player, payment, paymentCount)) return false;
-        removeItems(player, payment, paymentCount);
+        DarkFaction faction = factionForProfession();
+        PlayerData data = getPlayerData(player);
+        DarkFactionStanding standing = data == null ? DarkFactionStanding.NEUTRAL
+                : faction.getStanding(data.getFactionReputation(faction));
+        if (standing == DarkFactionStanding.HOSTILE) {
+            player.sendMessage(new TextComponentTranslation("message.dark.faction.hostile"));
+            return true;
+        }
+
+        int cost = baseCost;
+        if (standing == DarkFactionStanding.UNFRIENDLY) cost = baseCost + 1;
+        else if (standing == DarkFactionStanding.FRIENDLY) cost = Math.max(1, baseCost - 1);
+        else if (standing == DarkFactionStanding.ALLIED) cost = Math.max(1, baseCost - 2);
+
+        if (!hasItems(player, payment, cost)) {
+            player.sendMessage(new TextComponentTranslation("message.dark.npc.trade_cost", cost,
+                    new ItemStack(payment).getDisplayName()));
+            return true;
+        }
+
+        removeItems(player, payment, cost);
         giveItem(player, new ItemStack(reward, rewardCount));
         player.inventoryContainer.detectAndSendChanges();
         player.sendMessage(new TextComponentTranslation(messageKey));
-        if (player.hasCapability(PlayerData.CAPABILITY, null)) {
-            PlayerData data = player.getCapability(PlayerData.CAPABILITY, null);
-            DarkFaction faction = factionForProfession();
+        if (data != null) {
             data.addFactionReputation(faction, 2);
             player.sendMessage(new TextComponentTranslation("message.dark.faction.reputation_gain",
                     new TextComponentTranslation("faction.dark." + faction.getKey()), 2));
@@ -111,14 +129,17 @@ public class EntitySettlementNPC extends EntityCreature {
         return true;
     }
 
-    /**
-     * Shared, server-only quest transaction. The state is committed before the reward is
-     * delivered, preventing repeat claims if the player immediately interacts again.
-     */
+    /** Server-only quest transaction with reputation-gated access and one-time rewards. */
     private void handleQuest(EntityPlayer player, String questId, Item objective, int objectiveCount,
                              Item rewardItem, int rewardCount, DarkFaction faction) {
-        if (!player.hasCapability(PlayerData.CAPABILITY, null)) return;
-        PlayerData data = player.getCapability(PlayerData.CAPABILITY, null);
+        PlayerData data = getPlayerData(player);
+        if (data == null) return;
+        DarkFactionStanding standing = faction.getStanding(data.getFactionReputation(faction));
+        if (standing == DarkFactionStanding.HOSTILE) {
+            player.sendMessage(new TextComponentTranslation("message.dark.faction.hostile"));
+            return;
+        }
+
         int state = data.getQuestState(questId);
         if (state == 0) {
             data.setQuestState(questId, 1);
@@ -144,6 +165,11 @@ public class EntitySettlementNPC extends EntityCreature {
                 new TextComponentTranslation("faction.dark." + faction.getKey()), 8));
     }
 
+    private PlayerData getPlayerData(EntityPlayer player) {
+        return player.hasCapability(PlayerData.CAPABILITY, null)
+                ? player.getCapability(PlayerData.CAPABILITY, null) : null;
+    }
+
     private void giveItem(EntityPlayer player, ItemStack stack) {
         if (!player.inventory.addItemStackToInventory(stack)) player.dropItem(stack, false);
     }
@@ -153,7 +179,7 @@ public class EntitySettlementNPC extends EntityCreature {
             case TRADER: return DarkFaction.LAST_HUMANS;
             case BLACKSMITH: return DarkFaction.BLACKSMITHS;
             case ASH_KEEPER: return DarkFaction.ASHEN_ORDER;
-            default: return null;
+            default: return DarkFaction.LAST_HUMANS;
         }
     }
 
