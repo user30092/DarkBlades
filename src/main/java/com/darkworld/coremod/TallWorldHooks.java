@@ -245,17 +245,17 @@ public final class TallWorldHooks {
         if (world.getBlockState(pos).useNeighborBrightness()) {
             int value = getLightFor(world, type, pos.up());
             if (value < 0) value = type.defaultLightValue;
-            int[] neighbors = {
-                getLightFor(world, type, pos.east()),
-                getLightFor(world, type, pos.west()),
-                getLightFor(world, type, pos.south()),
-                getLightFor(world, type, pos.north())
-            };
-            for (int neighbor : neighbors) {
-                if (neighbor < 0) neighbor = type.defaultLightValue;
-                value = Math.max(value, neighbor);
-                if (value >= 15) return 15;
-            }
+            int neighbor = getLightFor(world, type, pos.east());
+            value = Math.max(value, neighbor < 0 ? type.defaultLightValue : neighbor);
+            if (value >= 15) return 15;
+            neighbor = getLightFor(world, type, pos.west());
+            value = Math.max(value, neighbor < 0 ? type.defaultLightValue : neighbor);
+            if (value >= 15) return 15;
+            neighbor = getLightFor(world, type, pos.south());
+            value = Math.max(value, neighbor < 0 ? type.defaultLightValue : neighbor);
+            if (value >= 15) return 15;
+            neighbor = getLightFor(world, type, pos.north());
+            value = Math.max(value, neighbor < 0 ? type.defaultLightValue : neighbor);
             return value;
         }
         return getLightFor(world, type, pos);
