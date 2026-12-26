@@ -23,7 +23,7 @@
 - Проверка и расход ресурса выполняются на сервере; неподходящие предметы и неповреждённое снаряжение не изменяются.
 
 ## Следующий пакет
-Добавить кузнечную станцию, обработку сплава, инструменты и оружие из региональных материалов, затем выполнить общую сборку и игровые проверки.
+Расширить инструменты следующими региональными уровнями, добавить полноценную обработку сплавов/фермерство и проверить весь стартовый цикл в свежем мире.
 
 
 ## Authored food foundation
@@ -31,3 +31,9 @@
 - `dark:field_ration`: food item (6 hunger, 0.6 saturation), stack size 16; used by Survivor trade, donation, quest reward, and hamlet loot.
 - Both items use the DarkBlades creative tab and have EN/RU names and item models.
 - Item model textures are currently temporary vanilla beef/bread references and must be replaced with original assets.
+
+
+## Rootbound starter tools
+- Rootbound Planks, Fiber and Shafts form the first authored material chain.
+- Rootbound Pickaxe, Axe and Shovel use a custom `DARK_ROOTBOUND` tool material (harvest level 1, 160 durability, 2.5 efficiency, repairable with Rootbound Fiber).
+- All six starter recipes use DarkBlades-only ingredients; the standard crafting grid remains unchanged.
