@@ -20,6 +20,14 @@ Forge Javadocs expose ViewFrustum(World, renderDistanceChunks, RenderGlobal, IRe
 
 Render at Y=0, 127, 255, 256, 319 and 383; move vertically while crossing section boundaries; place/remove blocks and TileEntities; test chunk borders and empty sections; compare frame time with a 16-section vanilla world. Dedicated-server class loading must not resolve client renderer classes.
 
+## Implemented source hooks
+
+- `TallViewFrustumMixin` changes the vertical render-section count from 16 to 24 for dimensions 71–73.
+- `TallRenderGlobalMixin` changes the vertical adjacency bound to the active tall world's build height.
+- `TallChunkCacheMixin` routes cached block-state and light queries through the tall-aware World/Chunk facade.
+- `TallChunkStorageMixin` supplies tall-aware `Chunk.isEmptyBetween` results so upper render sections are not incorrectly classified as empty.
+- `TallBlockAccess` now exposes tall block states, combined/channel light, TileEntity lookup and strong-power queries to callers that use this adapter.
+
 ## Outstanding
 
-`TallBlockAccess` exposes the 0..383 logical block and light data through `IBlockAccess`, but it is not connected to `BlockRendererDispatcher`, `RenderGlobal` or a custom chunk mesh manager. No ViewFrustum/RenderChunk transformer or custom renderer exists. Upper blocks cannot currently be claimed visible.
+The stock renderer has not been demonstrated in a live client. The current Mixins do not constitute a custom mesh renderer and do not prove that every vanilla RenderChunk compilation, rebuild, visibility traversal, TileEntity render bound or dimension-transition path handles all 24 sections. Upper-block visibility remains an unverified runtime acceptance item.
