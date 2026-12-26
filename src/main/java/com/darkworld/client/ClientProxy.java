@@ -7,6 +7,7 @@ import com.darkworld.network.NetworkHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTUtil;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
@@ -57,7 +58,8 @@ public final class ClientProxy extends CommonProxy {
 
     @Override public void handleTallBlockUpdate(final int dimension, final int x, final int y,
                                                  final int z, final long revision,
-                                                 final NBTTagCompound stateTag) {
+                                                 final NBTTagCompound stateTag,
+                                                 final NBTTagCompound tileEntityData) {
         Minecraft.getMinecraft().addScheduledTask(new Runnable() {
             @Override public void run() {
                 World world = Minecraft.getMinecraft().world;
@@ -79,8 +81,22 @@ public final class ClientProxy extends CommonProxy {
                 net.minecraft.block.state.IBlockState old =
                     data.applyBlockState(x & 15, y, z & 15, state, revision);
                 if (!old.equals(state)) {
+                    if (old.getBlock().hasTileEntity(old)) {
+                        world.removeTileEntity(pos);
+                    }
+                    if (state.getBlock().hasTileEntity(state)) {
+                        TileEntity tileEntity = state.getBlock().createTileEntity(world, state);
+                        if (tileEntity != null) {
+                            world.setTileEntity(pos, tileEntity);
+                            if (tileEntityData != null && !tileEntityData.hasNoTags()) {
+                                tileEntity.readFromNBT(tileEntityData);
+                                tileEntity.markDirty();
+                            }
+                        }
+                    }
                     TallLightingEvents.scheduleWithNeighbors(world, x >> 4, z >> 4);
                     world.notifyBlockUpdate(pos, old, state, 3);
+                    world.markBlockRangeForRenderUpdate(pos, pos);
                 }
             }
         });
