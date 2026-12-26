@@ -169,7 +169,8 @@ public final class TallWorldHooks {
     public static int canSeeSky(World world, BlockPos pos) {
         if (!isTall(world) || pos == null) return -1;
         if (!contains(pos.getY())) return 0;
-        return getLightFor(world, EnumSkyBlock.SKY, pos) >= 15 ? 1 : 0;
+        Chunk chunk = world.getChunkFromBlockCoords(pos);
+        return getChunkLightFor(chunk, EnumSkyBlock.SKY, pos) >= 15 ? 1 : 0;
     }
 
     public static int getLightFor(World world, EnumSkyBlock type, BlockPos pos) {
@@ -244,8 +245,11 @@ public final class TallWorldHooks {
         if (!isTall(world) || pos == null || !contains(pos.getY()) || !world.isBlockLoaded(pos)) return -1;
         if (world.getBlockState(pos).useNeighborBrightness()) {
             int value = getLightFor(world, type, pos.offset(EnumFacing.DOWN));
+            if (value < 0) value = type.defaultLightValue;
             for (EnumFacing facing : EnumFacing.values()) {
-                value = Math.max(value, getLightFor(world, type, pos.offset(facing)));
+                int neighbor = getLightFor(world, type, pos.offset(facing));
+                if (neighbor < 0) neighbor = type.defaultLightValue;
+                value = Math.max(value, neighbor);
                 if (value >= 15) return 15;
             }
             return value;
