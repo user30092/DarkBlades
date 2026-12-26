@@ -61,15 +61,28 @@ public final class ClientProxy extends CommonProxy {
 
 
     private static void restoreTallTileEntities(World world, Chunk chunk, NBTTagList tags) {
-        List<BlockPos> existing = new ArrayList<BlockPos>();
-        for (BlockPos pos : chunk.getTileEntityMap().keySet()) {
-            if (pos.getY() >= TallWorldConstants.MIN_Y
+        List<TileEntity> stale = new ArrayList<TileEntity>();
+        for (TileEntity tileEntity : world.loadedTileEntityList) {
+            BlockPos pos = tileEntity.getPos();
+            if ((pos.getX() >> 4) == chunk.x && (pos.getZ() >> 4) == chunk.z
+                && pos.getY() >= TallWorldConstants.MIN_Y
                 && pos.getY() < TallWorldConstants.MAX_Y_EXCLUSIVE) {
-                existing.add(pos);
+                stale.add(tileEntity);
             }
         }
-        for (BlockPos pos : existing) {
-            world.removeTileEntity(pos);
+        for (TileEntity tileEntity : chunk.getTileEntityMap().values()) {
+            BlockPos pos = tileEntity.getPos();
+            if (pos.getY() >= TallWorldConstants.MIN_Y
+                && pos.getY() < TallWorldConstants.MAX_Y_EXCLUSIVE
+                && !stale.contains(tileEntity)) {
+                stale.add(tileEntity);
+            }
+        }
+        for (TileEntity tileEntity : stale) {
+            tileEntity.invalidate();
+            world.loadedTileEntityList.remove(tileEntity);
+            world.tickableTileEntities.remove(tileEntity);
+            chunk.getTileEntityMap().remove(tileEntity.getPos());
         }
 
         for (int i = 0; i < tags.tagCount(); i++) {
