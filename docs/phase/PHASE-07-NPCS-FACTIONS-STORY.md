@@ -70,3 +70,16 @@
 - Effective NPC standing now considers rival reputation without changing the player's persisted raw reputation: Friendly rivals impose one tier of diplomatic pressure, Allied rivals impose two, and Hostile rivals grant one tier of relief.
 - Rival pressure stacks and is clamped to the five standing tiers. NPC hostility, quest access, barter prices and reputation-sensitive dialogue use the effective standing.
 - The Chronicle continues to show raw reputation alongside the derived effective standing, so players can distinguish their actual record from diplomatic consequences.
+
+
+### Branching NPC dialogue foundation
+- Added a non-pausing client dialogue screen with localized NPC name, opening line and contextual response buttons.
+- Right-click opens the dialogue for all five settlement professions. Sneak-use with a valid profession offering retains the existing daily donation behavior.
+- Choices include asking about the region, profession-specific undertakings and trade where the profession supports it.
+- An additional insight choice appears only when Intellect or Willpower is at least 3. The server repeats this condition check when handling the response.
+- Hostile effective faction standing removes the undertaking choice; the server also revalidates the current standing and available choice list.
+- Quest and trade consequences reuse the existing server-side validation, inventory transactions, one-time reward states and reputation system.
+- Added dedicated dialogue-open and dialogue-choice network messages. The server verifies NPC existence, life state, six-block interaction range and current choice availability before applying a choice.
+- PlayerData version 7 stores story flags. First-time lore and insight conversations are remembered per profession and receive follow-up responses on later visits.
+- Added English and Russian dialogue text and `docs/content/DIALOGUES.md`.
+- This is a profession-driven foundation, not yet a full arbitrary dialogue graph. Per-NPC memory, journal entries for discovered lore, branching quest endings and content-defined dialogue graphs remain planned.
