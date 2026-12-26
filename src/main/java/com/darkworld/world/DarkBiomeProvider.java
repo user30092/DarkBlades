@@ -21,7 +21,7 @@ public final class DarkBiomeProvider extends BiomeProvider {
   DarkBiomes.ANCIENT_THICKET
  };
  private final long seed;
- public DarkBiomeProvider(World world){super(world);seed=world.getSeed();}
+ public DarkBiomeProvider(World world){super(world.getWorldInfo());seed=world.getSeed();}
  @Override public Biome getBiome(BlockPos pos){return biomeAt(pos.getX(),pos.getZ());}
  @Override public Biome[] getBiomesForGeneration(Biome[] reuse,int x,int z,int width,int height){return fill(reuse,x,z,width,height);}
  @Override public Biome[] getBiomes(Biome[] reuse,int x,int z,int width,int height,boolean cacheFlag){return fill(reuse,x,z,width,height);}
