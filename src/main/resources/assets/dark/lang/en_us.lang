@@ -121,3 +121,7 @@ faction.standing.friendly=Friendly
 faction.standing.allied=Allied
 message.dark.faction.hostile=This faction wants nothing to do with you. Rebuild your reputation before returning.
 message.dark.npc.trade_cost=This trade requires %1$s × %2$s.
+
+message.dark.donation.accepted=%1$s accepts your offering. Reputation increased by %2$s.
+message.dark.donation.already_given=You have already made an offering to this faction today.
+message.dark.donation.max_reputation=Your standing with this faction cannot improve any further.
