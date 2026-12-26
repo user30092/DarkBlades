@@ -77,7 +77,11 @@ public final class TallWorldHooks {
         if (changed && oldHasTileEntity && (!newHasTileEntity || replacingTileEntityBlock)) {
             world.removeTileEntity(pos);
         }
-        data.setBlockState(pos.getX() & 15, pos.getY(), pos.getZ() & 15, state);
+        if (world.isRemote) {
+            data.setPredictedBlockState(pos.getX() & 15, pos.getY(), pos.getZ() & 15, state);
+        } else {
+            data.setBlockState(pos.getX() & 15, pos.getY(), pos.getZ() & 15, state);
+        }
         if (changed) {
             // Vanilla Chunk's position-keyed map and World tick lists own the
             // live instance; TallChunkData remains the source of block state.
@@ -91,7 +95,7 @@ public final class TallWorldHooks {
                 }
             }
 
-            chunk.markDirty();
+            if (!world.isRemote) chunk.markDirty();
             TallLightingEvents.scheduleWithNeighbors(world, chunk.x, chunk.z);
             NetworkHandler.sendTallBlockUpdate(world, pos, state, data.getRevision());
         }
