@@ -21,31 +21,33 @@ import org.objectweb.asm.Type;
 
 /** Dimension-scoped 1.12.2 World/Chunk access transformer. */
 public final class TallWorldTransformer implements IClassTransformer {
-    private static final String WORLD = "net.minecraft.world.World";
-    private static final String CHUNK = "net.minecraft.world.chunk.Chunk";
-    private static final String POS = "net.minecraft.util.math.BlockPos";
-    private static final String STATE = "net.minecraft.block.state.IBlockState";
-    private static final String SKY = "net.minecraft.world.EnumSkyBlock";
+    private static final String WORLD = "net/minecraft/world/World";
+    private static final String CHUNK = "net/minecraft/world/chunk/Chunk";
+    private static final String POS = "net/minecraft/util/math/BlockPos";
+    private static final String STATE = "net/minecraft/block/state/IBlockState";
+    private static final String SKY = "net/minecraft/world/EnumSkyBlock";
     private static final String HOOKS = "com/darkworld/coremod/TallWorldHooks";
-    private static final String VIEW_FRUSTUM = "net.minecraft.client.renderer.ViewFrustum";
-    private static final String RENDER_GLOBAL = "net.minecraft.client.renderer.RenderGlobal";
-    private static final String CHUNK_CACHE = "net.minecraft.world.ChunkCache";
+    private static final String VIEW_FRUSTUM = "net/minecraft/client/renderer/ViewFrustum";
+    private static final String RENDER_GLOBAL = "net/minecraft/client/renderer/RenderGlobal";
+    private static final String CHUNK_CACHE = "net/minecraft/world/ChunkCache";
 
     @Override public byte[] transform(String name, String transformedName, byte[] basicClass) {
-        if (basicClass == null || (!WORLD.equals(transformedName) && !CHUNK.equals(transformedName)
-            && !VIEW_FRUSTUM.equals(transformedName) && !RENDER_GLOBAL.equals(transformedName)
-            && !CHUNK_CACHE.equals(transformedName))) {
-            return basicClass;
-        }
+        boolean worldClass = WORLD.replace('/', '.').equals(transformedName);
+        boolean chunkClass = CHUNK.replace('/', '.').equals(transformedName);
+        boolean viewFrustumClass = VIEW_FRUSTUM.replace('/', '.').equals(transformedName);
+        boolean renderGlobalClass = RENDER_GLOBAL.replace('/', '.').equals(transformedName);
+        boolean chunkCacheClass = CHUNK_CACHE.replace('/', '.').equals(transformedName);
+        if (basicClass == null || (!worldClass && !chunkClass && !viewFrustumClass
+            && !renderGlobalClass && !chunkCacheClass)) return basicClass;
         try {
             ClassReader reader = new ClassReader(basicClass);
             ClassNode node = new ClassNode(Opcodes.ASM5);
             reader.accept(node, 0);
             boolean changed;
-            if (WORLD.equals(transformedName)) changed = patchWorld(node, name);
-            else if (CHUNK.equals(transformedName)) changed = patchChunk(node, name);
-            else if (VIEW_FRUSTUM.equals(transformedName)) changed = patchViewFrustum(node, name);
-            else if (RENDER_GLOBAL.equals(transformedName)) changed = patchRenderGlobal(node, name);
+            if (worldClass) changed = patchWorld(node, name);
+            else if (chunkClass) changed = patchChunk(node, name);
+            else if (viewFrustumClass) changed = patchViewFrustum(node, name);
+            else if (renderGlobalClass) changed = patchRenderGlobal(node, name);
             else changed = patchChunkCache(node, name);
             if (!changed) return basicClass;
             ClassWriter writer = new ClassWriter(reader,
@@ -215,6 +217,7 @@ public final class TallWorldTransformer implements IClassTransformer {
                 code.add(new InsnNode(Opcodes.DUP));
                 code.add(new InsnNode(Opcodes.ICONST_M1));
                 code.add(new JumpInsnNode(Opcodes.IF_ICMPEQ, vanilla));
+                code.add(new InsnNode(Opcodes.POP));
                 code.add(new VarInsnNode(Opcodes.ALOAD, 0));
                 code.add(new VarInsnNode(Opcodes.ALOAD, 0));
                 code.add(new FieldInsnNode(Opcodes.GETFIELD, node.name,
