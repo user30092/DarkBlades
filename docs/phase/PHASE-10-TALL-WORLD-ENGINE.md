@@ -1,6 +1,6 @@
 # Phase 10 — DarkBlades Tall World Engine
 
-Status: coordinate, logical storage, palette serialization and height-map foundations implemented; vanilla Chunk lifecycle and runtime height support not implemented.
+Status: capability persistence, initial tall terrain data generation and custom snapshot/delta transport implemented; vanilla Chunk section replacement, tall gameplay and rendering remain outstanding.
 
 ## Target contract
 
@@ -28,14 +28,17 @@ Status: coordinate, logical storage, palette serialization and height-map founda
 - [x] Add section-local block-light/skylight access, validated section restoration and occupancy mask generation.
 - [x] Add 256-column height map with strict versioned NBT metadata and mutation-driven updates.
 - [x] Add logical chunk data owner, dirty tracking and checked chunk coordinate conversions.
-- [ ] Implement stable block-state section codec and persist all 24 sections.
+- [x] Implement stable block-state section codec and persist all allocated tall sections.
 - [x] Implement registry-name/property palette codec with fixed-size block-index and light arrays plus CRC32 integrity check.
 - [x] Implement transactional decode, missing-registry rejection and height-map consistency validation.
-- [ ] Attach the logical payload to vanilla Anvil chunk save/load lifecycle.
+- [x] Attach the logical payload to Forge Chunk capability serialization and dirty lifecycle.
 - [ ] Clear the repository-wide Java 8 / stable_39 compile blockers before declaring the Phase 10 package validated.
 
-- [ ] Integrate get/set block, height map, TileEntity, biome and dirty lifecycle.
-- [ ] Implement chunk provider and generation primer.
+- [x] Add explicit TallWorldAccess get/set facade and IBlockAccess adapter; TileEntity blocks are rejected until lifecycle support exists.
+- [x] Connect mutations to the owning Chunk dirty flag.
+- [ ] Redirect vanilla World/Chunk block access and integrate TileEntity/biome lifecycle.
+- [x] Add deterministic 384-high base terrain generation into the native section layer.
+- [ ] Replace vanilla ChunkProvider/ChunkPrimer assumptions with tall-aware provider and primer.
 - [ ] Preserve all vanilla dimension behavior.
 
 ### 10.4 — Persistence
@@ -52,7 +55,8 @@ Status: coordinate, logical storage, palette serialization and height-map founda
 - [ ] Test vertical and cross-chunk boundaries.
 
 ### 10.7 — Network
-- [ ] Implement protocol handshake and custom section/chunk synchronization.
+- [x] Add full tall-chunk snapshot on ChunkWatchEvent and server-authoritative block-state delta packets.
+- [ ] Implement protocol handshake, section/light/TileEntity deltas and revision ordering.
 - [ ] Validate malformed packet rejection and server authority.
 
 ### 10.8 — Client rendering
@@ -74,4 +78,4 @@ DarkDimensions registers IDs 71–73. DarkDimensionProvider still extends WorldP
 
 ## Validation policy
 
-No build or runtime test has been run for this foundation package. Do not describe the project as supporting 384-block worlds until the end-to-end gates above pass. Consolidated validation is deferred until the first substantial storage/lifecycle implementation package is complete.
+Per user instruction, do not use GitHub Actions or run build/tests during this coding stage. Do not describe the project as supporting playable 384-block worlds until the end-to-end gates above pass. Consolidated debugging is explicitly deferred.
