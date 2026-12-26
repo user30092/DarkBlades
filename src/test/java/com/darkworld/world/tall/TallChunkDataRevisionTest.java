@@ -1,0 +1,43 @@
+package com.darkworld.world.tall;
+
+import com.darkworld.world.dimension.DarkDimensions;
+import net.minecraft.init.Blocks;
+import net.minecraft.nbt.NBTTagCompound;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class TallChunkDataRevisionTest {
+    @Test public void revisionAdvancesOnlyForActualBlockChanges() {
+        TallChunkData data = new TallChunkData(DarkDimensions.ABYSS_ID, true);
+        assertEquals(0L, data.getRevision());
+        data.setBlockState(2, 20, 3, Blocks.STONE.getDefaultState());
+        assertEquals(1L, data.getRevision());
+        data.setBlockState(2, 20, 3, Blocks.STONE.getDefaultState());
+        assertEquals(1L, data.getRevision());
+        data.setBlockState(2, 20, 3, Blocks.AIR.getDefaultState());
+        assertEquals(2L, data.getRevision());
+    }
+
+    @Test public void clientDeltaMustBeTheNextRevision() {
+        TallChunkData data = new TallChunkData(DarkDimensions.ABYSS_ID, true);
+        try {
+            data.applyBlockState(1, 10, 1, Blocks.STONE.getDefaultState(), 2L);
+            fail("A revision gap must be rejected");
+        } catch (IllegalStateException expected) {
+            assertEquals(0L, data.getRevision());
+        }
+    }
+
+    @Test public void revisionSurvivesNbtRoundTrip() {
+        TallChunkData original = new TallChunkData(DarkDimensions.ABYSS_ID, true);
+        original.setBlockState(1, 12, 1, Blocks.STONE.getDefaultState());
+        original.setBlockState(1, 13, 1, Blocks.DIRT.getDefaultState());
+        NBTTagCompound tag = new NBTTagCompound();
+        original.writeToNBT(tag);
+
+        TallChunkData restored = new TallChunkData(DarkDimensions.ABYSS_ID, true);
+        restored.readFromNBT(tag);
+        assertEquals(2L, restored.getRevision());
+        assertEquals(Blocks.DIRT.getDefaultState(), restored.getBlockState(1, 13, 1));
+    }
+}
