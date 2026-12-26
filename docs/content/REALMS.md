@@ -13,7 +13,8 @@
 - Each realm has a registered DimensionType and dedicated WorldProvider.
 - Each provider assigns a dedicated BiomeProviderSingle, uses a realm-specific fog color and returns players to the Overworld on death.
 - Three gateway blocks provide direct dimension travel. The gateway transfer uses a dedicated teleporter that finds a solid landing surface, checks headroom and clears movement/fall state.
-- Realm feature generation is restricted to the owning chunk. It adds realm landmarks and uses the existing regional ore blocks for deposits.
+- Realm feature generation is restricted to the owning chunk. It adds Abyss monolith clusters, Ashen Bastion remnants and Forgotten Kingdom courts, plus deposits of Gloom Ore, Ashen Ore and Frost Crystal Ore.
+- Initial creature ecology is registered: Ashlings appear in the Abyss and Ashen Limit; Scavengers appear in the Forgotten Kingdom.
 - Realm biomes and gateway names have English and Russian localization.
 - Dimension IDs are fixed to keep world save-folder identities stable. If another mod already occupies one of these IDs, DarkBlades currently stops with an explicit error. Do not silently remap IDs in an existing world.
 
