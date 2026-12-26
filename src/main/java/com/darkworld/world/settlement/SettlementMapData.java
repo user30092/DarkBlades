@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
+import java.util.Locale;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.math.BlockPos;
@@ -132,9 +133,28 @@ public final class SettlementMapData extends WorldSavedData {
         return null;
     }
 
-    private static String createName(Random random, String region) {
-        String[] first = { "Ash", "Dusk", "Raven", "Hollow", "Thorn", "Grey", "Mourn", "Elder",
-            "Black", "Fallow", "Wyrd", "Cinder", "Gloam", "Briar", "Still", "Grim" };
+    static String createName(Random random, String region) {
+        String key = region == null ? "" : region.toLowerCase(Locale.ROOT);
+        String[] first;
+        if (key.contains("vanilla_village")) {
+            first = new String[] { "Oak", "Mill", "River", "Stone", "Green", "West", "East", "North",
+                "South", "Brook", "Hill", "Meadow", "Red", "White", "Gold", "Willow" };
+        } else if (key.contains("frost")) {
+            first = new String[] { "Frost", "Snow", "Pale", "Winter", "Ice", "Cold", "Silver", "White",
+                "Hail", "Glacier", "North", "Still", "Blue", "Shiver", "Rime", "Moon" };
+        } else if (key.contains("marsh")) {
+            first = new String[] { "Mire", "Reed", "Fen", "Bog", "Sedge", "Black", "Drowned", "Willow",
+                "Silt", "Murk", "Crooked", "Low", "Moss", "Gloom", "Still", "Rush" };
+        } else if (key.contains("ash")) {
+            first = new String[] { "Ash", "Cinder", "Ember", "Char", "Soot", "Grey", "Coal", "Scorch",
+                "Pyre", "Smoulder", "Black", "Fallow", "Dusk", "Wane", "Grim", "Hollow" };
+        } else if (key.contains("forest") || key.contains("thicket")) {
+            first = new String[] { "Thorn", "Briar", "Raven", "Hollow", "Elder", "Root", "Mourn", "Black",
+                "Wyrd", "Gloam", "Crow", "Moss", "Grim", "Fallow", "Still", "Deep" };
+        } else {
+            first = new String[] { "Ash", "Dusk", "Raven", "Hollow", "Thorn", "Grey", "Mourn", "Elder",
+                "Black", "Fallow", "Wyrd", "Cinder", "Gloam", "Briar", "Still", "Grim" };
+        }
         String[] endings = { "ford", "watch", "hollow", "rest", "mere", "wick", "stead",
             "fall", "haven", "ridge", "fen", "grave", "wood", "cross", "hearth", "reach" };
         String name = first[random.nextInt(first.length)] + endings[random.nextInt(endings.length)];
