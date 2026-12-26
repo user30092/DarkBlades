@@ -40,7 +40,7 @@ public final class TallWorldTransformer implements IClassTransformer {
         boolean chunkCacheClass = CHUNK_CACHE.replace('/', '.').equals(transformedName);
         boolean worldServerClass = WORLD_SERVER.replace('/', '.').equals(transformedName);
         if (basicClass == null || (!worldClass && !chunkClass && !viewFrustumClass
-            && !renderGlobalClass && !chunkCacheClass)) return basicClass;
+            && !renderGlobalClass && !chunkCacheClass && !worldServerClass)) return basicClass;
         try {
             ClassReader reader = new ClassReader(basicClass);
             ClassNode node = new ClassNode(Opcodes.ASM5);
@@ -50,7 +50,8 @@ public final class TallWorldTransformer implements IClassTransformer {
             else if (chunkClass) changed = patchChunk(node, name);
             else if (viewFrustumClass) changed = patchViewFrustum(node, name);
             else if (renderGlobalClass) changed = patchRenderGlobal(node, name);
-            else changed = patchChunkCache(node, name);
+            else if (chunkCacheClass) changed = patchChunkCache(node, name);
+            else changed = patchWorldServer(node, name);
             if (!changed) return basicClass;
             ClassWriter writer = new ClassWriter(reader,
                 ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
