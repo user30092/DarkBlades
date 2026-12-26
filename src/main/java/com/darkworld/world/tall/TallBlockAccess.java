@@ -6,6 +6,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldType;
+import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.biome.Biome;
 
 /**
@@ -41,6 +42,18 @@ public final class TallBlockAccess implements IBlockAccess {
         int block = Math.max(lightValue, data.getBlockLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15));
         int sky = data.getSkyLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15);
         return (sky << 20) | (block << 4);
+    }
+
+    /** Explicit channel query for tall-aware systems; vanilla IBlockAccess has no such method. */
+    public int getLightFor(EnumSkyBlock type, BlockPos pos) {
+        if (pos.getY() < TallWorldConstants.MIN_Y
+            || pos.getY() >= TallWorldConstants.MAX_Y_EXCLUSIVE) {
+            return world.getLightFor(type, pos);
+        }
+        TallChunkData data = getTallChunkData(pos);
+        return type == EnumSkyBlock.SKY
+            ? data.getSkyLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15)
+            : data.getBlockLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15);
     }
 
     @Override
