@@ -21,9 +21,6 @@ import org.objectweb.asm.Type;
 
 /** Remaining 1.12.2 Chunk and renderer bridge; World height checks migrate through Mixin. */
 public final class TallWorldTransformer implements IClassTransformer {
-    private static final String WORLD = "net/minecraft/world/World";
-    private static final String CHUNK = "net/minecraft/world/chunk/Chunk";
-    private static final String WORLD_SERVER = "net/minecraft/world/WorldServer";
     private static final String POS = "net/minecraft/util/math/BlockPos";
     private static final String STATE = "net/minecraft/block/state/IBlockState";
     private static final String SKY = "net/minecraft/world/EnumSkyBlock";
@@ -33,23 +30,19 @@ public final class TallWorldTransformer implements IClassTransformer {
     private static final String CHUNK_CACHE = "net/minecraft/world/ChunkCache";
 
     @Override public byte[] transform(String name, String transformedName, byte[] basicClass) {
-        boolean chunkClass = CHUNK.replace('/', '.').equals(transformedName);
         boolean viewFrustumClass = VIEW_FRUSTUM.replace('/', '.').equals(transformedName);
         boolean renderGlobalClass = RENDER_GLOBAL.replace('/', '.').equals(transformedName);
         boolean chunkCacheClass = CHUNK_CACHE.replace('/', '.').equals(transformedName);
-        boolean worldServerClass = WORLD_SERVER.replace('/', '.').equals(transformedName);
-        if (basicClass == null || (!chunkClass && !viewFrustumClass
-            && !renderGlobalClass && !chunkCacheClass && !worldServerClass)) return basicClass;
+        if (basicClass == null || (!viewFrustumClass
+            && !renderGlobalClass && !chunkCacheClass)) return basicClass;
         try {
             ClassReader reader = new ClassReader(basicClass);
             ClassNode node = new ClassNode(Opcodes.ASM5);
             reader.accept(node, 0);
             boolean changed;
-            if (chunkClass) changed = patchChunk(node, name);
-            else if (viewFrustumClass) changed = patchViewFrustum(node, name);
+            if (viewFrustumClass) changed = patchViewFrustum(node, name);
             else if (renderGlobalClass) changed = patchRenderGlobal(node, name);
-            else if (chunkCacheClass) changed = patchChunkCache(node, name);
-            else changed = patchWorldServer(node, name);
+            else changed = patchChunkCache(node, name);
             if (!changed) return basicClass;
             ClassWriter writer = new ClassWriter(reader,
                 ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
@@ -59,143 +52,6 @@ public final class TallWorldTransformer implements IClassTransformer {
             throw new IllegalStateException("DarkBlades could not safely transform "
                 + transformedName + " (" + name + ")", failure);
         }
-    }
-
-    private boolean patchChunk(ClassNode node, String owner) {
-        requireMethod(node, owner, "enqueueRelightChecks", "()V");
-        requireMethod(node, owner, "checkLight", "()V");
-        requireMethod(node, owner, "recheckGaps", "(Z)V");
-        boolean changed = false;
-        for (MethodNode method : node.methods) {
-            String mapped = mapName(owner, method);
-            String desc = mapDesc(method.desc);
-            if ("enqueueRelightChecks".equals(mapped) && desc.equals("()V")) {
-                injectVoidGuard(method, "skipVanillaRelightChecks");
-                changed = true;
-            } else if ("checkLight".equals(mapped) && desc.equals("()V")) {
-                injectVoidGuard(method, "handleTallChunkLightPopulation");
-                changed = true;
-            } else if ("recheckGaps".equals(mapped) && desc.equals("(Z)V")) {
-                injectVoidGuard(method, "skipVanillaRelightChecks");
-                changed = true;
-            }
-        }
-        changed |= patchChunkEntityLists(node, owner);
-        if (!changed) throw new IllegalStateException("No Chunk methods were patched");
-        return changed;
-    }
-
-
-    private boolean patchChunkEntityLists(ClassNode node, String owner) {
-        String constructorDesc = "(L" + WORLD + ";II)V";
-        requireMethod(node, owner, "<init>", constructorDesc);
-        FieldNode worldField = findField(node, owner, "world");
-        FieldNode entityListsField = findField(node, owner, "entityLists");
-        if (worldField == null || entityListsField == null) {
-            throw new IllegalStateException("Chunk world/entityLists fields were not found");
-        }
-        boolean changed = false;
-        for (MethodNode method : node.methods) {
-            if (!"<init>".equals(method.name) || !constructorDesc.equals(mapDesc(method.desc))) continue;
-            for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
-                if (insn.getOpcode() != Opcodes.RETURN) continue;
-                InsnList code = new InsnList();
-                LabelNode vanilla = new LabelNode();
-                LabelNode done = new LabelNode();
-                code.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                code.add(new FieldInsnNode(Opcodes.GETFIELD, node.name, worldField.name, worldField.desc));
-                code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "getEntitySectionCount",
-                    "(Lnet/minecraft/world/World;)I", false));
-                code.add(new InsnNode(Opcodes.DUP));
-                code.add(new InsnNode(Opcodes.ICONST_M1));
-                code.add(new JumpInsnNode(Opcodes.IF_ICMPEQ, vanilla));
-                code.add(new InsnNode(Opcodes.POP));
-                code.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                code.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                code.add(new FieldInsnNode(Opcodes.GETFIELD, node.name,
-                    entityListsField.name, entityListsField.desc));
-                code.add(new IntInsnNode(Opcodes.BIPUSH, 24));
-                code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/util/Arrays", "copyOf",
-                    "([Ljava/lang/Object;I)[Ljava/lang/Object;", false));
-                code.add(new org.objectweb.asm.tree.TypeInsnNode(Opcodes.CHECKCAST,
-                    entityListsField.desc));
-                code.add(new FieldInsnNode(Opcodes.PUTFIELD, node.name,
-                    entityListsField.name, entityListsField.desc));
-                code.add(new IntInsnNode(Opcodes.BIPUSH, 16));
-                code.add(new VarInsnNode(Opcodes.ISTORE, 4));
-                LabelNode loop = new LabelNode();
-                LabelNode loopEnd = new LabelNode();
-                code.add(loop);
-                code.add(new VarInsnNode(Opcodes.ILOAD, 4));
-                code.add(new IntInsnNode(Opcodes.BIPUSH, 24));
-                code.add(new JumpInsnNode(Opcodes.IF_ICMPGE, loopEnd));
-                code.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                code.add(new FieldInsnNode(Opcodes.GETFIELD, node.name,
-                    entityListsField.name, entityListsField.desc));
-                code.add(new VarInsnNode(Opcodes.ILOAD, 4));
-                code.add(new org.objectweb.asm.tree.TypeInsnNode(Opcodes.NEW,
-                    "net/minecraft/util/ClassInheritanceMultiMap"));
-                code.add(new InsnNode(Opcodes.DUP));
-                code.add(new org.objectweb.asm.tree.LdcInsnNode(Type.getType("Lnet/minecraft/entity/Entity;")));
-                code.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                    "net/minecraft/util/ClassInheritanceMultiMap", "<init>",
-                    "(Ljava/lang/Class;)V", false));
-                code.add(new InsnNode(Opcodes.AASTORE));
-                code.add(new org.objectweb.asm.tree.IincInsnNode(4, 1));
-                code.add(new JumpInsnNode(Opcodes.GOTO, loop));
-                code.add(loopEnd);
-                code.add(new JumpInsnNode(Opcodes.GOTO, done));
-                code.add(vanilla);
-                code.add(new InsnNode(Opcodes.POP));
-                code.add(done);
-                method.instructions.insertBefore(insn, code);
-                changed = true;
-                break;
-            }
-        }
-        if (!changed) throw new IllegalStateException("Chunk base constructor entity section expansion failed");
-        return true;
-    }
-
-
-    private boolean patchWorldServer(ClassNode node, String owner) {
-        requireMethod(node, owner, "updateBlocks", "()V");
-        boolean changed = false;
-        String expectedDesc = "()[Lnet/minecraft/world/chunk/storage/ExtendedBlockStorage;";
-        for (MethodNode method : node.methods) {
-            if (!"updateBlocks".equals(mapName(owner, method)) || !"()V".equals(mapDesc(method.desc))) continue;
-            for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
-                if (!(insn instanceof MethodInsnNode)) continue;
-                MethodInsnNode call = (MethodInsnNode) insn;
-                String mappedOwner = FMLDeobfuscatingRemapper.INSTANCE.map(call.owner);
-                String mappedName = FMLDeobfuscatingRemapper.INSTANCE.mapMethodName(
-                    call.owner, call.name, call.desc);
-                String mappedDesc = mapDesc(call.desc);
-                if (CHUNK.equals(mappedOwner) && "getBlockStorageArray".equals(mappedName)
-                    && expectedDesc.equals(mappedDesc)) {
-                    call.setOpcode(Opcodes.INVOKESTATIC);
-                    call.owner = HOOKS;
-                    call.name = "getTickStorageArray";
-                    call.desc = "(L" + CHUNK + ";" + expectedDesc.substring(1);
-                    call.itf = false;
-                    changed = true;
-                }
-            }
-        }
-        if (!changed) throw new IllegalStateException("WorldServer.updateBlocks random-tick section source was not patched");
-        return true;
-    }
-
-    private static void injectVoidGuard(MethodNode method, String hook) {
-        InsnList code = new InsnList();
-        LabelNode fallback = new LabelNode();
-        code.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, hook,
-            "(L" + CHUNK + ";)Z", false));
-        code.add(new JumpInsnNode(Opcodes.IFEQ, fallback));
-        code.add(new InsnNode(Opcodes.RETURN));
-        code.add(fallback);
-        method.instructions.insert(code);
     }
 
     private boolean patchViewFrustum(ClassNode node, String owner) {
