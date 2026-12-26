@@ -10,6 +10,7 @@ buildscript {
 }
 
 apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'org.spongepowered.mixin'
 
 version = project.mod_version
 group = 'com.darkworld'
@@ -62,20 +63,11 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
 }
 
-def mixinRefMap = file("$buildDir/generated/mixin/darkblades.refmap.json")
-
-compileJava {
-    outputs.file mixinRefMap
-    options.compilerArgs += [
-        "-AoutRefMapFile=${mixinRefMap.absolutePath}",
-        "-AdefaultObfuscationEnv=searge"
-    ]
-    doFirst {
-        mixinRefMap.parentFile.mkdirs()
-    }
+mixin {
+    add sourceSets.main, 'darkblades.refmap.json'
+    config 'darkblades.mixins.json'
+    defaultObfuscationEnv 'searge'
 }
-
-sourceSets.main.resources.srcDir "$buildDir/generated/mixin"
 
 processResources {
     dependsOn compileJava
@@ -108,7 +100,8 @@ jar {
             'FMLCorePlugin': 'com.darkworld.coremod.DarkBladesLoadingPlugin',
             'FMLCorePluginContainsFMLMod': 'true',
             'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
-            'TweakOrder': '0'
+            'TweakOrder': '0',
+            'MixinConfigs': 'darkblades.mixins.json'
         )
     }
 }
