@@ -42,6 +42,9 @@ public final class DarkCreatureRegistry {
         addScavenger(DarkBiomes.FORGOTTEN_PLAINS, 3);
         addAshling(DarkBiomes.ASHEN_WASTES, 8);
         addMarshVermin(DarkBiomes.BLACK_MARSH, 7);
+        addAshling(DarkBiomes.ABYSSAL_REACH, 5);
+        addScavenger(DarkBiomes.FORGOTTEN_KINGDOM, 4);
+        addAshling(DarkBiomes.ASHEN_LIMIT, 7);
         spawnsRegistered = true;
     }
     private static void addScavenger(Biome biome, int weight) {
