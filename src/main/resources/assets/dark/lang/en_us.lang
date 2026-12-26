@@ -199,3 +199,5 @@ tile.dark.abyss_gate.name=Gate to the Abyss
 tile.dark.ashen_gate.name=Gate to the Ashen Limit
 tile.dark.forgotten_gate.name=Gate to the Forgotten Kingdom
 \nkey.dark.settlement_map=Settlement Atlas\n
+entity.dark.trial_warden=The Trial Warden
+message.dark.trial_warden.encounter=The Trial Warden stirs beneath the old stones.
