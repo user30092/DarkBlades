@@ -12,6 +12,7 @@ import net.minecraft.world.chunk.Chunk;
 import com.darkworld.world.tall.TallChunkCapability;
 import com.darkworld.world.tall.TallChunkData;
 import com.darkworld.world.tall.TallWorldRegistry;
+import com.darkworld.world.tall.TallLightingEvents;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -36,7 +37,10 @@ public final class ClientProxy extends CommonProxy {
                     || !TallWorldRegistry.isTallDimension(dimension)) return;
                 Chunk chunk = world.getChunkFromChunkCoords(chunkX, chunkZ);
                 TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
-                if (data != null) data.readFromNBT(payload);
+                if (data != null) {
+                    data.readFromNBT(payload);
+                    TallLightingEvents.scheduleWithNeighbors(world, chunkX, chunkZ);
+                }
             }
         });
     }
@@ -57,7 +61,10 @@ public final class ClientProxy extends CommonProxy {
                 if (data == null) return;
                 net.minecraft.block.state.IBlockState old =
                     data.setBlockState(x & 15, y, z & 15, state);
-                if (!old.equals(state)) world.notifyBlockUpdate(pos, old, state, 3);
+                if (!old.equals(state)) {
+                    TallLightingEvents.scheduleWithNeighbors(world, x >> 4, z >> 4);
+                    world.notifyBlockUpdate(pos, old, state, 3);
+                }
             }
         });
     }
