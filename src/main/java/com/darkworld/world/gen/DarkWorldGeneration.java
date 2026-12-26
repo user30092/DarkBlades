@@ -9,6 +9,7 @@ public final class DarkWorldGeneration {
 
     public static void register() {
         if (registered) return;
+        GameRegistry.registerWorldGenerator(new TallTerrainGenerator(), 0);
         GameRegistry.registerWorldGenerator(new DarkSurfaceStrataGenerator(), 5);
         GameRegistry.registerWorldGenerator(new DarkBiomeTransitionGenerator(), 10);
         GameRegistry.registerWorldGenerator(new DarkCaveGeologyGenerator(), 15);
