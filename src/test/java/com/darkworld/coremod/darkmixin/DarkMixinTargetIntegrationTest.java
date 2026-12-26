@@ -56,6 +56,41 @@ public class DarkMixinTargetIntegrationTest {
         assertTrue("Unexpected transformed owner for " + className,
             className.replace('.', '/').equals(node.name));
         assertHookCallsLink(node, hooks, className);
+        if ("net.minecraft.world.World".equals(className)) {
+            assertTargetMethodCallsHook(node, "isOutsideBuildHeight",
+                "(Lnet/minecraft/util/math/BlockPos;)Z", "isOutsideBuildHeight", className);
+        } else if ("net.minecraft.world.chunk.Chunk".equals(className)) {
+            assertTargetMethodCallsHook(node, "setBlockState",
+                "(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;)Lnet/minecraft/block/state/IBlockState;",
+                "setBlockState", className);
+        }
+    }
+
+    private static void assertTargetMethodCallsHook(ClassNode target, String methodName,
+                                                    String descriptor, String hookName,
+                                                    String targetName) {
+        MethodNode selected = null;
+        for (MethodNode method : target.methods) {
+            if (methodName.equals(method.name) && descriptor.equals(method.desc)) {
+                if (selected != null) {
+                    throw new AssertionError("Duplicate target method " + targetName + "." + methodName);
+                }
+                selected = method;
+            }
+        }
+        assertNotNull("Missing critical target method " + targetName + "." + methodName, selected);
+        for (AbstractInsnNode instruction = selected.instructions.getFirst();
+             instruction != null; instruction = instruction.getNext()) {
+            if (instruction instanceof MethodInsnNode) {
+                MethodInsnNode call = (MethodInsnNode) instruction;
+                if (call.getOpcode() == org.objectweb.asm.Opcodes.INVOKESTATIC
+                    && HOOK_OWNER.equals(call.owner) && hookName.equals(call.name)) {
+                    return;
+                }
+            }
+        }
+        throw new AssertionError("Critical placement hook not injected: "
+            + targetName + "." + methodName + " -> " + hookName);
     }
 
     private static void assertHookCallsLink(ClassNode target, ClassNode hooks,
