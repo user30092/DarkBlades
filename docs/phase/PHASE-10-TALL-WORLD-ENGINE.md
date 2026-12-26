@@ -1,6 +1,6 @@
 # Phase 10 — DarkBlades Tall World Engine
 
-Status: foundation started; runtime engine not implemented.
+Status: coordinate foundation and first logical storage adapter implemented; runtime engine not implemented.
 
 ## Target contract
 
@@ -24,7 +24,8 @@ Status: foundation started; runtime engine not implemented.
 - [ ] Add tests for coordinate boundaries and section mapping.
 
 ### 10.3 — Chunk storage and lifecycle
-- [ ] Implement 24-section storage adapter with palette/state and light arrays.
+- [x] Implement first logical 24-section adapter backed by vanilla ExtendedBlockStorage (not yet attached to Chunk).
+- [ ] Finalize stable palette codec and light-array persistence.
 - [ ] Integrate get/set block, height map, TileEntity, biome and dirty lifecycle.
 - [ ] Implement chunk provider and generation primer.
 - [ ] Preserve all vanilla dimension behavior.
