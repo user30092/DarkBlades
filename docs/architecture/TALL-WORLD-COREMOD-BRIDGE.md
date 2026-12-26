@@ -1,0 +1,44 @@
+# Tall World vanilla access bridge
+
+## Scope
+
+This bridge is the first runtime integration layer for DarkBlades dimensions 71–73. It does not alter the Overworld or unrelated dimensions. The canonical storage remains the 24-section TallChunkData capability for Y=0..383.
+
+## Bootstrap
+
+DarkBladesLoadingPlugin is loaded through Forge 1.12.2's FMLCorePlugin manifest attribute. Its transformer is excluded from its own transformation package. FMLCorePluginContainsFMLMods is set because the same JAR contains the normal @Mod entry point.
+
+The transformer resolves method names and descriptors through Forge's FMLDeobfuscatingRemapper, so it can identify MCP names while running with production SRG/obfuscated class files. It changes only World and Chunk.
+
+## First bridged methods
+
+- World.isOutsideBuildHeight(BlockPos): expands the allowed vertical range only for DarkBlades dimensions.
+- World.getActualHeight(): reports 384 in those dimensions.
+- World.isAreaLoaded(int,int,int,int,int,int,boolean): changes the vertical intersection limit from 256 to 384.
+- World.checkLight and World.checkLightFor: enqueue the logical tall relight pipeline instead of using the fixed 16-section vanilla light engine.
+- World.getLightFor and World.getCombinedLight: query the logical tall light arrays.
+- Chunk.getBlockState and Chunk.setBlockState: route Y=0..383 through the capability.
+- Chunk.getHeightValue: reads the capability height map.
+- Chunk.getLightFor: reads logical tall light.
+
+The normal World.setBlockState body remains in control. This preserves its vanilla flag processing, neighbor notifications, observers, comparator updates and world event listener notifications. The Chunk.setBlockState hook stores the state in the tall capability and sends the custom server-to-client delta.
+
+## Fail-closed behavior
+
+- Missing tall capability in a registered tall dimension throws an explicit exception instead of silently falling through to a 16-section array.
+- TileEntity blocks are rejected until a real tall TileEntity lifecycle is implemented.
+- Invalid Y values are left to vanilla build-height handling.
+- Non-DarkBlades dimensions use untouched vanilla code.
+
+## Known incomplete integration
+
+This bridge is not a playable 384-high implementation by itself. Still required:
+
+1. Client ViewFrustum / RenderGlobal / RenderChunk support for 24 vertical render sections.
+2. Correct chunk packet and section-mask replacement for initial tall chunk delivery; the existing custom NBT snapshot remains separate from vanilla chunk packets.
+3. Entity collision enumeration and movement integration for tall blocks.
+4. TileEntity lifecycle, ticking, lookup, save/load and packet synchronization.
+5. Tall-aware precipitation, spawn selection, scheduled block ticks, structure bounds and every remaining fixed-height query.
+6. Runtime verification in both integrated and dedicated-server sessions.
+
+Do not remove the experimental status until those items pass the acceptance checklist.
