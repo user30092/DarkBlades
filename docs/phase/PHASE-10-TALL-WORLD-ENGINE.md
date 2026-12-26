@@ -260,6 +260,6 @@ The user has authorized removal of CubicChunks and selected the native engine as
 
 ## Tall section-array bridge — 2026-12-26
 
-`Chunk.getBlockStorageArray()` is now intercepted for the three registered tall dimensions and returns the stable 24-slot `TallChunkStorage` iteration array. Vanilla dimensions still fall through to the original 16-slot array. This makes generic vanilla/mod section iterators see sections above Y=255 rather than silently iterating only the legacy storage. The vanilla Chunk serializer continues to own its private legacy array; the 24-section payload remains serialized by the Forge capability, avoiding accidental duplication or format changes in Anvil `Sections` NBT. The existing server random-tick redirect remains explicit and unchanged.
+A proposed global interception of `Chunk.getBlockStorageArray()` was withdrawn after reviewing the vanilla Anvil save/load path: that accessor may be used by the legacy serializer, so returning 24 entries there could create incompatible `Sections` NBT and break reloads. The accessor remains vanilla. The 24-slot capability array is exposed only through explicit tall-aware hooks, including the dedicated server random-tick redirect. Rendering must consume tall block/light data through the patched `ChunkCache`/`TallBlockAccess` path rather than relying on a global section-array replacement.
 
-This is source-level integration only. Renderer, lighting, third-party mod iteration, and save/reload behavior still require the deferred consolidated runtime validation pass.
+This is a safer source-level boundary, not proof of renderer correctness. Renderer, lighting, third-party mod iteration, and save/reload behavior still require the deferred consolidated runtime validation pass.
