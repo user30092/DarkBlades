@@ -119,8 +119,8 @@ jar {
             'Implementation-Vendor': 'user30092',
             'FMLCorePlugin': 'com.darkworld.coremod.DarkBladesLoadingPlugin',
             'FMLCorePluginContainsFMLMod': 'true',
-            'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
-            'TweakOrder': '0',
+            // Mixin is bootstrapped by DarkBladesLoadingPlugin. Do not add TweakClass:
+            // Forge's coremod scanner skips normal mod discovery for cascading tweakers.
             'MixinConfigs': 'darkblades.mixins.json'
         )
     }
