@@ -3,10 +3,15 @@ package com.darkworld.world.tall;
 import com.darkworld.world.dimension.DarkDimensions;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
+import org.junit.BeforeClass;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class TallChunkStorageTickViewTest {
+    @BeforeClass public static void initializeMinecraftRegistries() {
+        MinecraftTestBootstrap.initialize();
+    }
+
     @Test
     public void emptySectionsUseVanillaNullStorageSentinel() {
         TallChunkStorage storage = new TallChunkStorage(DarkDimensions.ABYSS_ID, true);
