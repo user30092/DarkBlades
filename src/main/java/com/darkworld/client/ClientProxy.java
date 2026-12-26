@@ -2,11 +2,13 @@ package com.darkworld.client;
 
 import com.darkworld.core.CommonProxy;
 import java.util.List;
+import java.util.ArrayList;
 import com.darkworld.core.PlayerData;
 import com.darkworld.network.NetworkHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTUtil;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -46,6 +48,7 @@ public final class ClientProxy extends CommonProxy {
                     long incomingRevision = root.hasKey("Revision", 4) ? root.getLong("Revision") : 0L;
                     if (incomingRevision < data.getRevision()) return;
                     data.readFromNBT(payload);
+                    restoreTallTileEntities(world, chunk, payload.getTagList("TallTileEntities", 10));
                     TallLightingEvents.scheduleWithNeighbors(world, chunkX, chunkZ);
                     BlockPos from = new BlockPos(chunkX << 4, TallWorldConstants.MIN_Y, chunkZ << 4);
                     BlockPos to = new BlockPos((chunkX << 4) + 15,
@@ -54,6 +57,36 @@ public final class ClientProxy extends CommonProxy {
                 }
             }
         });
+    }
+
+
+    private static void restoreTallTileEntities(World world, Chunk chunk, NBTTagList tags) {
+        List<BlockPos> existing = new ArrayList<BlockPos>();
+        for (BlockPos pos : chunk.getTileEntityMap().keySet()) {
+            if (pos.getY() >= TallWorldConstants.MIN_Y
+                && pos.getY() < TallWorldConstants.MAX_Y_EXCLUSIVE) {
+                existing.add(pos);
+            }
+        }
+        for (BlockPos pos : existing) {
+            world.removeTileEntity(pos);
+        }
+
+        for (int i = 0; i < tags.tagCount(); i++) {
+            NBTTagCompound tag = tags.getCompoundTagAt(i);
+            BlockPos pos = new BlockPos(tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"));
+            if ((pos.getX() >> 4) != chunk.x || (pos.getZ() >> 4) != chunk.z
+                || pos.getY() < TallWorldConstants.MIN_Y
+                || pos.getY() >= TallWorldConstants.MAX_Y_EXCLUSIVE) continue;
+
+            net.minecraft.block.state.IBlockState state = world.getBlockState(pos);
+            if (!state.getBlock().hasTileEntity(state)) continue;
+            TileEntity tileEntity = state.getBlock().createTileEntity(world, state);
+            if (tileEntity == null) continue;
+            world.setTileEntity(pos, tileEntity);
+            tileEntity.readFromNBT(tag);
+            tileEntity.markDirty();
+        }
     }
 
     @Override public void handleTallBlockUpdate(final int dimension, final int x, final int y,
