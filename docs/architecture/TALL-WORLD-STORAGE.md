@@ -1,6 +1,6 @@
 # Tall World Storage
 
-Status: first logical section adapter implemented; vanilla Chunk lifecycle integration and persistence are not implemented yet.
+Status: 24-section capability is attached to Forge Chunk and serialized through the chunk capability lifecycle; vanilla Chunk section replacement is not implemented.
 
 ## Coordinate model
 
@@ -10,7 +10,7 @@ The three DarkBlades realms use Y=0..383, with 24 logical 16³ sections. Logical
 
 `TallChunkStorage` owns a fixed 24-slot array of vanilla `ExtendedBlockStorage` objects. Sections are allocated lazily on the first non-air write. Empty allocated sections are retained because their light arrays may still contain data until a future relighting pass reconciles them. It validates chunk-local X/Z, dimension identity and world Y. The adapter exposes block get/set, section access, a defensive array copy and allocation count.
 
-The adapter is not yet attached to `net.minecraft.world.chunk.Chunk`. `TallChunkData` now provides a mutation facade that updates its logical height map and dirty flag when blocks change. Callers must still maintain TileEntity lifecycle, entity persistence, world notifications and actual light propagation. It does not provide a complete world implementation or make blocks above Y=255 playable by itself.
+`TallChunkCapabilityEvents` attaches `TallChunkData` to chunks in dimensions 71–73 using Forge's `AttachCapabilitiesEvent<Chunk>`. The capability provider serializes the versioned payload through Forge's chunk capability NBT lifecycle, and mutations notify the owning chunk's dirty state. This is a parallel 24-section layer: vanilla `Chunk.getBlockState/setBlockState`, its own 16-section array, height map, TileEntity lifecycle, entity persistence and light propagation are not replaced. It does not make blocks above Y=255 playable by itself.
 
 ## Additional implemented data structures
 
@@ -21,7 +21,9 @@ The adapter is not yet attached to `net.minecraft.world.chunk.Chunk`. `TallChunk
 - `TallChunkPos`: checked world/chunk-local X/Z conversion helper.
 - `TallChunkStorage`: block-light and skylight nibble access, geometric column-height rescanning, validated section restoration and occupancy-mask generation.
 
-These are reusable pieces of the future chunk bridge, not a claim that vanilla chunk loading, saving or rendering has been replaced.
+`TallWorldAccess` exposes explicit get/set methods for opted-in systems, and `TallBlockAccess` adapts the logical layer to `IBlockAccess` for future renderer integrations. `TallWorldAccess` currently rejects TileEntity blocks rather than silently losing their data. `TallChunkCapabilityEvents` sends a full custom snapshot when a player begins watching a tall chunk; block-state changes made through `TallWorldAccess` are sent as server-authoritative deltas.
+
+These are an auxiliary capability storage and access path, not a replacement for vanilla chunk sections, physics, lighting, or rendering.
 
 ## Vanilla baseline
 
@@ -58,4 +60,4 @@ No automatic conversion is allowed for unknown CubicChunks or third-party chunk 
 
 ## Outstanding implementation
 
-The logical section serializer is implemented, but attachment to vanilla Anvil chunk save/load, migration tooling, TileEntity lifecycle bridge, entity persistence audit and automated corruption/round-trip tests are not implemented. Forge ChunkDataEvent is only a supplementary integration hook, not the complete persistence mechanism.
+The logical section serializer and Forge Chunk capability persistence path are implemented. The capability is attached to the owning chunk and participates in its NBT lifecycle. Migration tooling, TileEntity lifecycle bridge, entity persistence audit and automated corruption/round-trip tests remain outstanding.
