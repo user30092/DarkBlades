@@ -23,7 +23,7 @@
 - Core weapon, Dark Forge, Scavenger Knife, and Cleansing Tonic recipes now use DarkBlades resources rather than vanilla sticks, iron, diamonds, flint, furnace, ghast tear, or golden carrot.
 - All current authored chest loot tables use DarkBlades items/blocks; the loot-table JSON files were rewritten with the new catalogue.
 - Vanilla chest loot entries have been replaced with DarkBlades materials, relics, food, and equipment. The seven current authored chest loot tables are covered by a resource validation test; re-audit whenever new structures/loot tables are added.
-- Vanilla item textures used by authored item models (e.g. stone sword, nether star, iron ingot).
+- Item textures for the 10 core materials/consumables and five weapons are now original DarkBlades 16×16 pixel art. Armor, block, entity, and world-vegetation textures still have vanilla/temporary dependencies.
 - Armor material currently uses the vanilla iron armor texture suffix and vanilla equip sound.
 - Weapon tiers previously reused vanilla wood/stone/iron/diamond ToolMaterial values; these have now been replaced by five authored DarkBlades ToolMaterial tiers. ItemSword remains only as the underlying combat/item mechanic.
 - The biome top/filler palette, regional transition patches, ground cover, and Forgotten Plains road surface now use DarkBlades blocks. Natural tree trunks/canopies and some foliage, snow layers, chest TileEntities, glass panes, torches, water, and base underground stone still use vanilla blocks as temporary terrain/utility mechanics. Hamlet walls/roofs/foundations and marsh bridge decks/rails now use DarkBlades masonry. Replace only when authored equivalents exist and save compatibility is understood.
@@ -69,3 +69,5 @@
 - Automated resource tests parse the current 23 recipe JSON files and seven chest loot tables and reject vanilla item IDs in authored ingredients/loot.
 - Forge CI run 52010417080 passed the 1.12.2 build/test matrix on 14.23.5.2768, 14.23.5.2847 and 14.23.5.2859.
 - This does not replace runtime validation of fresh world generation, structure placement, model rendering, food use, NPC transactions or multiplayer.
+
+- Original pixel-art textures are bundled for Scavenger Meat, Field Ration, Ashen Core, Frost Crystal, Gloom Shard, Dark Alloy, Ancient Seal, Ward Charm, Cleansing Tonic, Ashen Ore Chunk, Scavenger Knife, Rusted Sword, Heavy Cleaver, Darkforge Blade and Oathbreaker.
