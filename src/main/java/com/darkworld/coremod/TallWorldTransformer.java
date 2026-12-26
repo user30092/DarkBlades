@@ -59,6 +59,16 @@ public final class TallWorldTransformer implements IClassTransformer {
     }
 
     private boolean patchWorld(ClassNode node, String owner) {
+        requireMethod(node, owner, "isOutsideBuildHeight", "(L" + POS + ";)Z");
+        requireMethod(node, owner, "checkLight", "(L" + POS + ";)Z");
+        requireMethod(node, owner, "checkLightFor", "(L" + SKY + ";L" + POS + ";)Z");
+        requireMethod(node, owner, "getLight", "(L" + POS + ";)I");
+        requireMethod(node, owner, "getLight", "(L" + POS + ";Z)I");
+        requireMethod(node, owner, "canSeeSky", "(L" + POS + ";)Z");
+        requireMethod(node, owner, "getLightFor", "(L" + SKY + ";L" + POS + ";)I");
+        requireMethod(node, owner, "getCombinedLight", "(L" + POS + ";I)I");
+        requireMethod(node, owner, "getActualHeight", "()I");
+        requireMethod(node, owner, "isAreaLoaded", "(IIIIIIZ)Z");
         boolean changed = false;
         for (MethodNode method : node.methods) {
             String mapped = mapName(owner, method);
@@ -100,13 +110,27 @@ public final class TallWorldTransformer implements IClassTransformer {
                     "(Lnet/minecraft/world/World;)I");
                 changed = true;
             } else if ("isAreaLoaded".equals(mapped) && desc.equals("(IIIIIIZ)Z")) {
-                changed |= expandAreaLoadedHeight(method);
+                if (!expandAreaLoadedHeight(method)) {
+                    throw new IllegalStateException("World.isAreaLoaded no longer contains the expected 256-block bound");
+                }
+                changed = true;
             }
         }
+        if (!changed) throw new IllegalStateException("No World methods were patched");
         return changed;
     }
 
     private boolean patchChunk(ClassNode node, String owner) {
+        requireMethod(node, owner, "getBlockState", "(L" + POS + ";)L" + STATE + ";");
+        requireMethod(node, owner, "setBlockState", "(L" + POS + ";L" + STATE + ";)L" + STATE + ";");
+        requireMethod(node, owner, "getHeightValue", "(II)I");
+        requireMethod(node, owner, "getLowestHeight", "()I");
+        requireMethod(node, owner, "getPrecipitationHeight", "(L" + POS + ";)L" + POS + ";");
+        requireMethod(node, owner, "getLightSubtracted", "(L" + POS + ";I)I");
+        requireMethod(node, owner, "canSeeSky", "(L" + POS + ";)Z");
+        requireMethod(node, owner, "getTopFilledSegment", "()I");
+        requireMethod(node, owner, "isEmptyBetween", "(II)Z");
+        requireMethod(node, owner, "getLightFor", "(L" + SKY + ";L" + POS + ";)I");
         boolean changed = false;
         for (MethodNode method : node.methods) {
             String mapped = mapName(owner, method);
@@ -155,14 +179,18 @@ public final class TallWorldTransformer implements IClassTransformer {
                 changed = true;
             }
         }
+        if (!changed) throw new IllegalStateException("No Chunk methods were patched");
         return changed;
     }
 
 
     private boolean patchViewFrustum(ClassNode node, String owner) {
+        requireMethod(node, owner, "setCountChunksXYZ", "(I)V");
         FieldNode worldField = findField(node, owner, "world");
         FieldNode countYField = findField(node, owner, "countChunksY");
-        if (worldField == null || countYField == null) return false;
+        if (worldField == null || countYField == null) {
+            throw new IllegalStateException("ViewFrustum fields world/countChunksY were not found");
+        }
         boolean changed = false;
         for (MethodNode method : node.methods) {
             if (!"setCountChunksXYZ".equals(mapName(owner, method))
@@ -194,23 +222,30 @@ public final class TallWorldTransformer implements IClassTransformer {
                 break;
             }
         }
+        if (!changed) throw new IllegalStateException("ViewFrustum.setCountChunksXYZ was not patched");
         return changed;
     }
 
     private boolean patchRenderGlobal(ClassNode node, String owner) {
         FieldNode worldField = findField(node, owner, "world");
-        if (worldField == null) return false;
+        if (worldField == null) throw new IllegalStateException("RenderGlobal.world field was not found");
+        requireMethod(node, owner, "getRenderChunkOffset",
+            "(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/client/renderer/chunk/RenderChunk;Lnet/minecraft/util/EnumFacing;)Lnet/minecraft/client/renderer/chunk/RenderChunk;");
         boolean changed = false;
         for (MethodNode method : node.methods) {
             if (!"getRenderChunkOffset".equals(mapName(owner, method))) continue;
             changed |= replaceHeightConstants(method, node.name, worldField);
         }
+        if (!changed) throw new IllegalStateException("RenderGlobal.getRenderChunkOffset was not patched");
         return changed;
     }
 
     private boolean patchChunkCache(ClassNode node, String owner) {
         FieldNode worldField = findField(node, owner, "world");
-        if (worldField == null) return false;
+        if (worldField == null) throw new IllegalStateException("ChunkCache.world field was not found");
+        requireMethod(node, owner, "getBlockState", "(L" + POS + ";)L" + STATE + ";");
+        requireMethod(node, owner, "getLightForExt", "(L" + SKY + ";L" + POS + ";)I");
+        requireMethod(node, owner, "getLightFor", "(L" + SKY + ";L" + POS + ";)I");
         boolean changed = false;
         for (MethodNode method : node.methods) {
             String mapped = mapName(owner, method);
@@ -231,7 +266,16 @@ public final class TallWorldTransformer implements IClassTransformer {
                 changed |= replaceHeightConstants(method, node.name, worldField);
             }
         }
+        if (!changed) throw new IllegalStateException("ChunkCache methods were not patched");
         return changed;
+    }
+
+    private static void requireMethod(ClassNode node, String owner, String mappedName, String mappedDesc) {
+        for (MethodNode method : node.methods) {
+            if (mappedName.equals(mapName(owner, method)) && mappedDesc.equals(mapDesc(method.desc))) return;
+        }
+        throw new IllegalStateException("Missing required 1.12.2 target method "
+            + owner + "." + mappedName + mappedDesc);
     }
 
     private static FieldNode findField(ClassNode node, String owner, String mappedName) {
