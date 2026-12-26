@@ -28,7 +28,6 @@ minecraft {
         client {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'
-            property 'fml.coreMods.load', 'com.darkworld.coremod.DarkBladesLoadingPlugin'
             mods {
                 dark {
                     source sourceSets.main
@@ -38,7 +37,6 @@ minecraft {
         server {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'
-            property 'fml.coreMods.load', 'com.darkworld.coremod.DarkBladesLoadingPlugin'
             mods {
                 dark {
                     source sourceSets.main
@@ -53,15 +51,12 @@ repositories {
     maven { url = 'https://repo.spongepowered.org/maven/' }
 }
 
-configurations {
-    mixinRuntime
-}
-
 dependencies {
     minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
+    // Mixin is provided by the separate MixinBootstrap runtime mod.
+    // Do not shade Mixin into DarkBlades: LaunchWrapper must own its classloader.
     compileOnly 'org.spongepowered:mixin:0.8.5'
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    mixinRuntime('org.spongepowered:mixin:0.8.5') { transitive = false }
     testImplementation 'junit:junit:4.13.2'
 }
 
@@ -94,20 +89,9 @@ processResources {
 }
 
 jar {
-    // Mixin is embedded because Forge 1.12.2 does not guarantee a compatible
-    // Mixin runtime for standalone DarkBlades installations.
-    from {
-        configurations.mixinRuntime.collect { zipTree(it) }
-    }
-    // SpecialSource (used by Forge 1.12.2 reobfuscation) bundles an older
-    // ASM reader which cannot parse Java 16+ multi-release classes. They are
-    // never selected by the Java 8 runtime targeted by this mod.
+    // MixinBootstrap initializes Mixin through LaunchWrapper and discovers
+    // this configuration from the manifest. Keep Mixin classes out of this JAR.
     exclude 'META-INF/versions/**', 'module-info.class'
-    // Mixin 0.8.5 also ships optional ModLauncher integration classes built
-    // for Java 16. Forge 1.12.2 uses LaunchWrapper and never loads these.
-    exclude 'org/spongepowered/asm/launch/MixinLaunchPlugin.class'
-    exclude 'org/spongepowered/asm/launch/MixinTransformationService.class'
-    exclude '**/ContainerHandleModLauncherEx*.class'
     exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
     manifest {
         attributes(
@@ -117,10 +101,6 @@ jar {
             'Implementation-Title': project.name,
             'Implementation-Version': project.version,
             'Implementation-Vendor': 'user30092',
-            'FMLCorePlugin': 'com.darkworld.coremod.DarkBladesLoadingPlugin',
-            'FMLCorePluginContainsFMLMod': 'true',
-            // Mixin is bootstrapped by DarkBladesLoadingPlugin. Do not add TweakClass:
-            // Forge's coremod scanner skips normal mod discovery for cascading tweakers.
             'MixinConfigs': 'darkblades.mixins.json'
         )
     }
