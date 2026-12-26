@@ -38,3 +38,10 @@ At job start, the four horizontal border light planes are fingerprinted. At comp
 ## Validation still required
 
 Test direct skylight, opaque roofs, translucent blocks, caves, overhangs, block-light sources and removal, opacity changes, section transitions 15/16, 255/256 and 367/368, horizontal chunk borders, save/reload during an active job, chunk unload/reload, and convergence with different chunk-load orders. Profile tick time and queue memory before enabling large-scale realms.
+
+
+## Loaded-chunk query safety (2026-12-26)
+
+TallWorldHooks now resolves light-query chunks through the provider's already-loaded lookup rather than `provideChunk`. Queries for unloaded positions return the conservative zero-light result and do not initiate chunk generation/loading as a side effect. This applies to World light, neighbor-brightness, sky visibility, direct SKY/BLOCK channel and combined-light paths. The lighting solver's own neighbor imports already followed the same loaded-only policy.
+
+This change is source-reviewed but still needs Forge runtime verification, especially around client ChunkCache and world-unload races.
