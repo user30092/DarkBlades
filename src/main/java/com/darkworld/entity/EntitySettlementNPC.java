@@ -173,7 +173,7 @@ public class EntitySettlementNPC extends EntityCreature {
         DarkFaction faction = factionForProfession();
         int reputationGain;
         switch (profession) {
-            case TRADER: offering = Items.BREAD; reputationGain = 2; break;
+            case TRADER: offering = DarkItems.FIELD_RATION; reputationGain = 2; break;
             case BLACKSMITH: offering = DarkItems.DARK_ALLOY; reputationGain = 3; break;
             case ASH_KEEPER: offering = DarkItems.CLEANSING_TONIC; reputationGain = 2; break;
             default: return false;
@@ -265,7 +265,7 @@ public class EntitySettlementNPC extends EntityCreature {
     private boolean tryTrade(EntityPlayer player) {
         switch (profession) {
             case TRADER:
-                return exchange(player, Items.ROTTEN_FLESH, 2, Items.BREAD, 1,
+                return exchange(player, DarkItems.SCAVENGER_MEAT, 2, DarkItems.FIELD_RATION, 1,
                         "message.dark.npc.trade.trader");
             case BLACKSMITH:
                 return exchange(player, Items.IRON_INGOT, 4, DarkWeaponItems.RUSTED_SWORD, 1,
