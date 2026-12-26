@@ -18,6 +18,7 @@ public final class TallChunkData {
     private final TallChunkStorage storage;
     private final TallHeightMap heightMap;
     private boolean dirty;
+    private Runnable dirtyListener;
 
     public TallChunkData(int dimensionId, boolean hasSkyLight) {
         TallWorldRegistry.requireTallDimension(dimensionId);
@@ -50,7 +51,7 @@ public final class TallChunkData {
         } else if (previous.getMaterial() != Material.AIR && y + 1 >= oldHeight) {
             heightMap.setHeight(localX, localZ, storage.recalculateColumnHeight(localX, localZ));
         }
-        dirty = true;
+        markDirty();
         return previous;
     }
 
@@ -60,7 +61,7 @@ public final class TallChunkData {
 
     public void setBlockLight(int localX, int y, int localZ, int value) {
         storage.setBlockLight(localX, y, localZ, value);
-        dirty = true;
+        markDirty();
     }
 
     public int getSkyLight(int localX, int y, int localZ) {
@@ -69,11 +70,20 @@ public final class TallChunkData {
 
     public void setSkyLight(int localX, int y, int localZ, int value) {
         storage.setSkyLight(localX, y, localZ, value);
-        dirty = true;
+        markDirty();
     }
 
     public boolean isDirty() { return dirty; }
-    public void markDirty() { dirty = true; }
+
+    public void setDirtyListener(Runnable listener) {
+        this.dirtyListener = listener;
+    }
+
+    public void markDirty() {
+        dirty = true;
+        if (dirtyListener != null) dirtyListener.run();
+    }
+
     public void markClean() { dirty = false; }
 
     /**
