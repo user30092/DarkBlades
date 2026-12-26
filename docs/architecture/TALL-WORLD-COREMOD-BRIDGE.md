@@ -56,3 +56,12 @@ Do not describe the 384-high world as playable until the acceptance checklist pa
 ## Random-tick section view invariant
 
 Vanilla WorldServer.updateBlocks compares every iterated entry against Chunk.NULL_BLOCK_STORAGE and then calls needsRandomTick(). A null entry would therefore cause a NullPointerException. TallChunkStorage now maintains a stable parallel 24-entry tick view in which every unallocated section is the vanilla sentinel and every allocated section points at its live ExtendedBlockStorage. The view is updated by section creation, replacement, clearing and explicit section installation, so the server loop performs no per-tick allocation. TallChunkStorageTickViewTest covers empty, allocated and cleared slots; it has not yet been executed.
+
+
+## Revisioned TileEntity delta payload
+
+TallBlockUpdateMessage now carries both the block-state NBT and the new TileEntity's full NBT payload. The server captures the TileEntity after installing it. The client applies the block state, performs the matching old/new TileEntity lifecycle transition, then reads the synchronized NBT into the resulting instance before notifying render listeners.
+
+Same-block state changes preserve the existing TileEntity and call updateContainingBlockInfo rather than unnecessarily replacing it. Replacing/removing a TileEntity-bearing block removes the old instance before the new block state becomes visible, avoiding World.removeTileEntity consulting the new state.
+
+Initial chunk delivery still depends on vanilla chunk TileEntity tags plus the custom TallChunkData snapshot; verify high-Y TileEntity tags in the actual 1.12.2 chunk packet and save/load path.
