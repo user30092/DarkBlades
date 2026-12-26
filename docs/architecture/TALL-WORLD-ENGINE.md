@@ -1,0 +1,78 @@
+# DarkBlades Tall World Engine
+
+Status: architecture and vertical-coordinate foundation only; not yet a playable height extension.
+Target: Minecraft 1.12.2, Forge 14.23.5.2861, Java 8, Gradle 5.6.4, ForgeGradle 3.x.
+
+## Goals and invariants
+
+- Dimensions 71 (Abyss), 72 (Ashen Limit) and 73 (Forgotten Kingdom): block Y in [0, 384), 24 sections of 16 blocks.
+- Vanilla Overworld and unrelated dimensions retain vanilla height and storage semantics.
+- Section index is (Y - minY) >> 4; local Y is (Y - minY) & 15.
+- Y=383 is valid; Y=384 is not.
+- CubicChunks remains a declared runtime dependency until the native replacement passes integrated client/server tests.
+
+## Repository findings (main, inspected 2026-12-26)
+
+- build.gradle targets Forge 1.12.2-14.23.5.2861, stable_39 mappings and Java 8; ForgeGradle 3.x is used.
+- DarkDimensions registers stable dimension IDs 71–73.
+- DarkDimensionProvider extends WorldProviderSurface and currently uses vanilla provider behavior.
+- DarkRealmWorldGenerator is an IWorldGenerator pass that samples a surface position using World.getHeight; it does not generate a volume across all 24 vertical sections.
+- DarkWorldGeneration registers legacy IWorldGenerator passes, not a cube-native terrain pipeline.
+- DarkBlades.java declares required-after:cubicchunks; mcmod.info lists cubicchunks in dependencies; README and docs/integrations/CUBICCHUNKS.md describe it as mandatory.
+- build.gradle itself does not declare a CubicChunks Maven dependency. The hard dependency currently comes from Forge metadata.
+
+## Vanilla/Forge constraints verified against 1.12.2 Javadocs
+
+### Chunk and section storage
+
+Chunk exposes getBlockStorageArray()/setStorageArrays(ExtendedBlockStorage[]), getBlockState, setBlockState, getLightFor/setLightFor, getHeight/getHeightValue, getTopFilledSegment, read(PacketBuffer, int, boolean), and its own height/light bookkeeping. ExtendedBlockStorage owns a BlockStateContainer plus block-light and optional sky-light nibble arrays; its constructor takes a section base Y and a skylight flag. Allocating 24 ExtendedBlockStorage instances does not update every caller that assumes 16 sections, nor height maps, packet masks, lighting, world bounds or rendering.
+
+### World and provider
+
+World exposes getActualHeight(), block access and light access. WorldProvider supplies dimension-level behavior, but a provider override alone cannot expand Chunk storage or the network/render pipeline. Existing providers inherit vanilla 256-block assumptions in multiple paths.
+
+### Persistence
+
+Forge ChunkDataEvent.Load and ChunkDataEvent.Save expose the chunk NBTTagCompound and run in the chunk load/save pipeline. They are suitable for versioned auxiliary data, but cannot by themselves replace vanilla section storage, height maps, lighting, entity/tile-entity lifecycle or chunk read/write logic. ChunkDataEvent.Load fires during ChunkIOProvider.syncCallback; expensive decoding and world mutation must not run unsafely on asynchronous work.
+
+### Coremod entry point
+
+Forge 1.12.2 exposes IFMLLoadingPlugin with getASMTransformerClass(), optional setup/mod-container/AT hooks and injectData(). Each transformer must validate target class, method descriptor and expected instruction pattern before modifying bytecode. The repository currently has no coremod bootstrap or transformer; do not advertise a transform as active until the JAR manifest and development launch path both load it.
+
+## Proposed architecture
+
+1. Coordinate contract in world.tall: constants, dimension registry and checked conversion helpers. Implemented in this foundation package.
+2. Chunk storage adapter: 24 logical sections with explicit dirty/empty state. This is not yet vanilla Chunk storage.
+3. Chunk lifecycle bridge: instrument the smallest necessary set of vanilla Chunk, ChunkProvider and World methods. Preserve vanilla paths outside IDs 71–73.
+4. Save format: versioned per-chunk compound under a namespaced key; checksums and fail-closed validation. Preserve original vanilla NBT untouched.
+5. Network: custom dimension handshake and chunk-section payloads with strict bounds, dimension identity, version and length validation.
+6. Lighting: vertical light storage and propagation queue, including cross-section and cross-chunk edges.
+7. Rendering: render-section enumeration and frustum integration on client only.
+8. Generation: tall-aware primer and deterministic 3D terrain stages; legacy IWorldGenerator structures remain surface/population passes until migrated.
+9. Dimension rollout: enable one test dimension first, then all three after save/network/light/render coverage.
+10. Dependency retirement: remove CubicChunks metadata only after the above is implemented and tested.
+
+## Candidate vanilla touch points (verify bytecode before transforms)
+
+- net.minecraft.world.chunk.Chunk: storage array, block access, height map, skylight propagation, light lookup, serialization and packet read/write.
+- net.minecraft.world.World and WorldServer: bounds, block/light access, height and scheduled updates.
+- net.minecraft.world.chunk.ChunkPrimer and chunk providers: generation bounds and construction.
+- net.minecraft.world.chunk.storage.AnvilChunkLoader: save/load integration; Forge chunk data events are auxiliary hooks only.
+- net.minecraft.network.play.server.SPacketChunkData and client chunk handler: section mask and payload format.
+- net.minecraft.client.renderer.ViewFrustum, RenderGlobal and RenderChunk: vertical render-section count and culling. Client-only.
+- Entity collision uses world block queries and bounding boxes, but spawn/height/precipitation queries and tracking need a separate fixed-height audit.
+
+This list is an investigation queue, not a claim that every class must be transformed. Prefer API integration where sufficient and a small set of explicit transformers where necessary.
+
+## Compatibility and failure policy
+
+- Never reinterpret a pre-existing vanilla chunk as tall data.
+- Reject unknown storage versions, invalid section counts, truncated arrays and invalid Y values with diagnostics; do not silently clamp or discard.
+- Do not mutate dimension 0 or vanilla dimension saves.
+- Do not claim compatibility with arbitrary terrain, lighting, optimization or rendering mods until tested.
+- First runtime acceptance target is a dedicated test world in one DarkBlades dimension.
+- Until a complete client/server vertical path exists, keep the engine experimental and CubicChunks required.
+
+## Implementation stages
+
+See PHASE-10-TALL-WORLD-ENGINE.md.
