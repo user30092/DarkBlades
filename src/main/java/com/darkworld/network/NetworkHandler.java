@@ -9,6 +9,16 @@ import com.darkworld.environment.DarkWeatherService;
 import com.darkworld.environment.DarkWeatherType;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTUtil;
+import net.minecraftforge.fml.common.network.ByteBufUtils;
+import net.minecraftforge.fml.common.network.NetworkRegistry;
+import com.darkworld.world.tall.TallChunkData;
+import com.darkworld.world.tall.TallWorldRegistry;
+import com.darkworld.world.tall.TallWorldAccess;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
@@ -33,7 +43,26 @@ public final class NetworkHandler {
         CHANNEL.registerMessage(AttributeUpgradeHandler.class, AttributeUpgradeMessage.class, 3, Side.SERVER);
         CHANNEL.registerMessage(DialogueOpenMessage.Handler.class, DialogueOpenMessage.class, 4, Side.CLIENT);
         CHANNEL.registerMessage(DialogueChoiceMessage.Handler.class, DialogueChoiceMessage.class, 5, Side.SERVER);
+        CHANNEL.registerMessage(TallChunkSyncHandler.class, TallChunkSyncMessage.class, 6, Side.CLIENT);
+        CHANNEL.registerMessage(TallBlockUpdateHandler.class, TallBlockUpdateMessage.class, 7, Side.CLIENT);
         registered = true;
+    }
+
+    public static void sendTallChunk(EntityPlayerMP player, Chunk chunk, TallChunkData data) {
+        if (player == null || chunk == null || data == null) return;
+        NBTTagCompound payload = data.writeToNBT(new NBTTagCompound());
+        CHANNEL.sendTo(new TallChunkSyncMessage(data.getDimensionId(), chunk.x, chunk.z, payload), player);
+    }
+
+    public static void sendTallBlockUpdate(World world, BlockPos pos, net.minecraft.block.state.IBlockState state) {
+        if (world == null || world.isRemote || pos == null || state == null
+            || !TallWorldRegistry.isTallDimension(world.provider.getDimension())) return;
+        NBTTagCompound stateTag = NBTUtil.writeBlockState(new NBTTagCompound(), state);
+        NetworkRegistry.TargetPoint target = new NetworkRegistry.TargetPoint(
+            world.provider.getDimension(), pos.getX() + 0.5D, pos.getY() + 0.5D,
+            pos.getZ() + 0.5D, 256.0D);
+        CHANNEL.sendToAllAround(new TallBlockUpdateMessage(world.provider.getDimension(),
+            pos.getX(), pos.getY(), pos.getZ(), stateTag), target);
     }
 
     public static void sendPlayerData(EntityPlayerMP player, PlayerData data) {
@@ -56,6 +85,65 @@ public final class NetworkHandler {
 
     public static void sendAttributeUpgrade(PlayerAttribute attribute) {
         if (attribute != null) CHANNEL.sendToServer(new AttributeUpgradeMessage(attribute.ordinal()));
+    }
+
+
+    public static final class TallChunkSyncMessage implements IMessage {
+        private int dimension, chunkX, chunkZ;
+        private NBTTagCompound payload;
+        public TallChunkSyncMessage() { }
+        public TallChunkSyncMessage(int dimension, int chunkX, int chunkZ, NBTTagCompound payload) {
+            this.dimension = dimension; this.chunkX = chunkX; this.chunkZ = chunkZ;
+            this.payload = payload == null ? new NBTTagCompound() : payload;
+        }
+        @Override public void fromBytes(ByteBuf buf) {
+            dimension = buf.readInt(); chunkX = buf.readInt(); chunkZ = buf.readInt();
+            payload = ByteBufUtils.readTag(buf);
+            if (payload == null) payload = new NBTTagCompound();
+        }
+        @Override public void toBytes(ByteBuf buf) {
+            buf.writeInt(dimension); buf.writeInt(chunkX); buf.writeInt(chunkZ);
+            ByteBufUtils.writeTag(buf, payload);
+        }
+    }
+
+    public static final class TallChunkSyncHandler implements IMessageHandler<TallChunkSyncMessage, IMessage> {
+        @Override public IMessage onMessage(final TallChunkSyncMessage message, MessageContext context) {
+            if (context.side == Side.CLIENT) {
+                DarkBlades.PROXY.handleTallChunkSync(message.dimension, message.chunkX,
+                    message.chunkZ, message.payload);
+            }
+            return null;
+        }
+    }
+
+    public static final class TallBlockUpdateMessage implements IMessage {
+        private int dimension, x, y, z;
+        private NBTTagCompound state;
+        public TallBlockUpdateMessage() { }
+        public TallBlockUpdateMessage(int dimension, int x, int y, int z, NBTTagCompound state) {
+            this.dimension = dimension; this.x = x; this.y = y; this.z = z;
+            this.state = state == null ? new NBTTagCompound() : state;
+        }
+        @Override public void fromBytes(ByteBuf buf) {
+            dimension = buf.readInt(); x = buf.readInt(); y = buf.readInt(); z = buf.readInt();
+            state = ByteBufUtils.readTag(buf);
+            if (state == null) state = new NBTTagCompound();
+        }
+        @Override public void toBytes(ByteBuf buf) {
+            buf.writeInt(dimension); buf.writeInt(x); buf.writeInt(y); buf.writeInt(z);
+            ByteBufUtils.writeTag(buf, state);
+        }
+    }
+
+    public static final class TallBlockUpdateHandler implements IMessageHandler<TallBlockUpdateMessage, IMessage> {
+        @Override public IMessage onMessage(final TallBlockUpdateMessage message, MessageContext context) {
+            if (context.side == Side.CLIENT) {
+                DarkBlades.PROXY.handleTallBlockUpdate(message.dimension, message.x,
+                    message.y, message.z, message.state);
+            }
+            return null;
+        }
     }
 
     public static final class AttributeUpgradeMessage implements IMessage {
