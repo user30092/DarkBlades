@@ -4,15 +4,15 @@
 
 ## Обязательная вертикальная инфраструктура
 
-DarkBlades теперь требует CubicChunks для Minecraft 1.12.2. Vanilla-height fallback не поддерживается.
+DarkBlades больше не требует CubicChunks. Разработка вертикального мира ведётся исключительно на собственном Tall World Engine; vanilla-height fallback не считается целевой реализацией высоких измерений.
 
 - Целевой диапазон трёх измерений DarkBlades: **Y=0..383 (384 блока)**.
-- Измерения DarkBlades используют ID 71–73 и должны создаваться как CubicChunks worlds.
-- Overworld (0) и vanilla Nether (1) исключаются из принудительной загрузки CubicChunks через список исключений.
-- Требуемая конфигурация, настройка dedicated server, ограничения существующих сохранений и этапы проверки описаны в [CUBICCHUNKS.md](../integrations/CUBICCHUNKS.md).
-- CubicChunks обязателен на клиенте и сервере; отсутствие зависимости блокирует загрузку DarkBlades через Forge dependency resolver.
+- Измерения DarkBlades используют ID 71–73 и должны обслуживаться собственным Tall World Engine.
+- Overworld (0) и vanilla Nether (1) сохраняют стандартную высоту Minecraft.
+- Текущее состояние собственного движка и ограничения сохранений описаны в [Tall World Engine](../architecture/TALL-WORLD-ENGINE.md).
+- CubicChunks не является зависимостью и не должен устанавливаться для новых тестов DarkBlades.
 
-**Важная граница текущей реализации:** CubicChunks предоставляет вертикальное хранение и высоту мира, но сам по себе не создаёт полноценный рельеф выше Y=255. Текущий генератор измерений всё ещё основан на 2D surface pipeline и legacy Forge IWorldGenerator. Для полноценной генерации верхней полосы нужны cube-native terrain generator и cube population passes. До их реализации нельзя считать верхние 128 блоков наполненными законченным рельефом, пещерами, рудами и структурами.
+**Важная граница текущей реализации:** собственный Tall World Engine пока хранит высокие секции в отдельной capability-структуре и ещё не заменяет стандартный Chunk API, физику и рендеринг. Текущий генератор измерений всё ещё основан на 2D surface pipeline и legacy Forge IWorldGenerator. Для полноценной генерации верхней полосы нужны cube-native terrain generator и cube population passes. До их реализации нельзя считать верхние 128 блоков наполненными законченным рельефом, пещерами, рудами и структурами.
 
 ## Измерения
 
@@ -81,8 +81,8 @@ Hamlet generation may place one persistent NPC at the central hut. The spawn is 
 
 ## Критерии приёмки
 
-- CubicChunks обязателен и загружается на клиенте и dedicated server.
-- Новые миры создаются с целевым диапазоном 0..383 для измерений DarkBlades; Overworld и vanilla Nether остаются в исключениях.
+- DarkBlades загружается без CubicChunks на клиенте и dedicated server.
+- Нативный движок обслуживает диапазон 0..383 в измерениях DarkBlades; Overworld и vanilla Nether сохраняют vanilla-height.
 - Все измерения корректно регистрируются и загружаются на dedicated server.
 - Переходы не теряют инвентарь, характеристики и квестовые данные.
 - Генерация воспроизводима по seed.
