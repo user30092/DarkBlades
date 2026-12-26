@@ -47,12 +47,7 @@ public final class TallWorldHooks {
         }
         TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
         if (data == null) throw missingCapability(chunk);
-        net.minecraft.world.chunk.storage.ExtendedBlockStorage[] sections =
-            data.getStorage().copySectionArray();
-        for (int i = 0; i < sections.length; i++) {
-            if (sections[i] == null) sections[i] = Chunk.NULL_BLOCK_STORAGE;
-        }
-        return sections;
+        return data.getStorage().getSectionsForIteration();
     }
 
     public static int getEntitySectionCount(World world) {
