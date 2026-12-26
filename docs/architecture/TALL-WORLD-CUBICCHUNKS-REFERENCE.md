@@ -66,3 +66,15 @@ No CubicChunks source code is copied into DarkBlades by this reference document 
 ## Validation status
 
 This is a source review and architecture decision only. No Gradle build, client launch, dedicated-server launch or GitHub Actions run was performed as part of this review.
+
+
+## First Mixin migration landed
+
+DarkBlades now embeds SpongePowered Mixin 0.8.5, bootstraps it from the Forge coremod, packages a generated refmap, and registers `darkblades.mixins.json`. The first migrated hook is `World.isOutsideBuildHeight(BlockPos)`:
+
+- `TallWorldHeightMixin` injects at method HEAD with `require = 1`.
+- Only registered DarkBlades tall dimensions override the result, using the fixed 0..383 bounds.
+- All other dimensions continue through the untouched vanilla method.
+- The previous ASM `World` transformation has been removed; the remaining transformer still handles Chunk, ChunkCache, ViewFrustum, RenderGlobal and WorldServer pending their individual migrations.
+
+This is deliberately a narrow migration, not a claim that the entire coremod has been replaced. The Mixin bootstrap, refmap generation, remapping and runtime injection still require a Forge 14.23.5.2859 build and launch before being considered validated.
