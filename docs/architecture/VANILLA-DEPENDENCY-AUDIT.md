@@ -19,8 +19,10 @@
 
 ### Direct vanilla progression dependencies to replace
 - Scavenger Meat and Field Ration now replace vanilla rotten flesh/bread in Scavenger drops, Survivor quest/trade/donation, and abandoned-hamlet food loot.
-- NPC contracts/trades no longer require vanilla bread, rotten flesh, or iron ingots. Remaining shaped recipes and chest loot still contain vanilla ingredients and are queued for replacement.
-- Vanilla food, crops, bone, coal, ingots, nuggets, pearls, arrows, bows, leather, and other vanilla loot in DarkBlades chest loot tables.
+- NPC contracts/trades no longer require vanilla bread, rotten flesh, or iron ingots.
+- Core weapon, Dark Forge, Scavenger Knife, and Cleansing Tonic recipes now use DarkBlades resources rather than vanilla sticks, iron, diamonds, flint, furnace, ghast tear, or golden carrot.
+- All current authored chest loot tables use DarkBlades items/blocks; the loot-table JSON files were rewritten with the new catalogue.
+- Vanilla chest loot entries have been replaced with DarkBlades materials, relics, food, and equipment. The remaining loot tables should be re-audited whenever new structures are added.
 - Vanilla item textures used by authored item models (e.g. stone sword, nether star, iron ingot).
 - Armor material currently uses the vanilla iron armor texture suffix and vanilla equip sound.
 - Some world palette and generator routines still use vanilla dirt, grass, stone, clay, packed ice, gravel, logs, planks, leaves, and water as terrain/utility building blocks. Replace these only when an authored equivalent exists and generation/save compatibility is understood.
@@ -53,3 +55,5 @@
 - Blacksmith contracts/trades use Ashen Ore Chunks instead of vanilla iron ingots.
 - Abandoned hamlet food loot now uses DarkBlades food and materials.
 - Temporary model texture references still point to vanilla beef/bread; visual asset replacement remains open.
+
+- The standard crafting recipe type and grid remain Minecraft mechanics; the ingredients and outputs in the core DarkBlades progression path are now authored resources.
