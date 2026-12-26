@@ -140,12 +140,6 @@ public final class EntityTrialWarden extends EntityMob {
     }
 
     @Override
-    protected void dropFewItems(boolean wasRecentlyHit, int lootingModifier) {
-        dropItem(com.darkworld.item.DarkItems.ANCIENT_SEAL, 1);
-        dropItem(com.darkworld.item.DarkItems.DARK_ALLOY, 2 + rand.nextInt(3));
-    }
-
-    @Override
     public void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound compound) {
         super.readEntityFromNBT(compound);
         shockwaveCooldown = Math.max(0, Math.min(200, compound.getInteger("ShockwaveCooldown")));
