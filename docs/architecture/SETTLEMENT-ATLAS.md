@@ -7,7 +7,7 @@ The Settlement Atlas is a persistent, server-authoritative record of DarkBlades-
 ## Registration and naming
 
 - A hamlet is registered only after its structure generation has passed site validation and the generator has placed the hamlet.
-- Vanilla villages are indexed from the world's existing `VillageCollection`; each village center becomes a persistent atlas entry. The scan is throttled per world to once every 100 world ticks, and annihilated villages are ignored.
+- Compatibility only: already-existing villages are indexed from the world's `VillageCollection` (for old saves or third-party worlds); each village center becomes an atlas entry. New DarkBlades preset worlds disable vanilla map-feature structure generation, so this is not a source of new vanilla villages. The scan is throttled per world to once every 100 world ticks, and annihilated villages are ignored.
 - DarkBlades-generated hamlets and vanilla villages use different region-aware name pools, while the seed/coordinate-derived random seed keeps each generated name stable.
 - The record stores dimension, center X/Z, generated name, region key and discovery state.
 - Names are derived from world seed and settlement coordinates, so they remain stable across reloads and do not depend on the order in which chunks are explored.
@@ -33,7 +33,7 @@ The Settlement Atlas is a persistent, server-authoritative record of DarkBlades-
 
 ## Current scope and follow-up
 
-- The registry covers DarkBlades-generated hamlets and vanilla villages known to Minecraft's `VillageCollection`. Third-party village generators that do not register with the vanilla village system are not automatically indexed.
+- The registry covers DarkBlades-generated hamlets and, for backwards compatibility, pre-existing vanilla villages known to Minecraft's `VillageCollection`. The DarkBlades world preset does not generate new vanilla villages. Third-party village generators that do not register with the vanilla village system are not automatically indexed.
 - The existing generator creates small abandoned hamlets in Forgotten Plains and Ancient Thicket, so those are the initial map entries.
 - Planned extensions: register additional DarkBlades settlement types through a shared structure-registration API, add settlement categories/condition states, index supported third-party settlements through explicit adapters, and allow map selection to open detailed settlement records.
 - Runtime acceptance still requires a new world, generation of at least two nearby hamlets, proximity discovery, relog/restart persistence, and dedicated-server synchronization.
