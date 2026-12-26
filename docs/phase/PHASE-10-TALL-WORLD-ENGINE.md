@@ -319,3 +319,20 @@ server and a client on each matrix build, then exercise the three tall
 dimensions, class transformation, chunk lifecycle, lighting, rendering,
 TileEntity persistence and save/reload. Do not mark the engine release-ready
 until those runtime gates pass.
+
+
+## Compatibility matrix — verified CI results (2026-12-26)
+
+| Forge build | ForgeGradle artifact resolution | Project build/tests | Status |
+| --- | --- | --- | --- |
+| 14.23.5.2768 | Failed: legacy UserDev 2 artifact vs FG3 UserDev 3 request | Not reached | Not verified |
+| 14.23.5.2847 | Failed: legacy UserDev 2 artifact vs FG3 UserDev 3 request | Not reached | Not verified |
+| 14.23.5.2859 | Passed | Passed | Build/test verified; runtime still unverified |
+
+The failure on 2768/2847 is a build-toolchain artifact-format mismatch, not evidence
+of a DarkMixin bytecode incompatibility. Forge 1.12.2 releases in this range do not
+all use the same UserDev package generation. Supporting these versions requires a
+proper legacy ForgeGradle 2.3 build path (or another verified way to consume the
+UserDev 2 package), not a repository URL workaround or a suppressed CI failure.
+Until that toolchain path exists and runs the full project tests, these releases
+must remain marked unverified.
