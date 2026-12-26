@@ -21,6 +21,8 @@ import java.util.Map;
 public final class DarkBladesLoadingPlugin implements IFMLLoadingPlugin {
 
     public DarkBladesLoadingPlugin() {
+        com.darkworld.coremod.darkmixin.DarkMixinRegistry.register(
+            new com.darkworld.coremod.darkmixin.DarkWorldHeightTransformer());
         MixinBootstrap.init();
         Mixins.addConfiguration("darkblades.mixins.json");
     }
