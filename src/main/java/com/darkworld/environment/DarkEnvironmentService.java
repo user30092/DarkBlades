@@ -115,6 +115,9 @@ public final class DarkEnvironmentService {
         if (biome == DarkBiomes.CURSED_MOUNTAINS) return 0.014F;
         if (biome == DarkBiomes.DEAD_FOREST) return 0.006F;
         if (biome == DarkBiomes.BLACK_MARSH) return 0.003F;
+        if (biome == DarkBiomes.ABYSSAL_REACH) return 0.032F;
+        if (biome == DarkBiomes.ASHEN_LIMIT) return 0.022F;
+        if (biome == DarkBiomes.FORGOTTEN_KINGDOM) return 0.008F;
         return 0.0F;
     }
 }
