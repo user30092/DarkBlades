@@ -20,6 +20,7 @@ import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import com.darkworld.world.tall.TallChunkData;
 import com.darkworld.world.tall.TallWorldRegistry;
+import com.darkworld.world.settlement.SettlementMapData;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
@@ -53,6 +54,8 @@ public final class NetworkHandler {
         CHANNEL.registerMessage(TallChunkSyncHandler.class, TallChunkSyncMessage.class, 6, Side.CLIENT);
         CHANNEL.registerMessage(TallBlockUpdateHandler.class, TallBlockUpdateMessage.class, 7, Side.CLIENT);
         CHANNEL.registerMessage(TallChunkResyncRequestHandler.class, TallChunkResyncRequestMessage.class, 8, Side.SERVER);
+        CHANNEL.registerMessage(SettlementMapRequestHandler.class, SettlementMapRequestMessage.class, 9, Side.SERVER);
+        CHANNEL.registerMessage(SettlementMapSyncHandler.class, SettlementMapSyncMessage.class, 10, Side.CLIENT);
         registered = true;
     }
 
@@ -113,6 +116,60 @@ public final class NetworkHandler {
 
     public static void sendAttributeUpgrade(PlayerAttribute attribute) {
         if (attribute != null) CHANNEL.sendToServer(new AttributeUpgradeMessage(attribute.ordinal()));
+    }
+
+    public static void requestSettlementMap() {
+        CHANNEL.sendToServer(new SettlementMapRequestMessage());
+    }
+
+    private static void sendSettlementMap(EntityPlayerMP player) {
+        if (player == null || !player.isEntityAlive() || player.world == null) return;
+        SettlementMapData data = SettlementMapData.get(player.world);
+        if (data == null) return;
+        NBTTagCompound snapshot = data.createClientSnapshot(player.world.provider.getDimension(),
+            player.getPosition().getX(), player.getPosition().getZ());
+        CHANNEL.sendTo(new SettlementMapSyncMessage(snapshot), player);
+    }
+
+    public static final class SettlementMapRequestMessage implements IMessage {
+        @Override public void fromBytes(ByteBuf buf) { }
+        @Override public void toBytes(ByteBuf buf) { }
+    }
+
+    public static final class SettlementMapRequestHandler
+            implements IMessageHandler<SettlementMapRequestMessage, IMessage> {
+        @Override public IMessage onMessage(SettlementMapRequestMessage message,
+                                            final MessageContext context) {
+            if (context.side == Side.SERVER) {
+                final EntityPlayerMP player = context.getServerHandler().player;
+                player.getServerWorld().addScheduledTask(new Runnable() {
+                    @Override public void run() { sendSettlementMap(player); }
+                });
+            }
+            return null;
+        }
+    }
+
+    public static final class SettlementMapSyncMessage implements IMessage {
+        private NBTTagCompound payload = new NBTTagCompound();
+        public SettlementMapSyncMessage() { }
+        public SettlementMapSyncMessage(NBTTagCompound payload) {
+            this.payload = payload == null ? new NBTTagCompound() : payload;
+        }
+        @Override public void fromBytes(ByteBuf buf) {
+            payload = ByteBufUtils.readTag(buf);
+            if (payload == null) payload = new NBTTagCompound();
+        }
+        @Override public void toBytes(ByteBuf buf) { ByteBufUtils.writeTag(buf, payload); }
+    }
+
+    public static final class SettlementMapSyncHandler
+            implements IMessageHandler<SettlementMapSyncMessage, IMessage> {
+        @Override public IMessage onMessage(SettlementMapSyncMessage message, MessageContext context) {
+            if (context.side == Side.CLIENT)
+                DarkBlades.PROXY.handleSettlementMapSync(message.payload);
+            return null;
+        }
     }
 
 
