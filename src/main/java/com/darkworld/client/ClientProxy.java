@@ -37,7 +37,11 @@ public final class ClientProxy extends CommonProxy {
                     || !TallWorldRegistry.isTallDimension(dimension)) return;
                 Chunk chunk = world.getChunk(chunkX, chunkZ);
                 TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
-                if (data != null) {
+                if (data != null && payload != null
+                    && payload.hasKey(TallChunkData.ROOT_KEY, 10)) {
+                    NBTTagCompound root = payload.getCompoundTag(TallChunkData.ROOT_KEY);
+                    long incomingRevision = root.hasKey("Revision", 4) ? root.getLong("Revision") : 0L;
+                    if (incomingRevision < data.getRevision()) return;
                     data.readFromNBT(payload);
                     TallLightingEvents.scheduleWithNeighbors(world, chunkX, chunkZ);
                 }
@@ -46,7 +50,8 @@ public final class ClientProxy extends CommonProxy {
     }
 
     @Override public void handleTallBlockUpdate(final int dimension, final int x, final int y,
-                                                 final int z, final NBTTagCompound stateTag) {
+                                                 final int z, final long revision,
+                                                 final NBTTagCompound stateTag) {
         Minecraft.getMinecraft().addScheduledTask(new Runnable() {
             @Override public void run() {
                 World world = Minecraft.getMinecraft().world;
