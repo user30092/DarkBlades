@@ -48,7 +48,7 @@ repositories {
 }
 
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2861'
+    minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
     testImplementation 'junit:junit:4.13.2'
 }
 
