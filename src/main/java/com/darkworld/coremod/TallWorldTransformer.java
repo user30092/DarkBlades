@@ -116,7 +116,7 @@ public final class TallWorldTransformer implements IClassTransformer {
                     "(Lnet/minecraft/world/World;L" + POS + ";L" + STATE + ";I)I");
                 changed = true;
             } else if ("isAreaLoaded".equals(mapped) && desc.equals("(IIIIIIZ)Z")) {
-                if (!expandAreaLoadedHeight(method)) {
+                if (!replaceWorldHeightConstants(method)) {
                     throw new IllegalStateException("World.isAreaLoaded no longer contains the expected 256-block bound");
                 }
                 changed = true;
@@ -517,6 +517,25 @@ public final class TallWorldTransformer implements IClassTransformer {
         code.add(fallback);
         code.add(new InsnNode(Opcodes.POP));
         method.instructions.insert(code);
+    }
+
+
+    private static boolean replaceWorldHeightConstants(MethodNode method) {
+        boolean changed = false;
+        for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; ) {
+            AbstractInsnNode next = insn.getNext();
+            if (insn instanceof IntInsnNode && ((IntInsnNode) insn).operand == 256) {
+                InsnList replacement = new InsnList();
+                replacement.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                replacement.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "getVerticalBuildHeight",
+                    "(Lnet/minecraft/world/World;)I", false));
+                method.instructions.insertBefore(insn, replacement);
+                method.instructions.remove(insn);
+                changed = true;
+            }
+            insn = next;
+        }
+        return changed;
     }
 
     private static boolean expandAreaLoadedHeight(MethodNode method) {
