@@ -45,6 +45,8 @@ public final class TallLightingEngine {
         private final TallChunkData[] neighbors = new TallChunkData[4];
         private final Queue<LightNode> skyQueue = new ArrayDeque<LightNode>();
         private final Queue<LightNode> blockQueue = new ArrayDeque<LightNode>();
+        private final long[] initialBoundaryHashes = new long[4];
+        private int changedBoundaryMask;
         private Stage stage = Stage.CLEAR;
         private int cursor;
 
@@ -56,7 +58,7 @@ public final class TallLightingEngine {
             this.access = new TallBlockAccess(world);
             this.baseX = chunk.x << 4;
             this.baseZ = chunk.z << 4;
-
+            data.markDirty();
             for (int i = 0; i < HORIZONTAL.length; i++) {
                 EnumFacing side = HORIZONTAL[i];
                 int nx = chunk.x + side.getXOffset();
@@ -66,6 +68,7 @@ public final class TallLightingEngine {
                     Chunk neighbor = world.getChunkFromChunkCoords(nx, nz);
                     neighbors[i] = neighbor.getCapability(TallChunkCapability.CAPABILITY, null);
                 }
+                initialBoundaryHashes[i] = boundaryHash(i);
             }
         }
 
@@ -110,6 +113,11 @@ public final class TallLightingEngine {
                         used += floodOne(blockQueue, false);
                         if (blockQueue.isEmpty()) {
                             data.markDirty();
+                            for (int side = 0; side < 4; side++) {
+                                if (initialBoundaryHashes[side] != boundaryHash(side)) {
+                                    changedBoundaryMask |= 1 << side;
+                                }
+                            }
                             stage = Stage.DONE;
                         }
                         break;
@@ -119,6 +127,27 @@ public final class TallLightingEngine {
                 }
             }
             return stage == Stage.DONE;
+        }
+
+        /** Bit mask of horizontal borders whose final light values changed. */
+        public int getChangedBoundaryMask() {
+            return changedBoundaryMask;
+        }
+
+        private long boundaryHash(int sideIndex) {
+            EnumFacing side = HORIZONTAL[sideIndex];
+            long hash = 0xcbf29ce484222325L;
+            for (int y = TallWorldConstants.MIN_Y; y < TallWorldConstants.MAX_Y_EXCLUSIVE; y++) {
+                for (int offset = 0; offset < 16; offset++) {
+                    int x = side == EnumFacing.WEST ? 0 : side == EnumFacing.EAST ? 15 : offset;
+                    int z = side == EnumFacing.NORTH ? 0 : side == EnumFacing.SOUTH ? 15 : offset;
+                    int block = storage.getBlockLight(x, y, z);
+                    int sky = storage.getSkyLight(x, y, z);
+                    hash ^= (block & 15) | ((sky & 15) << 4);
+                    hash *= 0x100000001b3L;
+                }
+            }
+            return hash;
         }
 
         private void advance(Stage next) {
