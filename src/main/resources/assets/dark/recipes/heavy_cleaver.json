@@ -1,1 +1,9 @@
-{"type":"minecraft:crafting_shaped","pattern":["II ","IS "," S "],"key":{"I":{"item":"minecraft:iron_ingot"},"S":{"item":"minecraft:stick"}},"result":{"item":"dark:heavy_cleaver"}}
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["AA ", "AD ", " A "],
+  "key": {
+    "A": { "item": "dark:ashen_ore_chunk" },
+    "D": { "item": "dark:dark_alloy" }
+  },
+  "result": { "item": "dark:heavy_cleaver" }
+}
