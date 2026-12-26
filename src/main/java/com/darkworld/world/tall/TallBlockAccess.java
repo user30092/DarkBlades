@@ -51,8 +51,7 @@ public final class TallBlockAccess implements IBlockAccess {
 
     @Override
     public boolean isAirBlock(BlockPos pos) {
-        return getBlockState(pos).getMaterial().isReplaceable()
-            && getBlockState(pos).getMaterial() == net.minecraft.block.material.Material.AIR;
+        return getBlockState(pos).getMaterial() == net.minecraft.block.material.Material.AIR;
     }
 
     @Override
