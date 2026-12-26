@@ -1,10 +1,16 @@
 # Tall World Storage
 
-Status: design contract; native chunk persistence is not implemented yet.
+Status: first logical section adapter implemented; vanilla Chunk lifecycle integration and persistence are not implemented yet.
 
 ## Coordinate model
 
 The three DarkBlades realms use Y=0..383, with 24 logical 16³ sections. Logical section index is (Y - minY) >> 4. Local section Y is (Y - minY) & 15.
+
+## Implemented adapter
+
+`TallChunkStorage` owns a fixed 24-slot array of vanilla `ExtendedBlockStorage` objects. Sections are allocated lazily on the first non-air write and released when they become empty. It validates chunk-local X/Z, dimension identity and world Y. The adapter exposes block get/set, section access, a defensive array copy and allocation count.
+
+This class is not yet attached to `net.minecraft.world.chunk.Chunk`. A caller using it must still maintain the owning chunk's height map, tile entities, dirty state, entity lifecycle and light propagation. It does not provide a complete world implementation or make blocks above Y=255 playable by itself.
 
 ## Vanilla baseline
 
