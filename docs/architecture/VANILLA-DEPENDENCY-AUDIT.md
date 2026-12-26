@@ -18,8 +18,8 @@
 - Vanilla villages in the atlas: `SettlementDiscoveryEvents` can still import villages already present in an old save or supplied by another mod. This is compatibility indexing, not village generation. New DarkBlades preset worlds disable the vanilla map-feature structure pass.
 
 ### Direct vanilla progression dependencies to replace
-- `Items.ROTTEN_FLESH`: Scavenger drop and survivor quest/trade material.
-- `Items.BREAD`, `Items.IRON_INGOT`, `Items.DIAMOND`, `Items.STICK`, `Items.FURNACE`, and other vanilla ingredients in NPC contracts and shaped recipes.
+- Scavenger Meat and Field Ration now replace vanilla rotten flesh/bread in Scavenger drops, Survivor quest/trade/donation, and abandoned-hamlet food loot.
+- NPC contracts/trades no longer require vanilla bread, rotten flesh, or iron ingots. Remaining shaped recipes and chest loot still contain vanilla ingredients and are queued for replacement.
 - Vanilla food, crops, bone, coal, ingots, nuggets, pearls, arrows, bows, leather, and other vanilla loot in DarkBlades chest loot tables.
 - Vanilla item textures used by authored item models (e.g. stone sword, nether star, iron ingot).
 - Armor material currently uses the vanilla iron armor texture suffix and vanilla equip sound.
@@ -46,3 +46,10 @@
 - Keep vanilla item/block references that serve as engine mechanics or compatibility bridges until a replacement is ready.
 - Old saves may contain vanilla structures and inventory items; the new-world policy must not invalidate those saves.
 - Source review and CI compilation are not substitutes for runtime validation.
+
+## Additional completed progression decoupling
+- Added `dark:scavenger_meat` and `dark:field_ration` as registered `ItemFood` entries with EN/RU names and models.
+- Scavengers now drop Scavenger Meat; Survivor contracts and trade use Scavenger Meat and Field Rations.
+- Blacksmith contracts/trades use Ashen Ore Chunks instead of vanilla iron ingots.
+- Abandoned hamlet food loot now uses DarkBlades food and materials.
+- Temporary model texture references still point to vanilla beef/bread; visual asset replacement remains open.
