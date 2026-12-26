@@ -1,6 +1,6 @@
 # Tall World Network
 
-Status: protocol design; no custom packets are registered yet.
+Status: protocol design and validated 24-bit section-mask utility implemented; no custom packets are registered yet.
 
 ## Requirements
 
@@ -13,6 +13,10 @@ The server sends a dimension descriptor on dimension entry containing protocol v
 ## Chunk payload
 
 A dedicated message contains chunk X/Z, dimension ID, payload version, a 24-bit section mask, biome payload, height-map payload, and length-prefixed section records. Each record identifies its section index and contains palette, packed block-state indices and light arrays. Empty sections are represented by absent mask bits. Validate dimension, section index, declared lengths and maximum packet size before allocation.
+
+## Section-mask utility
+
+`TallSectionMask` maps bits 0..23 to the 24 logical sections and rejects any bits outside that range. It is not yet connected to a packet codec or Forge SimpleNetworkWrapper channel.
 
 ## Updates
 
