@@ -1,11 +1,11 @@
 package com.darkworld.block;
 
+import com.darkworld.core.DarkCreativeTabs;
 import com.darkworld.item.DarkArmorItems;
 import com.darkworld.item.DarkItems;
 import com.darkworld.item.ItemDarkWeapon;
 import net.minecraft.block.BlockWorkbench;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
@@ -16,7 +16,7 @@ import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 
 /**
- * Dark Forge: vanilla 3x3 crafting station plus a dedicated Dark Alloy repair action.
+ * Dark Forge: familiar 3x3 crafting station plus a dedicated Dark Alloy repair action.
  * Repairing is server-authoritative and consumes one alloy only after validation.
  */
 public final class BlockDarkForge extends BlockWorkbench {
@@ -25,7 +25,7 @@ public final class BlockDarkForge extends BlockWorkbench {
         setHardness(4.0F);
         setResistance(12.0F);
         setHarvestLevel("pickaxe", 1);
-        setCreativeTab(CreativeTabs.DECORATIONS);
+        setCreativeTab(DarkCreativeTabs.CONTENT);
     }
 
     @Override
@@ -36,19 +36,16 @@ public final class BlockDarkForge extends BlockWorkbench {
         if (!isForgeEquipment(held)) {
             return super.onBlockActivated(world, pos, state, player, hand, side, hitX, hitY, hitZ);
         }
-
         if (held.isEmpty() || held.getItemDamage() <= 0 || held.getMaxDamage() <= 0) {
             if (world.isRemote) return true;
             player.sendStatusMessage(new TextComponentTranslation("message.dark.forge.not_damaged"), true);
             return true;
         }
-
         if (!hasAlloy(player)) {
             if (world.isRemote) return true;
             player.sendStatusMessage(new TextComponentTranslation("message.dark.forge.need_alloy"), true);
             return true;
         }
-
         if (!world.isRemote) {
             consumeAlloy(player);
             int repair = Math.max(1, held.getMaxDamage() / 4);
@@ -68,14 +65,11 @@ public final class BlockDarkForge extends BlockWorkbench {
                 || stack.getItem() == DarkArmorItems.DARK_ALLOY_LEGGINGS
                 || stack.getItem() == DarkArmorItems.DARK_ALLOY_BOOTS;
     }
-
     private static boolean hasAlloy(EntityPlayer player) {
-        for (ItemStack stack : player.inventory.mainInventory) {
+        for (ItemStack stack : player.inventory.mainInventory)
             if (!stack.isEmpty() && stack.getItem() == DarkItems.DARK_ALLOY) return true;
-        }
         return false;
     }
-
     private static void consumeAlloy(EntityPlayer player) {
         for (ItemStack stack : player.inventory.mainInventory) {
             if (!stack.isEmpty() && stack.getItem() == DarkItems.DARK_ALLOY) {
