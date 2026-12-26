@@ -10,7 +10,7 @@ public final class DarkItems {
  public static final Item CLEANSING_TONIC=new ItemCleansingTonic().setRegistryName(DarkBlades.MODID,"cleansing_tonic").setTranslationKey(DarkBlades.MODID+".cleansing_tonic");
  public static final Item ASHEN_CORE=material("ashen_core",16);
  public static final Item ANCIENT_SEAL=material("ancient_seal",8);
- public static final Item WARD_CHARM=new ItemWardCharm().setRegistryName(DarkBlades.MODID,"ward_charm").setUnlocalizedName(DarkBlades.MODID+".ward_charm");
+ public static final Item WARD_CHARM=new ItemWardCharm().setRegistryName(DarkBlades.MODID,"ward_charm").setTranslationKey(DarkBlades.MODID+".ward_charm");
  public static final Item ASHEN_ORE_CHUNK=material("ashen_ore_chunk",32);
  public static final Item FROST_CRYSTAL=material("frost_crystal",16);
  public static final Item GLOOM_SHARD=material("gloom_shard",16);
