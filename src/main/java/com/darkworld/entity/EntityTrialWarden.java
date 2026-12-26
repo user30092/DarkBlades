@@ -83,24 +83,24 @@ public final class EntityTrialWarden extends EntityMob {
     }
 
     private void releaseShockwave() {
-        boolean enraged = getHealth() <= getMaxHealth() * 0.5F;
-        double radius = enraged ? 6.5D : 4.5D;
-        float damage = enraged ? 8.0F : 6.0F;
+        TrialWardenCombatProfile profile = TrialWardenCombatProfile.forHealth(getHealth(), getMaxHealth());
+        double radius = profile.getShockwaveRadius();
         double radiusSq = radius * radius;
         List<EntityPlayer> players = world.getEntitiesWithinAABB(EntityPlayer.class,
                 getEntityBoundingBox().grow(radius, 2.0D, radius));
         for (EntityPlayer player : players) {
             if (!player.isEntityAlive() || getDistanceSq(player) > radiusSq
                     || !getEntitySenses().canSee(player)) continue;
-            if (player.attackEntityFrom(DamageSource.causeMobDamage(this), damage)) {
-                player.knockBack(this, enraged ? 1.35F : 1.0F,
+            if (player.attackEntityFrom(DamageSource.causeMobDamage(this), profile.getShockwaveDamage())) {
+                player.knockBack(this, profile.getKnockback(),
                         player.posX - posX, player.posZ - posZ);
             }
         }
         world.setEntityState(this, (byte) 5);
         world.playSound(null, getPosition(), net.minecraft.init.SoundEvents.ENTITY_IRONGOLEM_ATTACK,
-                SoundCategory.HOSTILE, 1.0F, enraged ? 0.65F : 0.8F);
-        shockwaveCooldown = enraged ? 75 : 105;
+                SoundCategory.HOSTILE, 1.0F,
+                profile == TrialWardenCombatProfile.ENRAGED ? 0.65F : 0.8F);
+        shockwaveCooldown = profile.getShockwaveCooldown();
     }
 
     @Override
