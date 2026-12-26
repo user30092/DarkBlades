@@ -37,7 +37,9 @@ Status: capability persistence, initial tall terrain generation, custom snapshot
 - [x] Add explicit TallWorldAccess get/set facade and IBlockAccess adapter; TileEntity blocks are rejected until lifecycle support exists.
 - [x] Connect mutations to the owning Chunk dirty flag.
 - [x] Add an experimental coremod bootstrap and dimension-scoped World/Chunk hooks for block access, height bounds, height maps and logical light queries; runtime verification remains pending.
-- [ ] Integrate TileEntity/biome lifecycle and validate every transformed method against the exact 14.23.5.2859 runtime.
+- [x] Add an early World.setBlockState guard that rejects TileEntity placement in tall dimensions rather than entering vanilla's fixed-size TileEntity path.
+- [x] Expand Chunk entity-list storage to 24 vertical slices for tall dimensions; runtime entity tracking still needs validation.
+- [ ] Integrate full TileEntity/biome lifecycle and validate every transformed method against the exact 14.23.5.2859 runtime.
 - [x] Add deterministic 384-high base terrain generation into the native section layer.
 - [ ] Replace vanilla ChunkProvider/ChunkPrimer assumptions with tall-aware provider and primer.
 - [ ] Preserve all vanilla dimension behavior.
@@ -148,3 +150,10 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Added a client-to-server resync request. The server validates dimension, world bounds and player proximity before returning a full chunk snapshot.
 - Snapshot application refuses to overwrite a client chunk with a newer revision.
 - Added unit tests for mutation revisions, gap rejection and NBT round-trip persistence. Tests have not been executed.
+
+
+### 10.10 — tall entity slices and safe TileEntity rejection (2026-12-26)
+- Tall-dimension Chunk constructors now expand the entityLists array from 16 to 24 and initialize the eight new ClassInheritanceMultiMap buckets. Existing add/remove/query loops already clamp and iterate using the array length, so they now cover Y=256..383.
+- World.setBlockState now rejects TileEntity-bearing block states in the tall range before the vanilla chunk TileEntity path can access fixed 16-section storage.
+- The low-level Chunk hook still fails explicitly for unsupported direct TileEntity writes. Full TileEntity storage, ticking, lookup and synchronization remain unfinished.
+- No build or runtime tests have been executed.
