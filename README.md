@@ -12,11 +12,12 @@ Dark fantasy sandbox/RPG total conversion for **Minecraft Java 1.12.2**.
 - Mod ID: `dark`
 - Main package: `com.darkworld`
 
-## Required runtime mods
+## Runtime requirements
 
-- **CubicChunks for Minecraft 1.12.2** is mandatory. DarkBlades does not support a vanilla-height fallback.
-- Configure CubicChunks before creating a new world. The DarkBlades realm setup uses a 0..384 block range for dimensions 71–73; see [CubicChunks integration](docs/integrations/CUBICCHUNKS.md).
-- All players joining a DarkBlades world must use a compatible CubicChunks client. Existing vanilla-height saves are not automatically converted.
+- Minecraft 1.12.2 and Forge 14.23.5.2861.
+- DarkBlades no longer declares or requires CubicChunks. The project is moving exclusively to its native Tall World engine.
+- **Important:** the native engine is experimental and is not yet a complete playable 384-block replacement. Its logical 24-section storage currently runs alongside vanilla Chunk storage; vanilla block access, physics, collision, TileEntity lifecycle and stock rendering are not fully integrated. Treat tall realms as development-only until Phase 10 acceptance gates pass.
+- Do not install or configure CubicChunks for DarkBlades. Existing CubicChunks worlds are not automatically migrated; back up saves before testing and do not assume their chunk data is compatible with the native format.
 
 ## Build
 
