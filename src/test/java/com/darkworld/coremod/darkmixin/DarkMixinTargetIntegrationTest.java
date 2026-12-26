@@ -59,6 +59,9 @@ public class DarkMixinTargetIntegrationTest {
         if ("net.minecraft.world.World".equals(className)) {
             assertTargetMethodCallsHook(node, "isOutsideBuildHeight",
                 "(Lnet/minecraft/util/math/BlockPos;)Z", "isOutsideBuildHeight", className);
+            assertTargetMethodCallsHook(node, "setBlockState",
+                "(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;I)Z",
+                "traceWorldSetBlockState", className);
         } else if ("net.minecraft.world.chunk.Chunk".equals(className)) {
             assertTargetMethodCallsHook(node, "setBlockState",
                 "(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;)Lnet/minecraft/block/state/IBlockState;",
