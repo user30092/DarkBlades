@@ -296,7 +296,14 @@ public final class TallWorldHooks {
     }
 
     private static int getLightValue(World world, BlockPos pos, int skySubtraction) {
-        if (!contains(pos.getY())) return 0;
+        if (pos.getY() < TallWorldConstants.MIN_Y) return 0;
+        // A position immediately above the configured ceiling is open sky in
+        // skylight dimensions. This matters for useNeighborBrightness blocks
+        // in the topmost section (Y=383).
+        if (pos.getY() >= TallWorldConstants.MAX_Y_EXCLUSIVE) {
+            return world.provider.hasSkyLight()
+                ? Math.max(0, 15 - Math.max(0, skySubtraction)) : 0;
+        }
         Chunk chunk = world.getChunkProvider().getLoadedChunk(pos.getX() >> 4, pos.getZ() >> 4);
         if (chunk == null) return 0;
         TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
