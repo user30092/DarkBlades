@@ -33,7 +33,8 @@
 - [x] Disable the vanilla map-feature structure pass in the DarkBlades world preset.
 - [ ] Verify in a fresh world that no vanilla structures or villages generate.
 - [x] Replace biome top/filler states and regional transition/ground-cover/road patches with DarkBlades blocks.
-- [ ] Replace remaining vanilla tree, vegetation, bridge, and settlement building palettes where needed.
+- [x] Replace settlement building masonry and bridge deck/rails with DarkBlades blocks.
+- [ ] Replace remaining vanilla tree/foliage and decorative vegetation palettes where needed.
 - [ ] Verify all DarkBlades realms have deliberate biome, structure, and spawn configuration.
 
 ### 11.4 Progression decoupling
