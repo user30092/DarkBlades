@@ -1,52 +1,53 @@
 # Tall World vanilla access bridge
 
-## Scope
+## Scope and invariants
 
-This bridge is the first runtime integration layer for DarkBlades dimensions 71–73. It does not alter the Overworld or unrelated dimensions. The canonical storage remains the 24-section TallChunkData capability for Y=0..383.
+- Minecraft 1.12.2, Forge 14.23.5.2859, Java 8.
+- DarkBlades dimensions 71–73 only.
+- Valid block range: Y=0..383, 24 sections of 16 blocks.
+- Vanilla dimensions retain vanilla height and storage semantics.
+- Canonical tall block/light storage: the TallChunkData capability. Vanilla Chunk remains the X/Z owner and lifecycle host.
 
 ## Bootstrap
 
-DarkBladesLoadingPlugin is loaded through Forge 1.12.2's FMLCorePlugin manifest attribute. Its transformer is excluded from its own transformation package. FMLCorePluginContainsFMLMod is set because the same JAR contains the normal @Mod entry point.
+DarkBladesLoadingPlugin is loaded through the Forge FMLCorePlugin manifest entry. It bootstraps the embedded SpongePowered Mixin 0.8.5 runtime and registers darkblades.mixins.json. The plugin returns an empty ASM transformer list; the old TallWorldTransformer was deleted.
 
-The transformer resolves method names and descriptors through Forge's FMLDeobfuscatingRemapper, so it can identify MCP names while running with production SRG/obfuscated class files. It changes only World and Chunk.
+build.gradle declares Mixin for compile-time annotations, annotation processing and refmap generation, embeds the runtime into the mod JAR, and adds Mixin tweak metadata. The generated darkblades.refmap.json is included as a resource. These packaging and remapping steps still require a local Forge build to validate.
 
-## First bridged methods
+## Active Mixin bridge
 
-- World.isOutsideBuildHeight(BlockPos): expands the allowed vertical range only for DarkBlades dimensions.
-- World.getActualHeight(): reports 384 in those dimensions.
-- World.isAreaLoaded(int,int,int,int,int,int,boolean): changes the vertical intersection limit from 256 to 384.
-- World.checkLight and World.checkLightFor: enqueue the logical tall relight pipeline instead of using the fixed 16-section vanilla light engine.
-- World.getLight, World.getLight(BlockPos, boolean), World.getLightFor, World.getCombinedLight and World.canSeeSky: query the logical tall light arrays.
-- Chunk.getBlockState and Chunk.setBlockState: route Y=0..383 through the capability.
-- Chunk.getHeightValue, Chunk.getLowestHeight and Chunk.getPrecipitationHeight: read the capability height map and compute precipitation against the actual tall block column.
-- Chunk.getLightFor, Chunk.getLightSubtracted, Chunk.canSeeSky, Chunk.getTopFilledSegment and Chunk.isEmptyBetween: read logical tall light, section occupancy and the tall height map.
-- Chunk constructor: expands its entity-section index from 16 to 24 and initializes the additional lists in registered tall dimensions, allowing entity storage/query loops to use the extra vertical range.
-- WorldServer.updateBlocks random-tick iteration: supplies the capability's read-only 24-slot ExtendedBlockStorage array directly to the vanilla random-tick loop, avoiding per-tick allocations without changing Chunk.getBlockStorageArray globally.
-- Chunk.checkLight, enqueueRelightChecks and recheckGaps: bypass the legacy 16-section relight bookkeeping; tall relight scheduling is owned by TallLightingEvents.
-- ChunkCache block/light reads: allow all 24 sections to be compiled by the stock RenderChunk section compiler.
-- ViewFrustum: allocates and indexes 24 vertical RenderChunk rows in tall dimensions.
-- RenderGlobal.getRenderChunkOffset: uses the active world's vertical build height instead of a fixed 256 ceiling.
+- world.TallWorldHeightMixin
+  - World.isOutsideBuildHeight, getActualHeight, isAreaLoaded upper bound.
+  - World light queries, sky visibility, combined light and tall light scheduling.
+- chunk.TallChunkStorageMixin
+  - Chunk block reads/writes, height-map queries, precipitation, section occupancy and light reads.
+  - Expands the vanilla entity-section array from 16 to 24 for tall dimensions.
+  - Replaces vanilla relight bookkeeping with TallLightingEvents scheduling.
+- world.TallWorldServerTickMixin
+  - Supplies the 24-section storage view to vanilla server random-tick iteration.
+- world.TallChunkCacheMixin
+  - Routes cached block and light reads to the tall-aware world facade.
+- client.TallViewFrustumMixin
+  - Changes the vertical RenderChunk count from 16 to 24 only in tall dimensions.
+- client.TallRenderGlobalMixin
+  - Uses the active dimension's vertical build height for render-chunk bounds.
 
-The normal World.setBlockState body remains in control. This preserves its vanilla flag processing, neighbor notifications, observers, comparator updates and world event listener notifications. The Chunk.setBlockState hook stores the state in the tall capability and sends a revisioned server-to-client delta. Each chunk has a monotonically increasing block revision persisted in NBT. The client rejects stale updates, applies only the next contiguous revision, and requests a full chunk snapshot when it detects a gap.
+All handlers delegate through TallWorldHooks; non-tall dimensions fall through to vanilla. Mixin injections use require = 1 so missing method targets fail loudly instead of silently disabling the bridge.
 
-## Fail-closed behavior
+## Block and TileEntity flow
 
-- Missing tall capability in a registered tall dimension throws an explicit exception instead of silently falling through to a 16-section array.
-- World.setBlockState rejects TileEntity placement in tall dimensions before reaching the 16-section vanilla TileEntity path. Direct low-level Chunk writes also reject them. A real tall TileEntity lifecycle is still required.
-- Invalid Y values are left to vanilla build-height handling.
-- Non-DarkBlades dimensions use untouched vanilla code.
+Normal World.setBlockState remains in control of flags and neighbor notifications. Its Chunk call is intercepted by TallChunkStorageMixin, which writes to TallChunkData, marks the chunk dirty, schedules tall lighting and sends the revisioned custom block delta.
 
-## Known incomplete integration
+For TileEntity-bearing states, the initial bridge removes/invalidate the old TileEntity and asks the new block for an instance through Block#createTileEntity(World, IBlockState). It then installs the instance through World#setTileEntity, reusing the vanilla Chunk position-keyed map and world tick lists. This is an initial implementation, not yet validated for high-Y save/load ordering, packet synchronization, unload/reload or all modded TileEntity providers.
 
-This bridge is not a playable 384-high implementation by itself. Still required:
+## Still incomplete
 
-1. Runtime verification of the ViewFrustum / RenderGlobal / ChunkCache 24-section render path, including VBO and display-list chunk factories.
-2. Correct chunk packet and section-mask replacement for initial tall chunk delivery; the existing custom NBT snapshot remains separate from vanilla chunk packets.
-3. Entity collision enumeration and movement integration for tall blocks.
-4. TileEntity lifecycle, ticking, lookup, save/load and packet synchronization.
-5. Tall-aware precipitation, spawn selection, scheduled block ticks, structure bounds and every remaining fixed-height query.
-6. Runtime verification in both integrated and dedicated-server sessions.
-7. Verify random-tick distribution across all 24 sections and confirm vanilla relight bookkeeping is fully bypassed in tall dimensions.
-7. Stress-test revision gaps, snapshot/delta ordering, and chunk-watch races under rapid block changes.
+1. Mixin annotation processing, refmap generation and runtime injection have not been verified by a Forge 14.23.5.2859 build.
+2. Entity spawn, AABB queries, tracking and movement across all vertical sections need runtime tests.
+3. TileEntity NBT load ordering, ticking, packet synchronization, unload/reload and renderer behavior need runtime tests.
+4. The custom light propagation pipeline needs correctness tests at section and chunk boundaries; vanilla relight queues are bypassed for tall dimensions.
+5. The client renderer changes allocate 24 sections but have not been tested with actual mesh compilation, VBOs, culling, dimension transitions or graphics mods.
+6. Vanilla chunk packet masks remain 16-section; the custom snapshot/delta protocol must be verified for initial delivery, resync, watch/unwatch and multiplayer ordering.
+7. Spawn selection, scheduled ticks, precipitation, structures and other hard-coded height paths require a full audit.
 
-Do not remove the experimental status until those items pass the acceptance checklist.
+Do not describe the 384-high world as playable until the acceptance checklist passes on both integrated and dedicated servers.
