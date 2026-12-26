@@ -171,3 +171,12 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Decision: keep DarkBlades' fixed 24-section TallChunkData representation and custom protocol; use upstream Mixin integration, TileEntity lifecycle, lighting, rendering, tick and persistence implementations as technical references. No CubicChunks runtime dependency and no unbounded cube/column architecture.
 - MIT provenance requirements and the separately licensed Forge-derived async I/O component are documented. No upstream source has been copied yet.
 - Next implementation priority: replace the current broad ASM rewrite approach with dimension-gated Mixin integrations and strict client/server injection tests. Build/runtime validation remains pending; GitHub Actions were not run.
+
+
+### 10.13 — first Mixin migration
+- Added embedded SpongePowered Mixin 0.8.5 runtime, coremod bootstrap, manifest tweak metadata, annotation processing and generated refmap packaging.
+- Added `darkblades.mixins.json` and `TallWorldHeightMixin`, a dimension-gated injection for `World.isOutsideBuildHeight(BlockPos)`.
+- Removed the old ASM `World` patch path to prevent two transformers owning the same method. The ASM transformer remains for the not-yet-migrated Chunk and renderer integrations.
+- Narrowed transformer exclusions so Mixin classes and `TallWorldHooks` remain eligible for Forge runtime remapping.
+- Existing `TallWorldBoundsTest` covers Y=-1, 0, 255, 256, 383 and 384. It has not been run in this pass.
+- Build, Mixin AP/refmap generation, client/server launch and injection verification remain untested. Do not enable a release build until those gates pass.
