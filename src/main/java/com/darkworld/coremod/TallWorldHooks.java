@@ -187,10 +187,10 @@ public final class TallWorldHooks {
         Chunk chunk = world.getChunkFromBlockCoords(pos);
         TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
         if (data == null) throw missingCapability(chunk);
-        int x = pos.getX() & 15, z = pos.getZ() & 15;
+        int sky = Math.max(0, getLightForExt(world, EnumSkyBlock.SKY, pos));
         int block = Math.max(Math.max(0, Math.min(15, minimumBlockLight)),
-            data.getBlockLight(x, pos.getY(), z));
-        return (data.getSkyLight(x, pos.getY(), z) << 20) | (block << 4);
+            getLightForExt(world, EnumSkyBlock.BLOCK, pos));
+        return (sky << 20) | (block << 4);
     }
 
     /** -1 delegates to vanilla; 1 means the logical relight was queued. */
