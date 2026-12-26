@@ -126,3 +126,9 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Corrected top-boundary neighbor-brightness handling so Y=384 behaves as open sky only in skylight dimensions.
 - Updated Tall World storage/rendering documentation to distinguish implemented Mixin facade hooks from still-unverified vanilla runtime behavior.
 - GitHub Actions runs 602–604 passed `gradle --no-daemon clean build` after the source changes, including the unit-test task. Live client/server and actual Mixin injection behavior remain unverified.
+
+
+### Phase 10 — client prediction synchronization (2026-12-26)
+- Client-side predicted tall block writes no longer consume authoritative chunk revisions or dirty persistent chunk data.
+- Server deltas can confirm an already-predicted state while advancing the revision stream; TileEntity NBT is applied independently of whether the block state changed.
+- Added revision/prediction regression tests. Validation is deferred until the current coding batch is complete.
