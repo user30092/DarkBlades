@@ -180,3 +180,11 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Narrowed transformer exclusions so Mixin classes and `TallWorldHooks` remain eligible for Forge runtime remapping.
 - Existing `TallWorldBoundsTest` covers Y=-1, 0, 255, 256, 383 and 384. It has not been run in this pass.
 - Build, Mixin AP/refmap generation, client/server launch and injection verification remain untested. Do not enable a release build until those gates pass.
+
+
+### 10.14 — World and Chunk facade migration
+- Expanded `TallWorldHeightMixin` to cover World build bounds, actual height, area-loaded upper bound, light and sky queries, light scheduling, and TileEntity placement rejection.
+- Added `TallChunkStorageMixin` for block reads/writes, height map and precipitation queries, section emptiness, top-filled segment and block/sky light reads.
+- Removed the corresponding direct ASM hooks. Existing ASM remains only for Chunk entity section array expansion, vanilla relight guards, WorldServer random-tick storage and renderer indexing.
+- The facade now has a coherent path for normal World block access to reach TallChunkData in registered tall dimensions; this is source-level integration only until runtime validation.
+- Existing bounds tests remain in place. No Gradle build, Mixin AP/refmap verification, client/server launch or GitHub Actions run was performed.
