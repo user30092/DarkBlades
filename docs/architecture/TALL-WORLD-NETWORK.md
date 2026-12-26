@@ -38,3 +38,10 @@ TallChunkSyncMessage now includes a TallTileEntities NBTTagList containing every
 TallBlockUpdateMessage carries the affected TileEntity's NBT alongside block-state NBT for incremental changes. This avoids depending on vanilla's 16-bit section mask for tall-section updates.
 
 Still verify the ordering against the actual 1.12.2 NetHandlerPlayClient/SPacketChunkData path, pending TileEntity queues, packet size, and save/unload/reload on both client and dedicated server.
+
+
+## Client prediction and authoritative revisions
+
+Client-side vanilla block placement/digging can invoke the transformed Chunk block setter before the server responds. Such predicted mutations must not increment the authoritative per-chunk revision or mark persistent chunk data dirty. The client stores the predicted state and waits for the server delta.
+
+A server delta may therefore repeat the same block state already present in the client prediction. The client must still consume that contiguous revision and apply the authoritative TileEntity NBT, if present. Otherwise the next legitimate delta would appear to have a revision gap and trigger an unnecessary full-chunk resynchronization. The current implementation separates predicted writes from authoritative writes and accepts same-state authoritative confirmations.
