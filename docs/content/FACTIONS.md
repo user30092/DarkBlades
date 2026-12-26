@@ -31,9 +31,13 @@ Reputation is clamped to -100..100. It is not possible to gain standing with a f
 
 The Cult of the Void and Ancient Guardians already have independent reputation storage and journal display, but do not yet have settlement NPC professions or active diplomatic content.
 
+## Offerings and anti-farming
+
+Sneak-use while holding the matching offering donates one item to the NPC's faction. Each faction accepts at most one offering per in-game day per player. The donation day and per-faction mask are persisted in PlayerData (data version 6), so reconnecting or restarting does not reset the limit. Donations remain available at hostile standing as a slow reconciliation path; reputation still cannot exceed +100. At maximum reputation, the item is not consumed.
+
 ## Server authority
 
-Trade prices, hostility checks, inventory validation, item removal and reputation rewards are evaluated on the logical server. The Chronicle only displays the synchronized reputation and derives the same standing band locally for presentation.
+Trade prices, hostility checks, inventory validation, item removal, daily donation limits and reputation rewards are evaluated on the logical server. The Chronicle only displays the synchronized reputation and derives the same standing band locally for presentation.
 
 ## Planned extensions
 
