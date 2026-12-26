@@ -1,6 +1,6 @@
 # Phase 10 — DarkBlades Tall World Engine
 
-Status: capability persistence, initial tall terrain data generation and custom snapshot/delta transport implemented; vanilla Chunk section replacement, tall gameplay and rendering remain outstanding.
+Status: capability persistence, initial tall terrain generation, custom snapshot/delta transport and first logical light propagation are implemented; vanilla Chunk section replacement, tall gameplay and rendering remain outstanding.
 
 ## Target contract
 
@@ -51,8 +51,11 @@ Status: capability persistence, initial tall terrain data generation and custom 
 - [ ] Update DarkBlades generators to generate throughout the vertical volume where designed.
 
 ### 10.6 — Lighting
-- [ ] Implement sky/block light arrays and incremental propagation.
-- [ ] Test vertical and cross-chunk boundaries.
+- [x] Add full logical-chunk skylight and block-light rebuilds across all 24 sections, with opacity-aware direct sky, emission seeding and breadth-first propagation.
+- [x] Add deferred relight scheduling on chunk load, terrain generation, chunk snapshot receipt and high-Y block mutation; import light from already-loaded horizontal neighbors without force-loading.
+- [ ] Replace full-chunk rebuilds with bounded incremental remove/reseed work queues and budget individual propagation operations per tick.
+- [ ] Integrate logical light queries with vanilla World/Chunk and renderer paths.
+- [ ] Validate vertical and cross-chunk boundaries, source removal, save/reload and load-order convergence.
 
 ### 10.7 — Network
 - [x] Add full tall-chunk snapshot on ChunkWatchEvent and server-authoritative block-state delta packets.
@@ -79,3 +82,13 @@ DarkDimensions registers IDs 71–73. DarkDimensionProvider still extends WorldP
 ## Validation policy
 
 Per user instruction, do not use GitHub Actions or run build/tests during this coding stage. Do not describe the project as supporting playable 384-block worlds until the end-to-end gates above pass. Consolidated debugging is explicitly deferred.
+
+
+### 10.6 — first logical light propagation package (2026-12-26)
+- Added TallLightingEngine with independent skylight and block-light rebuild passes for all 24 logical sections.
+- Direct skylight is computed per column from the top of the 384-block volume and attenuated by each block's opacity; opaque cells stop direct sky.
+- Block light is seeded from block emission. Separate breadth-first queues propagate both channels through section boundaries with target-opacity attenuation.
+- Already-loaded horizontal neighboring chunks contribute boundary light; unloaded chunks are never requested by the relight pass.
+- Added TallLightingEvents: chunk loads enqueue the chunk and loaded neighbors; at most one chunk rebuild is processed per world tick. Generation, tall block mutations and client snapshot/delta application also enqueue relighting.
+- This is not yet a fine-grained incremental solver. One chunk rebuild can still be expensive, and cross-chunk convergence under arbitrary load orders is not guaranteed. Vanilla light queries and rendering still use vanilla paths.
+- No build, tests or GitHub Actions were run, per the current coding instruction.
