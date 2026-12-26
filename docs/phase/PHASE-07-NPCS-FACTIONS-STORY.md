@@ -103,3 +103,11 @@
 - Annihilated villages are skipped. Existing DarkBlades hamlets and vanilla villages share the same persistent registry, discovery rules and M-key map.
 - Region-aware deterministic name pools distinguish ordinary vanilla villages from ash, frost, marsh and forest settlements.
 - Added regression coverage for deterministic naming and region-specific name pools. Dedicated runtime discovery/persistence tests remain outstanding.
+
+
+### Settlement resident day/night routines
+- Generated hamlet residents now persist a home anchor inside the first hut and a clear daytime work point in the central square.
+- Residents travel to the work point during the 0–11999 world-time interval and return home during 12000–23999.
+- Routine positions are stored in entity NBT; old NPC saves and manually spawned NPCs without anchors retain their existing free-wander behavior.
+- Path retries are throttled, and the routine yields to other movement tasks when the resident reaches the current destination.
+- Added deterministic schedule boundary tests. Live pathfinding and save/reload behavior still require in-game validation.
