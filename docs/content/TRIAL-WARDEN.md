@@ -19,8 +19,7 @@
 
 ## Rewards
 
-- Defeating the Warden drops one Ancient Seal and 2–4 Dark Alloy.
-- The Ancient Seal ties the encounter to the existing Oathbreaker progression path.
+- Defeating the Warden currently grants its configured experience reward. A separate non-equipment reward and journal entry can be added as part of the wider story progression pass.
 
 ## Presentation and remaining work
 
