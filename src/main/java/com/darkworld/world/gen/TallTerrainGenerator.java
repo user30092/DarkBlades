@@ -79,10 +79,8 @@ public final class TallTerrainGenerator implements IWorldGenerator {
         // Features write in bulk through the section adapter. Reconcile the
         // derived height map after every terrain/ore/landmark mutation so tall
         // structures cannot leave a stale column top in the saved chunk.
+        // This also emits the single dirty notification for the completed batch.
         data.rebuildHeightMapFromStorage();
-
-        // One dirty notification per generated chunk rather than one per block.
-        data.markDirty();
         TallLightingEvents.scheduleWithNeighbors(world, chunkX, chunkZ);
     }
 
