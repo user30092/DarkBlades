@@ -7,7 +7,7 @@ Dark fantasy sandbox/RPG total conversion for **Minecraft Java 1.12.2**.
 ## Target toolchain
 
 - Minecraft: 1.12.2
-- Forge: 1.12.2 (14.23.5.x compatibility target; 14.23.5.2859 is the development baseline)
+- Forge: 1.12.2 (14.23.5.x compatibility target; 14.23.5.2859 is the primary development baseline)
 - Java: 8
 - ForgeGradle: 3.x (UserDev 3 compatible)
 - Gradle: 5.6.4
@@ -16,7 +16,7 @@ Dark fantasy sandbox/RPG total conversion for **Minecraft Java 1.12.2**.
 
 ## Runtime requirements
 
-- Minecraft 1.12.2 and a compatible Forge 1.12.2 build from the 14.23.5 line. The runtime target is Forge 1.12.2 14.23.5.x. The automated build currently compiles against 14.23.5.2859; compatibility with other Forge builds still requires separate launch testing.
+- Minecraft 1.12.2 and a compatible Forge 1.12.2 build from the 14.23.5 line. CI compiles and tests against representative builds 14.23.5.2768, 14.23.5.2847 and 14.23.5.2859. This matrix is evidence for those exact builds, not a blanket runtime guarantee for every historical Forge build.
 - DarkBlades uses its own DarkMixin LaunchWrapper transformer for the six Tall World integration groups. Sponge Mixin, MixinBootstrap, Mixingradle and ModLauncher are not runtime or build dependencies.
 - DarkBlades does not declare or require CubicChunks. The project uses its native Tall World engine.
 - **Important:** the native engine is experimental and is not yet a complete playable 384-block replacement. Its logical 24-section storage currently runs alongside vanilla Chunk storage. Dimension-gated World/Chunk block access, build-height checks, height maps, light queries, random ticking, entity section allocation and bounded TileEntity synchronization have source implementations; full physics/collision behavior, complete TileEntity ticking/persistence, stock renderer integration and runtime save/reload behavior remain unverified. Treat tall realms as development-only until Phase 10 acceptance gates pass.
