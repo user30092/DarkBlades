@@ -79,6 +79,7 @@ public final class ClientProxy extends CommonProxy {
             }
         }
         for (TileEntity tileEntity : stale) {
+            tileEntity.onChunkUnload();
             tileEntity.invalidate();
             world.loadedTileEntityList.remove(tileEntity);
             world.tickableTileEntities.remove(tileEntity);
