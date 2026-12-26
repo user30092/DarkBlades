@@ -104,6 +104,12 @@ public final class TallLightingEvents {
                 int chunkX = (int) (key.longValue() >> 32);
                 int chunkZ = (int) key.longValue();
                 int changed = job.getChangedBoundaryMask();
+                if (world.isRemote) {
+                    BlockPos from = new BlockPos(chunkX << 4, TallWorldConstants.MIN_Y, chunkZ << 4);
+                    BlockPos to = new BlockPos((chunkX << 4) + 15,
+                        TallWorldConstants.MAX_Y_EXCLUSIVE - 1, (chunkZ << 4) + 15);
+                    world.markBlockRangeForRenderUpdate(from, to);
+                }
                 if ((changed & 1) != 0) schedule(world, chunkX - 1, chunkZ);
                 if ((changed & 2) != 0) schedule(world, chunkX + 1, chunkZ);
                 if ((changed & 4) != 0) schedule(world, chunkX, chunkZ - 1);
