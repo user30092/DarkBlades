@@ -7,7 +7,10 @@ import org.spongepowered.asm.mixin.Mixins;
 
 @IFMLLoadingPlugin.Name("DarkBladesTallWorld")
 @IFMLLoadingPlugin.MCVersion("1.12.2")
-@IFMLLoadingPlugin.TransformerExclusions({"com.darkworld.coremod."})
+@IFMLLoadingPlugin.TransformerExclusions({
+    "com.darkworld.coremod.DarkBladesLoadingPlugin",
+    "com.darkworld.coremod.TallWorldTransformer"
+})
 @IFMLLoadingPlugin.SortingIndex(5000)
 public final class DarkBladesLoadingPlugin implements IFMLLoadingPlugin {
     public DarkBladesLoadingPlugin() {
