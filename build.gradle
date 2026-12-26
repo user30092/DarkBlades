@@ -62,7 +62,22 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
 }
 
+def mixinRefMap = file("$buildDir/generated/mixin/darkblades.refmap.json")
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += [
+        "-AoutRefMapFile=${mixinRefMap.absolutePath}",
+        "-AdefaultObfuscationEnv=searge"
+    ]
+    doFirst {
+        mixinRefMap.parentFile.mkdirs()
+    }
+}
+
+sourceSets.main.resources.srcDir "$buildDir/generated/mixin"
+
 processResources {
+    dependsOn compileJava
     inputs.property 'version', project.version
     inputs.property 'mcversion', project.minecraft_version
     from(sourceSets.main.resources.srcDirs) {
