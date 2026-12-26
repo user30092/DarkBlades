@@ -186,3 +186,13 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - Replaced vanilla wood/stone/iron/diamond weapon material tiers with five authored DarkBlades ToolMaterial definitions. The ItemSword class remains as a mechanical base.
 - Still outstanding: full recipe/loot audit, remaining vanilla terrain palette and texture/audio dependencies, original food/item/armor textures, authored basic tools and ranged weapons, save migration policy, fresh-world/multiplayer/dedicated-server runtime validation.
 - Tall World Engine remains paused; no Phase 10 expansion was made in this package.
+
+
+### Phase 11 — recipe/loot and regional content pass (2026-12-27)
+- Replaced all vanilla ingredient IDs in the 23 current DarkBlades recipe JSON files with DarkBlades items/blocks. Minecraft's shaped/shapeless recipe type and grid remain the retained crafting mechanics.
+- Replaced all vanilla item IDs in the seven current authored chest loot tables (hamlet, ruins, crypt, trial, fortress, watchtower, shrine) with DarkBlades items/blocks.
+- Added `DarkContentResourceTest` to parse every authored recipe/loot JSON and fail if a vanilla item ID is introduced into the authored progression.
+- Replaced biome top/filler states and regional transition/ground-cover/road patches with DarkBlades block materials.
+- Rebuilt generated hamlet masonry and marsh bridge deck/rails from DarkBlades blocks; functional chest, torch and glass-pane blocks remain as technical interactions.
+- Added client item-model registration for Scavenger Meat and Field Ration.
+- Forge CI for the complete current code/resource package is running; do not treat it as passed until all three Forge matrix jobs complete successfully.
