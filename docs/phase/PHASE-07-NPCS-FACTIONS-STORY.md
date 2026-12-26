@@ -53,3 +53,13 @@
 - A generated hamlet has a 38% chance to contain one persistent survivor NPC.
 - The survivor receives one of the existing Trader, Blacksmith, or Ash Keeper professions and uses the shared Steve player-like model.
 - Empty hamlets remain common; survivors are not inserted into every structure.
+
+### Cult of the Void and Ancient Guardians — first active content
+- Added two settlement professions: Void Acolyte (ID 3) and Ancient Sentinel (ID 4). Existing profession IDs 0–2 are unchanged.
+- Hamlet profession selection now naturally includes both new roles because it selects from the profession enum; the existing 38% resident chance and empty-hamlet frequency are unchanged.
+- Normal interaction presents reputation-sensitive dialogue for all five standing bands. Sneak interaction starts, advances or turns in the profession's contract.
+- **Void Pilgrimage** has two server-validated delivery stages: 3 Gloom Shards, then 2 Ashen Cores. Reward: 2 Cleansing Tonics and +12 Cult of the Void reputation.
+- **Oath of Stone** has two server-validated delivery stages: 4 Frost Crystals, then 2 Dark Alloy. Reward: 1 Ancient Seal and +12 Ancient Guardians reputation.
+- Quest states 0/1/2/3 are persisted in PlayerData. The original three one-stage contracts retain their existing 0/1/2 semantics; their old saves are not reinterpreted.
+- Player-data sync and the Chronicle journal now include both new contracts and distinguish their second stage from completion.
+- Both faction chains reject hostile standing, validate and remove each stage's materials on the server, and award the final reward only once.
