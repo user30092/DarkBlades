@@ -4,6 +4,7 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
+import com.darkworld.network.NetworkHandler;
 
 /**
  * Explicit high-Y block access for systems that opt into the DarkBlades
@@ -44,6 +45,7 @@ public final class TallWorldAccess {
         IBlockState previous = data.setBlockState(pos.getX() & 15, pos.getY(), pos.getZ() & 15, state);
         if (!previous.equals(state)) {
             world.notifyBlockUpdate(pos, previous, state, 3);
+            NetworkHandler.sendTallBlockUpdate(world, pos, state);
         }
         return previous;
     }
