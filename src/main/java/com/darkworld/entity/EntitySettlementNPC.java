@@ -95,9 +95,17 @@ public class EntitySettlementNPC extends EntityCreature {
         if (choice < 0 || choice >= choices.size()) return;
         String selected = choices.get(choice);
         if ("gui.dark.dialogue.ask".equals(selected)) {
-            if (profession == SettlementProfession.VOID_ACOLYTE || profession == SettlementProfession.ANCIENT_SENTINEL)
+            String memoryFlag = "heard_lore_" + profession.getKey();
+            boolean heardBefore = data != null && data.getStoryFlag(memoryFlag);
+            if (data != null) data.setStoryFlag(memoryFlag, true);
+            if (profession == SettlementProfession.VOID_ACOLYTE || profession == SettlementProfession.ANCIENT_SENTINEL) {
                 sendFactionDialogue(player);
-            else player.sendMessage(new TextComponentTranslation("message.dark.dialogue.lore." + profession.getKey()));
+                if (heardBefore) player.sendMessage(new TextComponentTranslation("message.dark.dialogue.remembered"));
+            } else {
+                player.sendMessage(new TextComponentTranslation(heardBefore
+                        ? "message.dark.dialogue.lore_repeat." + profession.getKey()
+                        : "message.dark.dialogue.lore." + profession.getKey()));
+            }
             return;
         }
         if ("gui.dark.dialogue.quest".equals(selected)) {
