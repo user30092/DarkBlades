@@ -12,7 +12,8 @@ import com.darkworld.network.NetworkHandler;
 
 /**
  * Explicit high-Y block access for systems that opt into the DarkBlades
- * tall-world API. Vanilla World/Chunk block access is not redirected here yet.
+ * tall-world API. The coremod also redirects vanilla World/Chunk access for
+ * registered dimensions; this facade remains useful for explicit system calls.
  */
 public final class TallWorldAccess {
     private TallWorldAccess() { }
