@@ -1,65 +1,46 @@
 package com.darkworld.coremod.darkmixin;
-
 import net.minecraftforge.fml.common.asm.transformers.deobf.FMLDeobfuscatingRemapper;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
-
 import java.util.ArrayList;
 import java.util.List;
 
-/** Exact descriptor-based method selection with MCP/SRG/Notch remapping. */
+/** Exact method lookup across development MCP and production SRG/Notch names. */
 public final class DarkMethodSelector {
+    private static final FMLDeobfuscatingRemapper REMAPPER = FMLDeobfuscatingRemapper.INSTANCE;
     private DarkMethodSelector() { }
+    public static String mappedOwner(ClassNode owner) { return REMAPPER.mapType(owner.name); }
+    public static String mappedDescriptor(String descriptor) { return REMAPPER.mapMethodDesc(descriptor); }
 
-    public static MethodNode requireUnique(ClassNode owner, String[] acceptedNames,
-                                           String descriptor, String diagnosticId) {
-        List<MethodNode> matches = find(owner, acceptedNames, descriptor);
-        if (matches.size() != 1) {
-            throw new IllegalStateException("DarkMixin expected exactly one method for "
-                + diagnosticId + " in " + owner.name + " with descriptor " + descriptor
-                + ", found " + matches.size());
-        }
-        return matches.get(0);
-    }
-
-    /**
-     * Select by a full, deobfuscated JVM descriptor. This is useful when a
-     * target class has a unique signature and avoids depending on MCP names
-     * being present in a production runtime.
-     */
-    public static MethodNode requireUniqueByDescriptor(ClassNode owner, String descriptor,
-                                                        String diagnosticId) {
+    public static MethodNode requireUniqueByDescriptor(ClassNode owner, String descriptor, String id) {
         List<MethodNode> matches = new ArrayList<MethodNode>();
+        String mapped = REMAPPER.mapMethodDesc(descriptor);
         for (MethodNode method : owner.methods) {
-            String mapped = FMLDeobfuscatingRemapper.INSTANCE.mapMethodDesc(method.desc);
-            if (descriptor.equals(method.desc) || descriptor.equals(mapped)) {
+            if (descriptor.equals(method.desc) || mapped.equals(REMAPPER.mapMethodDesc(method.desc))) {
                 matches.add(method);
             }
         }
-        if (matches.size() != 1) {
-            throw new IllegalStateException("DarkMixin expected exactly one descriptor match for "
-                + diagnosticId + " in " + owner.name + " with descriptor " + descriptor
-                + ", found " + matches.size());
-        }
-        return matches.get(0);
+        return requireOne(owner, matches, id, descriptor);
     }
 
-    public static List<MethodNode> find(ClassNode owner, String[] acceptedNames,
-                                        String descriptor) {
+    public static MethodNode requireUnique(ClassNode owner, String[] names, String descriptor, String id) {
         List<MethodNode> matches = new ArrayList<MethodNode>();
+        String mappedDescriptor = REMAPPER.mapMethodDesc(descriptor);
         for (MethodNode method : owner.methods) {
-            String mappedName = FMLDeobfuscatingRemapper.INSTANCE.mapMethodName(
-                owner.name, method.name, method.desc);
-            String mappedDescriptor = FMLDeobfuscatingRemapper.INSTANCE.mapMethodDesc(method.desc);
-            if (descriptor != null && !descriptor.equals(method.desc)
-                && !descriptor.equals(mappedDescriptor)) continue;
-            for (String acceptedName : acceptedNames) {
-                if (acceptedName.equals(method.name) || acceptedName.equals(mappedName)) {
-                    matches.add(method);
-                    break;
-                }
+            if (!descriptor.equals(method.desc)
+                && !mappedDescriptor.equals(REMAPPER.mapMethodDesc(method.desc))) continue;
+            String mappedName = REMAPPER.mapMethodName(owner.name, method.name, method.desc);
+            for (String name : names) {
+                if (name.equals(method.name) || name.equals(mappedName)) { matches.add(method); break; }
             }
         }
-        return matches;
+        return requireOne(owner, matches, id, descriptor);
+    }
+
+    private static MethodNode requireOne(ClassNode owner, List<MethodNode> matches,
+                                         String id, String descriptor) {
+        if (matches.size() != 1) throw new IllegalStateException("DarkMixin expected exactly one method for "
+            + id + " in " + owner.name + " with descriptor " + descriptor + ", found " + matches.size());
+        return matches.get(0);
     }
 }
