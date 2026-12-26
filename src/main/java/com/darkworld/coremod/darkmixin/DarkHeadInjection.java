@@ -62,6 +62,12 @@ public final class DarkHeadInjection {
     public static void injectBooleanVoidHook(MethodNode target, String targetOwner,
                                              String hookOwner, String hookName,
                                              boolean includeTargetArguments, String id) {
+        if ((target.access & Opcodes.ACC_STATIC) != 0) {
+            throw new IllegalArgumentException("Void HEAD hooks require an instance method: " + id);
+        }
+        if (Type.getReturnType(REMAPPER.mapMethodDesc(target.desc)).getSort() != Type.VOID) {
+            throw new IllegalArgumentException("Void HEAD hook cannot target a non-void method: " + id);
+        }
         String mappedOwner = REMAPPER.mapType(targetOwner);
         String mappedTarget = REMAPPER.mapMethodDesc(target.desc);
         Type[] arguments = Type.getArgumentTypes(mappedTarget);
@@ -90,6 +96,9 @@ public final class DarkHeadInjection {
                                         String fieldName, String fieldDescriptor,
                                         String hookOwner, String hookName,
                                         String hookDescriptor, ValueKind kind, String id) {
+        if ((target.access & Opcodes.ACC_STATIC) != 0) {
+            throw new IllegalArgumentException("HEAD hooks require an instance method: " + id);
+        }
         String mappedTarget = REMAPPER.mapMethodDesc(target.desc);
         Type targetType = Type.getMethodType(mappedTarget);
         Type hookType = Type.getMethodType(hookDescriptor);
