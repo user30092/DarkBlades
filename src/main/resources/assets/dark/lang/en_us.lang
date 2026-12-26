@@ -233,3 +233,10 @@ tile.dark.rootbound_log.name=Rootbound Log
 tile.dark.rootbound_leaves.name=Rootbound Leaves
 
 tile.dark.rootbound_sprout.name=Rootbound Sprout
+
+item.dark.rootbound_fiber.name=Rootbound Fiber
+item.dark.rootbound_shaft.name=Rootbound Shaft
+item.dark.rootbound_pickaxe.name=Rootbound Pickaxe
+item.dark.rootbound_axe.name=Rootbound Axe
+item.dark.rootbound_shovel.name=Rootbound Shovel
+tile.dark.rootbound_planks.name=Rootbound Planks
