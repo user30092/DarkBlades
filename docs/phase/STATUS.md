@@ -11,7 +11,7 @@ Last updated: 2026-12-26
 | 04 — Combat & Progression | In progress | Stamina-gated weapons, recovery, guard, parry, dodge and attribute effects; consolidated validation and balance remain. |
 | 05 — Creatures & Bosses | In progress | Scavenger, Ashling and Marsh Vermin with regional spawns and telegraphed AI; temporary zombie renderers remain. |
 | 06 — Items, Crafting & Magic | In progress | Core consumables, ward charm, regional ore materials, Dark Alloy, Darkforge Blade, complete four-piece Dark Alloy armor set and the first Dark Forge workstation. The Dark Forge repairs DarkBlades weapons and Dark Alloy armor for one Dark Alloy (up to 25% durability restored); broader upgrades and heat-based forging remain. |
-| 07 — NPCs, Factions & Story | Expanded foundation implemented; validation pending | Persistent NPC roles, Steve model, barter, five factions, three persistent profession quests, five reputation tiers, reputation-gated trade pricing and a synchronized Chronicle journal. Faction-vs-faction relations, schedules and branching dialogue remain. |
+| 07 — NPCs, Factions & Story | Expanded foundation implemented; validation pending | Persistent NPC roles, Steve model, barter, five factions, three persistent profession quests, five reputation tiers, reputation-gated trade pricing, daily anti-farming faction offerings and a synchronized Chronicle journal. Faction-vs-faction relations, schedules and branching dialogue remain. |
 | 08 — Presentation | In progress | HUD, Chronicle quest/faction journal, character attribute screen; art, animation and audio remain. |
 | 09 — World Expansion | In progress | Hamlet survivors, Ancient Seal relic loot, Oathbreaker progression and Trial Grounds exploration arena; dimensions and active endgame encounters remain. |
 | 10 — Optimization & Release | Not started | — |
@@ -26,3 +26,4 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Generated hamlets can contain one persistent profession NPC.
 - Ancient Seal is available as rare chest loot; Oathbreaker is craftable only after finding a seal.
 - Trial Grounds are generated from a dedicated deterministic placement slot; the chest has its own balanced loot table. No boss encounter is claimed yet.
+- Phase 07 profession offerings are implemented: Bread to the Survivor (+2), Dark Alloy to the Blacksmith (+3), Cleansing Tonic to the Ash Keeper (+2); each faction accepts one offering per player per in-game day, persisted in PlayerData data version 6.
