@@ -79,6 +79,8 @@ public class EntitySettlementNPC extends EntityCreature {
     private List<String> getDialogueChoices(PlayerData data, DarkFactionStanding standing) {
         List<String> choices = new ArrayList<String>();
         choices.add("gui.dark.dialogue.ask");
+        if (data != null && (data.getIntellect() >= 3.0D || data.getWillpower() >= 3.0D))
+            choices.add("gui.dark.dialogue.insight");
         if (standing != DarkFactionStanding.HOSTILE) choices.add("gui.dark.dialogue.quest");
         if (profession == SettlementProfession.TRADER || profession == SettlementProfession.BLACKSMITH
                 || profession == SettlementProfession.ASH_KEEPER) choices.add("gui.dark.dialogue.trade");
@@ -105,6 +107,17 @@ public class EntitySettlementNPC extends EntityCreature {
                 player.sendMessage(new TextComponentTranslation(heardBefore
                         ? "message.dark.dialogue.lore_repeat." + profession.getKey()
                         : "message.dark.dialogue.lore." + profession.getKey()));
+            }
+            return;
+        }
+        if ("gui.dark.dialogue.insight".equals(selected)) {
+            if (data == null || (data.getIntellect() < 3.0D && data.getWillpower() < 3.0D)) return;
+            String flag = "insight_" + profession.getKey();
+            if (data.getStoryFlag(flag)) {
+                player.sendMessage(new TextComponentTranslation("message.dark.dialogue.insight_repeat"));
+            } else {
+                data.setStoryFlag(flag, true);
+                player.sendMessage(new TextComponentTranslation("message.dark.dialogue.insight." + profession.getKey()));
             }
             return;
         }
