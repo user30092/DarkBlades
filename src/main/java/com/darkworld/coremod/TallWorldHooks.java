@@ -28,6 +28,28 @@ public final class TallWorldHooks {
         return state.getBlock().hasTileEntity(state) ? 0 : -1;
     }
 
+    public static boolean skipVanillaRelightChecks(Chunk chunk) {
+        return chunk != null && chunk.getWorld() != null && isTall(chunk.getWorld());
+    }
+
+    public static boolean handleTallChunkLightPopulation(Chunk chunk) {
+        if (!skipVanillaRelightChecks(chunk)) return false;
+        chunk.setTerrainPopulated(true);
+        chunk.setLightPopulated(true);
+        TallLightingEvents.scheduleWithNeighbors(chunk.getWorld(), chunk.x, chunk.z);
+        return true;
+    }
+
+    public static net.minecraft.world.chunk.storage.ExtendedBlockStorage[] getTickStorageArray(Chunk chunk) {
+        if (chunk == null || chunk.getWorld() == null || !isTall(chunk.getWorld())) {
+            return chunk == null ? new net.minecraft.world.chunk.storage.ExtendedBlockStorage[0]
+                : chunk.getBlockStorageArray();
+        }
+        TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
+        if (data == null) throw missingCapability(chunk);
+        return data.getStorage().copySectionArray();
+    }
+
     public static int getEntitySectionCount(World world) {
         return isTall(world) ? TallWorldConstants.SECTION_COUNT : -1;
     }
