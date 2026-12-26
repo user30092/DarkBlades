@@ -51,3 +51,8 @@ For TileEntity-bearing states, the initial bridge removes/invalidate the old Til
 7. Spawn selection, scheduled ticks, precipitation, structures and other hard-coded height paths require a full audit.
 
 Do not describe the 384-high world as playable until the acceptance checklist passes on both integrated and dedicated servers.
+
+
+## Random-tick section view invariant
+
+Vanilla WorldServer.updateBlocks compares every iterated entry against Chunk.NULL_BLOCK_STORAGE and then calls needsRandomTick(). A null entry would therefore cause a NullPointerException. TallChunkStorage now maintains a stable parallel 24-entry tick view in which every unallocated section is the vanilla sentinel and every allocated section points at its live ExtendedBlockStorage. The view is updated by section creation, replacement, clearing and explicit section installation, so the server loop performs no per-tick allocation. TallChunkStorageTickViewTest covers empty, allocated and cleared slots; it has not yet been executed.
