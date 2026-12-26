@@ -62,7 +62,7 @@ Forge 1.12.2 exposes IFMLLoadingPlugin with getASMTransformerClass(), optional s
 - net.minecraft.client.renderer.ViewFrustum, RenderGlobal and RenderChunk: vertical render-section count and culling. Client-only.
 - Entity collision uses world block queries and bounding boxes, but spawn/height/precipitation queries and tracking need a separate fixed-height audit.
 
-The logical storage/data foundation now includes `TallChunkStorage`, `TallChunkData`, `TallHeightMap`, `TallChunkPos` and `TallSectionMask`. These classes remain detached from vanilla `Chunk`.
+The logical storage/data foundation now includes `TallChunkStorage`, `TallChunkData`, `TallHeightMap`, `TallChunkPos`, `TallSectionMask` and `TallChunkSectionCodec`. Block states use registry-name/property NBT rather than transient numeric IDs; section decode is bounded and checksummed. These classes remain detached from vanilla `Chunk` and Anvil save/load.
 
 This list is an investigation queue, not a claim that every class must be transformed. Prefer API integration where sufficient and a small set of explicit transformers where necessary.
 
