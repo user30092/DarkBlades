@@ -66,6 +66,32 @@ public final class TallWorldHooks {
             ? data.getSkyLight(x, pos.getY(), z) : data.getBlockLight(x, pos.getY(), z);
     }
 
+    public static int getLight(World world, BlockPos pos) {
+        if (!isTall(world) || pos == null || !contains(pos.getY())) return -1;
+        return getLightValue(world, pos, 0);
+    }
+
+    public static int getLightWithNeighbors(World world, BlockPos pos, boolean checkNeighbors) {
+        if (!isTall(world) || pos == null || !contains(pos.getY())) return -1;
+        IBlockState state = world.getBlockState(pos);
+        int amount = world.getSkylightSubtracted();
+        if (checkNeighbors && state.useNeighborBrightness()) {
+            int value = getLightValue(world, pos.up(), amount);
+            value = Math.max(value, getLightValue(world, pos.east(), amount));
+            value = Math.max(value, getLightValue(world, pos.west(), amount));
+            value = Math.max(value, getLightValue(world, pos.south(), amount));
+            value = Math.max(value, getLightValue(world, pos.north(), amount));
+            return value;
+        }
+        return getLightValue(world, pos, amount);
+    }
+
+    public static int canSeeSky(World world, BlockPos pos) {
+        if (!isTall(world) || pos == null) return -1;
+        if (!contains(pos.getY())) return 0;
+        return getLightFor(world, EnumSkyBlock.SKY, pos) >= 15 ? 1 : 0;
+    }
+
     public static int getLightFor(World world, EnumSkyBlock type, BlockPos pos) {
         if (!isTall(world) || pos == null || !contains(pos.getY())) return -1;
         return getChunkLightFor(world.getChunkFromBlockCoords(pos), type, pos);
@@ -93,6 +119,34 @@ public final class TallWorldHooks {
         return checkLight(world, pos);
     }
 
+    public static int getChunkLightSubtracted(Chunk chunk, BlockPos pos, int amount) {
+        TallChunkData data = getData(chunk, pos);
+        if (data == null) return -1;
+        int x = pos.getX() & 15, z = pos.getZ() & 15;
+        int sky = Math.max(0, data.getSkyLight(x, pos.getY(), z) - Math.max(0, amount));
+        int block = data.getBlockLight(x, pos.getY(), z);
+        return Math.max(sky, block);
+    }
+
+    public static int canChunkSeeSky(Chunk chunk, BlockPos pos) {
+        TallChunkData data = getData(chunk, pos);
+        if (data == null) return -1;
+        return data.getSkyLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15) >= 15 ? 1 : 0;
+    }
+
+    public static int getTopFilledSegment(Chunk chunk) {
+        if (chunk == null || chunk.getWorld() == null || !isTall(chunk.getWorld())) return -1;
+        TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
+        if (data == null) throw missingCapability(chunk);
+        int highest = 0;
+        for (int z = 0; z < 16; z++) {
+            for (int x = 0; x < 16; x++) {
+                highest = Math.max(highest, data.getHeightMap().getHeight(x, z));
+            }
+        }
+        return highest <= 0 ? 0 : ((highest - 1) >> 4) << 4;
+    }
+
     public static int getActualHeight(World world) {
         return isTall(world) ? TallWorldConstants.MAX_Y_EXCLUSIVE : -1;
     }
@@ -103,6 +157,16 @@ public final class TallWorldHooks {
         TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
         if (data == null) throw missingCapability(chunk);
         return data;
+    }
+
+    private static int getLightValue(World world, BlockPos pos, int skySubtraction) {
+        if (!contains(pos.getY())) return 0;
+        Chunk chunk = world.getChunkFromBlockCoords(pos);
+        TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
+        if (data == null) throw missingCapability(chunk);
+        int x = pos.getX() & 15, z = pos.getZ() & 15;
+        int sky = Math.max(0, data.getSkyLight(x, pos.getY(), z) - Math.max(0, skySubtraction));
+        return Math.max(sky, data.getBlockLight(x, pos.getY(), z));
     }
 
     private static boolean contains(int y) {
