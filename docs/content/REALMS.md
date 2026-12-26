@@ -37,3 +37,6 @@ Gateway blocks can be crafted and are also available through the creative invent
 - [ ] Save/reload preserves each realm's chunks and dimension identity.
 - [ ] Fixed dimension IDs are checked against the supported modpack.
 - [ ] Dedicated terrain, caves, structures, creatures, weather and progression are completed.
+
+
+Gateway arrival placement searches near the source X/Z coordinates for a solid landing column with three blocks of headroom. The search is bounded to 64 blocks and falls back to the destination spawn column if no nearby safe column is found.
