@@ -39,8 +39,16 @@ public final class ClientProxy extends CommonProxy {
             @Override public void run() {
                 World world = Minecraft.getMinecraft().world;
                 if (world == null || world.provider.getDimension() != dimension
-                    || !TallWorldRegistry.isTallDimension(dimension)) return;
-                Chunk chunk = world.getChunk(chunkX, chunkZ);
+                    || !TallWorldRegistry.isTallDimension(dimension)
+                    || chunkX < -1875000 || chunkX > 1875000
+                    || chunkZ < -1875000 || chunkZ > 1875000) return;
+                // A delayed snapshot must never force-load a chunk after the
+                // client has stopped tracking it or changed its view distance.
+                BlockPos chunkAnchor = new BlockPos(chunkX << 4, TallWorldConstants.MIN_Y,
+                    chunkZ << 4);
+                if (!world.isBlockLoaded(chunkAnchor)) return;
+                Chunk chunk = world.getChunkProvider().getLoadedChunk(chunkX, chunkZ);
+                if (chunk == null) return;
                 TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
                 if (data != null && payload != null
                     && payload.hasKey(TallChunkData.ROOT_KEY, 10)) {
