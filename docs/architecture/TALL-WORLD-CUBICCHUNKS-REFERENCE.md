@@ -78,3 +78,15 @@ DarkBlades now embeds SpongePowered Mixin 0.8.5, bootstraps it from the Forge co
 - The previous ASM `World` transformation has been removed; the remaining transformer still handles Chunk, ChunkCache, ViewFrustum, RenderGlobal and WorldServer pending their individual migrations.
 
 This is deliberately a narrow migration, not a claim that the entire coremod has been replaced. The Mixin bootstrap, refmap generation, remapping and runtime injection still require a Forge 14.23.5.2859 build and launch before being considered validated.
+
+
+## Second migration pass: World and Chunk facades
+
+The Mixin bridge now owns the principal fixed-height facade methods:
+
+- `World`: build-height checks, actual height, area-loaded upper bound, light queries, sky visibility, combined light, light scheduling, and rejection of unsupported TileEntity placement.
+- `Chunk`: block reads/writes, height-map reads, precipitation height, top-filled/empty-range checks, and block/sky light reads.
+- The previous direct ASM implementations of those World and Chunk facade methods were removed to avoid double interception.
+- The remaining ASM bridge is now limited to Chunk constructor entity-section expansion, vanilla relight-loop guards/population handling, WorldServer random-tick storage, and the renderer-specific hooks.
+
+The Mixin injections are dimension-gated through `TallWorldHooks`; ordinary dimensions fall through to vanilla. This still does not complete TileEntity lifecycle, entity AABB/tracking, full lighting propagation correctness or real client rendering validation.
