@@ -1,0 +1,119 @@
+package com.darkworld.world.tall;
+
+import java.util.Arrays;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Blocks;
+import net.minecraft.world.chunk.BlockStateContainer;
+import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
+
+/**
+ * Logical 24-section block/light storage for one DarkBlades tall chunk.
+ *
+ * <p>This is deliberately an adapter owned by DarkBlades, not a replacement
+ * for net.minecraft.world.chunk.Chunk yet. Callers remain responsible for
+ * height-map updates, tile entities, chunk dirty state and lighting
+ * propagation. Keeping those responsibilities explicit prevents this class
+ * from pretending that a larger array alone makes the whole game tall-aware.</p>
+ */
+public final class TallChunkStorage {
+    private final int dimensionId;
+    private final boolean hasSkyLight;
+    private final ExtendedBlockStorage[] sections =
+        new ExtendedBlockStorage[TallWorldConstants.SECTION_COUNT];
+
+    public TallChunkStorage(int dimensionId, boolean hasSkyLight) {
+        TallWorldRegistry.requireTallDimension(dimensionId);
+        this.dimensionId = dimensionId;
+        this.hasSkyLight = hasSkyLight;
+    }
+
+    public int getDimensionId() {
+        return dimensionId;
+    }
+
+    public boolean hasSkyLight() {
+        return hasSkyLight;
+    }
+
+    public IBlockState getBlockState(int x, int y, int z) {
+        requireHorizontal(x, z);
+        int index = TallWorldHeight.sectionIndex(y);
+        ExtendedBlockStorage section = sections[index];
+        return section == null ? Blocks.AIR.getDefaultState()
+            : section.get(x, TallWorldHeight.localY(y), z);
+    }
+
+    /**
+     * Sets a block state and returns the previous state. The caller must mark
+     * its owning chunk dirty and update height maps, tile entities and light.
+     */
+    public IBlockState setBlockState(int x, int y, int z, IBlockState state) {
+        requireHorizontal(x, z);
+        if (state == null) {
+            throw new IllegalArgumentException("Block state cannot be null");
+        }
+
+        int index = TallWorldHeight.sectionIndex(y);
+        int localY = TallWorldHeight.localY(y);
+        ExtendedBlockStorage section = sections[index];
+
+        if (section == null) {
+            if (state.getBlock() == Blocks.AIR) {
+                return Blocks.AIR.getDefaultState();
+            }
+            section = new ExtendedBlockStorage(TallWorldHeight.sectionBaseY(index), hasSkyLight);
+            sections[index] = section;
+        }
+
+        IBlockState previous = section.get(x, localY, z);
+        section.set(x, localY, z, state);
+        if (section.isEmpty()) {
+            sections[index] = null;
+        }
+        return previous;
+    }
+
+    public ExtendedBlockStorage getSection(int sectionIndex) {
+        requireSectionIndex(sectionIndex);
+        return sections[sectionIndex];
+    }
+
+    /** Returns a shallow copy so callers cannot replace this storage's slots. */
+    public ExtendedBlockStorage[] copySectionArray() {
+        return Arrays.copyOf(sections, sections.length);
+    }
+
+    public boolean isSectionEmpty(int sectionIndex) {
+        requireSectionIndex(sectionIndex);
+        ExtendedBlockStorage section = sections[sectionIndex];
+        return section == null || section.isEmpty();
+    }
+
+    public int getAllocatedSectionCount() {
+        int count = 0;
+        for (ExtendedBlockStorage section : sections) {
+            if (section != null && !section.isEmpty()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public void clear() {
+        Arrays.fill(sections, null);
+    }
+
+    private static void requireHorizontal(int x, int z) {
+        if (x < 0 || x > 15 || z < 0 || z > 15) {
+            throw new IndexOutOfBoundsException("Chunk-local X/Z must be in [0, 15]: "
+                + x + ", " + z);
+        }
+    }
+
+    private static void requireSectionIndex(int sectionIndex) {
+        if (sectionIndex < 0 || sectionIndex >= TallWorldConstants.SECTION_COUNT) {
+            throw new IndexOutOfBoundsException("Section index " + sectionIndex
+                + " outside [0, " + TallWorldConstants.SECTION_COUNT + ")");
+        }
+    }
+}
