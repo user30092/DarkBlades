@@ -6,6 +6,7 @@ import com.darkworld.world.dimension.DarkDimensions;
 import com.darkworld.world.tall.TallChunkData;
 import com.darkworld.world.tall.TallChunkCapability;
 import com.darkworld.world.tall.TallWorldConstants;
+import com.darkworld.world.tall.TallLightingEvents;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.World;
@@ -77,6 +78,7 @@ public final class TallTerrainGenerator implements IWorldGenerator {
 
         // One dirty notification per generated chunk rather than one per block.
         data.markDirty();
+        TallLightingEvents.scheduleWithNeighbors(world, chunkX, chunkZ);
     }
 
 
