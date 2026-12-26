@@ -45,7 +45,7 @@ public final class DarkVegetationWorldGenerator implements IWorldGenerator {
             else chance = 0;
 
             if (chance > 0 && random.nextInt(100) < chance
-                    && DarkBlocks.ROOTBOUND_SPROUT.canBlockStay(world, surface)) {
+                    && DarkBlocks.ROOTBOUND_SPROUT.canPlaceBlockAt(world, surface)) {
                 world.setBlockState(surface, DarkBlocks.ROOTBOUND_SPROUT.getDefaultState(), 2);
             }
         }
