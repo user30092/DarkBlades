@@ -41,7 +41,7 @@ public final class DarkRoadWorldGenerator implements IWorldGenerator {
 
                 BlockPos ground = surface.down();
                 Block block = world.getBlockState(ground).getBlock();
-                if (block == Blocks.GRASS || block == Blocks.DIRT || block == Blocks.COARSE_DIRT) {
+                if (block == Blocks.GRASS || block == Blocks.DIRT) {
                     world.setBlockState(ground, Blocks.GRAVEL.getDefaultState(), 2);
                 }
             }
