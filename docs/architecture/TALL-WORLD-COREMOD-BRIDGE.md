@@ -21,7 +21,7 @@ The transformer resolves method names and descriptors through Forge's FMLDeobfus
 - Chunk.getHeightValue, Chunk.getLowestHeight and Chunk.getPrecipitationHeight: read the capability height map and compute precipitation against the actual tall block column.
 - Chunk.getLightFor, Chunk.getLightSubtracted, Chunk.canSeeSky, Chunk.getTopFilledSegment and Chunk.isEmptyBetween: read logical tall light, section occupancy and the tall height map.
 - Chunk constructor: expands its entity-section index from 16 to 24 and initializes the additional lists in registered tall dimensions, allowing entity storage/query loops to use the extra vertical range.
-- WorldServer.updateBlocks random-tick iteration: supplies the capability's 24 ExtendedBlockStorage sections to the vanilla random-tick loop without changing Chunk.getBlockStorageArray globally.
+- WorldServer.updateBlocks random-tick iteration: supplies the capability's read-only 24-slot ExtendedBlockStorage array directly to the vanilla random-tick loop, avoiding per-tick allocations without changing Chunk.getBlockStorageArray globally.
 - Chunk.checkLight, enqueueRelightChecks and recheckGaps: bypass the legacy 16-section relight bookkeeping; tall relight scheduling is owned by TallLightingEvents.
 - ChunkCache block/light reads: allow all 24 sections to be compiled by the stock RenderChunk section compiler.
 - ViewFrustum: allocates and indexes 24 vertical RenderChunk rows in tall dimensions.
