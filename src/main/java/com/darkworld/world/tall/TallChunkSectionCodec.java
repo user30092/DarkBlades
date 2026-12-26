@@ -110,6 +110,11 @@ public final class TallChunkSectionCodec {
             if (state == null) {
                 throw new IllegalArgumentException("Unknown block state in palette entry " + i);
             }
+            NBTTagCompound normalizedState = NBTUtil.writeBlockState(new NBTTagCompound(), state);
+            if (!NBTUtil.areNBTEquals(stateTag, normalizedState, true)) {
+                throw new IllegalArgumentException("Block state properties could not be restored exactly for "
+                    + blockName);
+            }
             palette[i] = state;
         }
 
