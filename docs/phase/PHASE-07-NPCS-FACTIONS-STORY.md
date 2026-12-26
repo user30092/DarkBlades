@@ -33,7 +33,7 @@
 - Журнал «Летопись» показывает название уровня отношений для каждой фракции.
 - Существуют три серверных задания с постоянными ID и состояниями 0/1/2:
   - **Last Rations / Последние припасы** — Выживший просит 8 кусков мяса падальщика; награда — 4 полевых пайка и +8 репутации Последним людям.
-  - **Tempered Edge / Закалённое лезвие** — Кузнец просит 6 железных слитков; награда — 2 Тёмных сплава и +8 репутации Чёрным кузнецам.
+  - **Tempered Edge / Закалённое лезвие** — Кузнец просит 6 кусков пепельной руды; награда — 2 Тёмных сплава и +8 репутации Чёрным кузнецам.
   - **Ashen Remnants / Пепельные останки** — Хранитель пепла просит 3 Пепельных ядра; награда — Пепельный оберег и +8 репутации Ордена Пепла.
 - Проверка требований, списание предметов, фиксация завершения и выдача наград происходят на сервере. Награды можно получить только один раз; при заполненном инвентаре предмет выбрасывается рядом с игроком.
 - Журнал «Летопись» отображает состояния всех трёх заданий и репутацию фракций.
@@ -120,3 +120,5 @@
 - Survivor trade exchanges 2 Scavenger Meat for 1 Field Ration; the daily offering now accepts Field Ration.
 - Abandoned hamlet loot now uses DarkBlades food instead of vanilla bread/wheat/carrot/potato.
 - Current item models temporarily reuse vanilla beef/bread textures. Original DarkBlades food textures remain required; see `docs/architecture/VANILLA-DEPENDENCY-AUDIT.md`.
+
+- The Blacksmith's Tempered Edge contract now consumes 6 Ashen Ore Chunks, and the Blacksmith trade exchanges 4 Ashen Ore Chunks for a Rusted Sword; vanilla iron is no longer required by NPC progression.
