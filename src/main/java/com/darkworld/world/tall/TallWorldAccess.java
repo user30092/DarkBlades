@@ -8,7 +8,6 @@ import java.util.List;
 import net.minecraft.world.World;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.chunk.Chunk;
-import com.darkworld.network.NetworkHandler;
 
 /**
  * Explicit high-Y block access for systems that opt into the DarkBlades
@@ -60,19 +59,17 @@ public final class TallWorldAccess {
         return data.getBlockState(pos.getX() & 15, pos.getY(), pos.getZ() & 15);
     }
 
+    /**
+     * Routes mutations through World/Chunk so the coremod bridge can maintain
+     * TileEntity lifecycle, chunk dirtiness, height maps, lighting and packets.
+     * Direct capability writes are intentionally not exposed here.
+     */
     public static IBlockState setBlockState(World world, BlockPos pos, IBlockState state) {
         requirePosition(world, pos);
         if (state == null) throw new IllegalArgumentException("Block state cannot be null");
-        if (state.getBlock().hasTileEntity(state)) {
-            throw new UnsupportedOperationException(
-                "TileEntity blocks cannot be placed through TallWorldAccess until the tall TileEntity bridge exists");
-        }
-        TallChunkData data = getChunkData(world, pos.getX(), pos.getZ());
-        IBlockState previous = data.setBlockState(pos.getX() & 15, pos.getY(), pos.getZ() & 15, state);
+        IBlockState previous = getBlockState(world, pos);
         if (!previous.equals(state)) {
-            TallLightingEvents.scheduleWithNeighbors(world, pos.getX() >> 4, pos.getZ() >> 4);
-            world.notifyBlockUpdate(pos, previous, state, 3);
-            NetworkHandler.sendTallBlockUpdate(world, pos, state, data.getRevision());
+            world.setBlockState(pos, state, 3);
         }
         return previous;
     }
