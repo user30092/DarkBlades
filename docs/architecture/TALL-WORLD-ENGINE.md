@@ -90,3 +90,11 @@ This status supersedes earlier statements in this document that no coremod boots
 - TallChunkData remains the authoritative 24-section storage; vanilla Chunk's own section array and packet mask are not globally replaced.
 - The custom tall chunk snapshot/delta network path remains separate from vanilla SPacketChunkData.
 - No build, annotation processing, client launch, dedicated-server launch or GitHub Actions run has been performed for this Mixin migration. Runtime correctness remains unverified.
+
+
+## Validation and follow-up corrections — 2026-12-26
+
+- GitHub Actions run 604 (commit 0f1ad27) completed `gradle --no-daemon clean build` successfully, including the Gradle test task. This verifies compilation and the automated test suite at that commit; it does not verify Mixin application or gameplay in a live client/server.
+- Follow-up source fixes expose tall-range TileEntity lookup and strong-power queries through TallBlockAccess, clamp the combined-light input, and treat Y=384 as open sky for neighbor-brightness queries in skylight dimensions.
+- GitHub Actions runs 602–604 also passed after these source changes.
+- Runtime correctness remains unverified until client and dedicated-server launches exercise all registered Mixins and tall chunk lifecycle paths.
