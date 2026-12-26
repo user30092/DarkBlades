@@ -1,6 +1,6 @@
 package com.darkworld.block;
-
 import com.darkworld.DarkBlades;
+import com.darkworld.item.DarkItems;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.creativetab.CreativeTabs;
@@ -9,80 +9,17 @@ import net.minecraft.item.ItemBlock;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-
-/**
- * Central registry for DarkBlades' terrain and architectural palette.
- * Keep registry names stable: worlds store these identifiers in chunk data.
- */
-@Mod.EventBusSubscriber(modid = DarkBlades.MODID)
+@Mod.EventBusSubscriber(modid=DarkBlades.MODID)
 public final class DarkBlocks {
-    // Biome terrain.
-    public static final Block DEAD_SOIL = make("dead_soil", Material.GROUND, 0.6F, 2F);
-    public static final Block MARSH_MUD = make("marsh_mud", Material.GROUND, 0.5F, 1.5F);
-    public static final Block ROOTBOUND_SOIL = make("rootbound_soil", Material.GROUND, 0.7F, 2.5F);
-    public static final Block PEAT_BRICKS = make("peat_bricks", Material.GROUND, 1.1F, 4F);
-    public static final Block MARSHSTONE = make("marshstone", Material.ROCK, 1.6F, 7F);
-    public static final Block ASHSTONE = make("ashstone", Material.ROCK, 1.8F, 8F);
-    public static final Block FROSTSTONE = make("froststone", Material.ROCK, 2F, 9F);
-    public static final Block DARKSTONE = make("darkstone", Material.ROCK, 3F, 18F);
-    public static final Block CORRUPTED_STONE = make("corrupted_stone", Material.ROCK, 3.2F, 20F);
-
-    // Processed biome stone: intact, cracked and tiled variants.
-    public static final Block ASHSTONE_BRICKS = make("ashstone_bricks", Material.ROCK, 2F, 10F);
-    public static final Block CRACKED_ASHSTONE_BRICKS = make("cracked_ashstone_bricks", Material.ROCK, 1.8F, 8F);
-    public static final Block DARKSTONE_BRICKS = make("darkstone_bricks", Material.ROCK, 3.2F, 18F);
-    public static final Block CRACKED_DARKSTONE_BRICKS = make("cracked_darkstone_bricks", Material.ROCK, 2.8F, 15F);
-    public static final Block FROSTSTONE_BRICKS = make("froststone_bricks", Material.ROCK, 2.2F, 10F);
-    public static final Block FROSTSTONE_TILES = make("froststone_tiles", Material.ROCK, 2F, 9F);
-
-    // Ruins and pre-human architecture.
-    public static final Block RUIN_BRICK = make("ruin_brick", Material.ROCK, 2.2F, 10F);
-    public static final Block RUIN_BRICK_CRACKED = make("ruin_brick_cracked", Material.ROCK, 1.7F, 8F);
-    public static final Block RUIN_BRICK_MOSSY = make("ruin_brick_mossy", Material.ROCK, 2F, 10F);
-    public static final Block ANCIENT_STONE = make("ancient_stone", Material.ROCK, 2.5F, 12F);
-    public static final Block ANCIENT_STONE_BRICKS = make("ancient_stone_bricks", Material.ROCK, 2.8F, 14F);
-    public static final Block CRACKED_ANCIENT_STONE = make("cracked_ancient_stone", Material.ROCK, 2.2F, 10F);
-
-    private DarkBlocks() { }
-
-    private static Block make(String name, Material material, float hardness, float resistance) {
-        return new Block(material)
-                .setRegistryName(DarkBlades.MODID, name)
-                .setUnlocalizedName(DarkBlades.MODID + "." + name)
-                .setHardness(hardness)
-                .setResistance(resistance)
-                .setCreativeTab(CreativeTabs.BUILDING_BLOCKS);
-    }
-
-    private static ItemBlock itemBlock(Block block) {
-        return new ItemBlock(block).setRegistryName(block.getRegistryName());
-    }
-
-    @SubscribeEvent
-    public static void blocks(RegistryEvent.Register<Block> event) {
-        event.getRegistry().registerAll(
-                DEAD_SOIL, MARSH_MUD, ROOTBOUND_SOIL, PEAT_BRICKS, MARSHSTONE,
-                ASHSTONE, FROSTSTONE, DARKSTONE, CORRUPTED_STONE,
-                ASHSTONE_BRICKS, CRACKED_ASHSTONE_BRICKS,
-                DARKSTONE_BRICKS, CRACKED_DARKSTONE_BRICKS,
-                FROSTSTONE_BRICKS, FROSTSTONE_TILES,
-                RUIN_BRICK, RUIN_BRICK_CRACKED, RUIN_BRICK_MOSSY,
-                ANCIENT_STONE, ANCIENT_STONE_BRICKS, CRACKED_ANCIENT_STONE
-        );
-    }
-
-    @SubscribeEvent
-    public static void items(RegistryEvent.Register<Item> event) {
-        event.getRegistry().registerAll(
-                itemBlock(DEAD_SOIL), itemBlock(MARSH_MUD), itemBlock(ROOTBOUND_SOIL),
-                itemBlock(PEAT_BRICKS), itemBlock(MARSHSTONE), itemBlock(ASHSTONE),
-                itemBlock(FROSTSTONE), itemBlock(DARKSTONE), itemBlock(CORRUPTED_STONE),
-                itemBlock(ASHSTONE_BRICKS), itemBlock(CRACKED_ASHSTONE_BRICKS),
-                itemBlock(DARKSTONE_BRICKS), itemBlock(CRACKED_DARKSTONE_BRICKS),
-                itemBlock(FROSTSTONE_BRICKS), itemBlock(FROSTSTONE_TILES),
-                itemBlock(RUIN_BRICK), itemBlock(RUIN_BRICK_CRACKED),
-                itemBlock(RUIN_BRICK_MOSSY), itemBlock(ANCIENT_STONE),
-                itemBlock(ANCIENT_STONE_BRICKS), itemBlock(CRACKED_ANCIENT_STONE)
-        );
-    }
+ public static final Block DEAD_SOIL=make("dead_soil",Material.GROUND,.6F,2F),MARSH_MUD=make("marsh_mud",Material.GROUND,.5F,1.5F),ROOTBOUND_SOIL=make("rootbound_soil",Material.GROUND,.7F,2.5F),PEAT_BRICKS=make("peat_bricks",Material.GROUND,1.1F,4F);
+ public static final Block MARSHSTONE=make("marshstone",Material.ROCK,1.6F,7F),ASHSTONE=make("ashstone",Material.ROCK,1.8F,8F),FROSTSTONE=make("froststone",Material.ROCK,2F,9F),DARKSTONE=make("darkstone",Material.ROCK,3F,18F),CORRUPTED_STONE=make("corrupted_stone",Material.ROCK,3.2F,20F);
+ public static final Block ASHEN_ORE=ore("ashen_ore",DarkItems.ASHEN_ORE_CHUNK,1,1,3,3F,12F),FROST_CRYSTAL_ORE=ore("frost_crystal_ore",DarkItems.FROST_CRYSTAL,2,2,5,3.5F,14F),GLOOM_ORE=ore("gloom_ore",DarkItems.GLOOM_SHARD,2,3,7,4F,18F);
+ public static final Block ASHSTONE_BRICKS=make("ashstone_bricks",Material.ROCK,2F,10F),CRACKED_ASHSTONE_BRICKS=make("cracked_ashstone_bricks",Material.ROCK,1.8F,8F),DARKSTONE_BRICKS=make("darkstone_bricks",Material.ROCK,3.2F,18F),CRACKED_DARKSTONE_BRICKS=make("cracked_darkstone_bricks",Material.ROCK,2.8F,15F),FROSTSTONE_BRICKS=make("froststone_bricks",Material.ROCK,2.2F,10F),FROSTSTONE_TILES=make("froststone_tiles",Material.ROCK,2F,9F);
+ public static final Block RUIN_BRICK=make("ruin_brick",Material.ROCK,2.2F,10F),RUIN_BRICK_CRACKED=make("ruin_brick_cracked",Material.ROCK,1.7F,8F),RUIN_BRICK_MOSSY=make("ruin_brick_mossy",Material.ROCK,2F,10F),ANCIENT_STONE=make("ancient_stone",Material.ROCK,2.5F,12F),ANCIENT_STONE_BRICKS=make("ancient_stone_bricks",Material.ROCK,2.8F,14F),CRACKED_ANCIENT_STONE=make("cracked_ancient_stone",Material.ROCK,2.2F,10F);
+ private DarkBlocks(){}
+ private static Block make(String n,Material m,float h,float r){return new Block(m).setRegistryName(DarkBlades.MODID,n).setUnlocalizedName(DarkBlades.MODID+"."+n).setHardness(h).setResistance(r).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);}
+ private static Block ore(String n,Item drop,int tier,int xp1,int xp2,float h,float r){return new BlockDarkOre(drop,tier,xp1,xp2,h,r).setRegistryName(DarkBlades.MODID,n).setUnlocalizedName(DarkBlades.MODID+"."+n).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);}
+ private static ItemBlock ib(Block b){return new ItemBlock(b).setRegistryName(b.getRegistryName());}
+ @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> e){e.getRegistry().registerAll(DEAD_SOIL,MARSH_MUD,ROOTBOUND_SOIL,PEAT_BRICKS,MARSHSTONE,ASHSTONE,FROSTSTONE,DARKSTONE,CORRUPTED_STONE,ASHEN_ORE,FROST_CRYSTAL_ORE,GLOOM_ORE,ASHSTONE_BRICKS,CRACKED_ASHSTONE_BRICKS,DARKSTONE_BRICKS,CRACKED_DARKSTONE_BRICKS,FROSTSTONE_BRICKS,FROSTSTONE_TILES,RUIN_BRICK,RUIN_BRICK_CRACKED,RUIN_BRICK_MOSSY,ANCIENT_STONE,ANCIENT_STONE_BRICKS,CRACKED_ANCIENT_STONE);}
+ @SubscribeEvent public static void items(RegistryEvent.Register<Item> e){e.getRegistry().registerAll(ib(DEAD_SOIL),ib(MARSH_MUD),ib(ROOTBOUND_SOIL),ib(PEAT_BRICKS),ib(MARSHSTONE),ib(ASHSTONE),ib(FROSTSTONE),ib(DARKSTONE),ib(CORRUPTED_STONE),ib(ASHEN_ORE),ib(FROST_CRYSTAL_ORE),ib(GLOOM_ORE),ib(ASHSTONE_BRICKS),ib(CRACKED_ASHSTONE_BRICKS),ib(DARKSTONE_BRICKS),ib(CRACKED_DARKSTONE_BRICKS),ib(FROSTSTONE_BRICKS),ib(FROSTSTONE_TILES),ib(RUIN_BRICK),ib(RUIN_BRICK_CRACKED),ib(RUIN_BRICK_MOSSY),ib(ANCIENT_STONE),ib(ANCIENT_STONE_BRICKS),ib(CRACKED_ANCIENT_STONE));}
 }
