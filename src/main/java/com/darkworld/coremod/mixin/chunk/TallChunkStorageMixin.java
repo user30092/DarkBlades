@@ -10,6 +10,7 @@ import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkPrimer;
+import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -52,6 +53,14 @@ public abstract class TallChunkStorageMixin {
         for (int section = previousLength; section < sectionCount; section++) {
             this.entityLists[section] = new ClassInheritanceMultiMap<Entity>(Entity.class);
         }
+    }
+
+    @Inject(method = "getBlockStorageArray()[Lnet/minecraft/world/chunk/storage/ExtendedBlockStorage;",
+        at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$getTallBlockStorageArray(
+        CallbackInfoReturnable<ExtendedBlockStorage[]> callback) {
+        ExtendedBlockStorage[] sections = TallWorldHooks.getBlockStorageArray((Chunk) (Object) this);
+        if (sections != null) callback.setReturnValue(sections);
     }
 
     @Inject(method = "enqueueRelightChecks()V",
