@@ -1,7 +1,6 @@
 package com.darkworld.coremod.mixin.world;
 
 import com.darkworld.coremod.TallWorldHooks;
-import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
@@ -86,14 +85,6 @@ public abstract class TallWorldHeightMixin {
     private void darkblades$getActualHeight(CallbackInfoReturnable<Integer> callback) {
         int value = TallWorldHooks.getActualHeight((World) (Object) this);
         if (value >= 0) callback.setReturnValue(value);
-    }
-
-    @Inject(method = "setBlockState(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;I)Z",
-        at = @At("HEAD"), cancellable = true, require = 1)
-    private void darkblades$rejectUnsupportedTileEntities(BlockPos pos, IBlockState state, int flags,
-        CallbackInfoReturnable<Boolean> callback) {
-        int value = TallWorldHooks.rejectTileEntityPlacement((World) (Object) this, pos, state, flags);
-        if (value >= 0) callback.setReturnValue(value != 0);
     }
 
     @ModifyConstant(method = "isAreaLoaded(IIIIIIZ)Z",
