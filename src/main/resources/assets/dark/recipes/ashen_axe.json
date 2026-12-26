@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["AA ", "AS ", " S "],
+  "key": {
+    "A": { "item": "dark:ashen_ore_chunk" },
+    "S": { "item": "dark:rootbound_shaft" }
+  },
+  "result": { "item": "dark:ashen_axe", "count": 1 }
+}
