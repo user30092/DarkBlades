@@ -132,3 +132,6 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Client-side predicted tall block writes no longer consume authoritative chunk revisions or dirty persistent chunk data.
 - Server deltas can confirm an already-predicted state while advancing the revision stream; TileEntity NBT is applied independently of whether the block state changed.
 - Added revision/prediction regression tests. Validation is deferred until the current coding batch is complete.
+
+
+- Tall chunk snapshot reception now rejects out-of-range chunk coordinates and never force-loads a client chunk to apply a delayed packet.
