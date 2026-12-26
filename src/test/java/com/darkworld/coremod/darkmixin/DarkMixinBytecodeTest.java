@@ -158,6 +158,10 @@ public class DarkMixinBytecodeTest {
         public void setCancel(boolean cancel) {
             this.cancel = cancel;
         }
+
+        public boolean isCanceled() {
+            return cancel;
+        }
     }
 
     public static class Hooks {
@@ -170,18 +174,7 @@ public class DarkMixinBytecodeTest {
         }
 
         public static boolean cancelTouch(Fixture fixture) {
-            try {
-                Method field = Fixture.class.getDeclaredMethod("isCanceled");
-                return ((Boolean) field.invoke(fixture)).booleanValue();
-            } catch (Exception ignored) {
-                try {
-                    java.lang.reflect.Field field = Fixture.class.getDeclaredField("cancel");
-                    field.setAccessible(true);
-                    return field.getBoolean(fixture);
-                } catch (Exception exception) {
-                    throw new IllegalStateException(exception);
-                }
-            }
+            return fixture.isCanceled();
         }
     }
 }
