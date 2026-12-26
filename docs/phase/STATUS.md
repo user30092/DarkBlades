@@ -88,3 +88,12 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Added `docs/architecture/TALL-WORLD-GENERATION.md` and updated storage/network/rendering/engine/phase documentation.
 - No GitHub Actions, build, or tests were run in this coding stage, as requested. Debugging and consolidated validation are deferred.
 - This is still a parallel capability-backed storage layer: vanilla Chunk's own 16-section array, `World.getBlockState`, entity collision integration, light propagation, TileEntity lifecycle and visible rendering are not yet tall-aware. CubicChunks remains required.
+
+
+### Phase 10.6 — first logical light propagation package (2026-12-26)
+- Added a 384-high logical skylight/block-light rebuild engine over all 24 capability-backed sections.
+- Direct skylight follows per-column block opacity; block light begins at block emission; both channels use separate breadth-first propagation queues.
+- The scheduler processes one loaded chunk per world tick and queues adjacent loaded chunks after chunk load, terrain generation, snapshot receipt and high-Y block changes.
+- The pass imports light from loaded horizontal neighbors without force-loading them.
+- Fine-grained incremental darkening/reseeding, per-tick node budgeting, guaranteed cross-chunk convergence, vanilla World/Chunk light-query integration and renderer integration remain outstanding.
+- No build, tests or GitHub Actions were run in this coding stage. Validation remains deferred.
