@@ -190,3 +190,11 @@ message.dark.dialogue.insight.ash_keeper=You understand the keeper's warning: co
 
 message.dark.dialogue.insight.void_acolyte=You recognize the acolyte's symbols as a warning system: the oldest marks point away from places where the Veil is thin.
 message.dark.dialogue.insight.ancient_sentinel=You decipher a fragment of the sentinel's oath. The old guardians valued restraint and remembrance above obedience.
+
+# Realms and gateways
+biome.dark.abyssal_reach=Abyssal Reach
+biome.dark.ashen_limit=Ashen Limit
+biome.dark.forgotten_kingdom=Forgotten Kingdom
+tile.dark.abyss_gate.name=Gate to the Abyss
+tile.dark.ashen_gate.name=Gate to the Ashen Limit
+tile.dark.forgotten_gate.name=Gate to the Forgotten Kingdom
