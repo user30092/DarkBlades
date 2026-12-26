@@ -55,3 +55,13 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - The adapter enforces chunk-local X/Z in 0..15 and world Y in 0..383. It is intentionally not wired into vanilla `Chunk` yet.
 - Documented remaining lifecycle responsibilities: height map, TileEntity, dirty-state, entity persistence, light propagation and native save/load.
 - No build or runtime tests have been run; validation remains consolidated for the first complete storage/lifecycle package.
+
+
+### Phase 10.3 — logical chunk payload and section codec (2026-12-26)
+- Added `TallHeightMap`: a 16×16 map of exclusive top-Y values with strict versioned NBT validation.
+- Added `TallChunkData`: dimension-bound logical chunk data, block/light access facade, dirty tracking and height-map maintenance.
+- Added `TallChunkSectionCodec`: registry-name/property block-state palette, 4096 block indices, fixed-size block-light/skylight nibble arrays, per-section CRC32 and strict bounds checks.
+- Added transactional chunk-payload decoding: all sections are decoded into temporary storage; duplicate/out-of-range sections, missing block registry entries, invalid arrays, palette references, checksums and inconsistent height maps are rejected before live storage is replaced.
+- Added checked chunk-local/world X/Z conversion through `TallChunkPos`, validated section restoration, and section occupancy-mask generation.
+- The payload is still not attached to vanilla `Chunk` or AnvilChunkLoader. No playable 384-block world, world-level block access, TileEntity lifecycle, cross-chunk lighting, custom packet transport or client rendering is claimed.
+- No build or runtime tests have been run. The whole Phase 10 storage/lifecycle package still requires consolidated compilation, round-trip, corruption, dedicated-server and client/server validation.
