@@ -24,6 +24,7 @@
 - [x] Move the current authored items, blocks, weapons, armor, and stations into one DarkBlades creative tab.
 - [x] Add English and Russian creative-tab localization.
 - [ ] Add further catalogue categories only if the content volume justifies them.
+- [x] Replace vanilla weapon material tiers with authored DarkBlades tool-material balance.
 - [ ] Verify tab icon, registry order, and client creative inventory at runtime.
 
 ### 11.3 World isolation
