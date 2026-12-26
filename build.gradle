@@ -2,16 +2,13 @@ buildscript {
     repositories {
         maven { url = 'https://maven.minecraftforge.net/' }
         mavenCentral()
-        maven { url = 'https://repo.spongepowered.org/maven/' }
     }
     dependencies {
         classpath 'net.minecraftforge.gradle:ForgeGradle:3.+'
-        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
     }
 }
 
 apply plugin: 'net.minecraftforge.gradle'
-apply plugin: 'org.spongepowered.mixin'
 
 version = project.mod_version
 group = 'com.darkworld'
@@ -21,50 +18,25 @@ sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = co
 
 minecraft {
     mappings channel: 'stable', version: '39-1.12'
-
     runs {
         client {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'
-            mods {
-                dark { source sourceSets.main }
-            }
+            mods { dark { source sourceSets.main } }
         }
         server {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'
-            mods {
-                dark { source sourceSets.main }
-            }
+            mods { dark { source sourceSets.main } }
         }
     }
 }
 
-repositories {
-    mavenCentral()
-    maven { url = 'https://repo.spongepowered.org/maven/' }
-}
-
-configurations {
-    // Mixin is compiled against normally, then its runtime classes are embedded
-    // into the distributable mod JAR for the Forge coremod bootstrap.
-    embeddedMixin
-}
+repositories { mavenCentral() }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
-    compileOnly 'org.spongepowered:mixin:0.8.5'
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    embeddedMixin('org.spongepowered:mixin:0.8.5') {
-        transitive = true
-    }
     testImplementation 'junit:junit:4.13.2'
-}
-
-mixin {
-    add sourceSets.main, 'darkblades.refmap.json'
-    config 'darkblades.mixins.json'
-    defaultObfuscationEnv 'searge'
 }
 
 test {
@@ -84,31 +56,10 @@ processResources {
         include 'mcmod.info'
         expand 'version': project.version, 'mcversion': project.minecraft_version
     }
-    from(sourceSets.main.resources.srcDirs) {
-        exclude 'mcmod.info'
-    }
+    from(sourceSets.main.resources.srcDirs) { exclude 'mcmod.info' }
 }
 
 jar {
-    // Embed Mixin and its runtime dependencies so the player installs one JAR.
-    // Do not add TweakClass/TweakOrder: Forge discovers this as a normal coremod.
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from {
-        configurations.embeddedMixin.collect { dependency ->
-            dependency.isDirectory() ? dependency : zipTree(dependency)
-        }
-    }
-    // Mixin's ModLauncher bridge is compiled for Java 16 and is irrelevant to 1.12.2, which uses LaunchWrapper.
-    // Keep the LaunchWrapper bootstrap/service implementation and omit only the newer ModLauncher adapter.
-    exclude 'org/spongepowered/asm/launch/MixinLaunchPlugin*.class'
-    exclude 'org/spongepowered/asm/launch/MixinTransformationService.class'
-    exclude 'org/spongepowered/asm/launch/platform/container/ContainerHandleModLauncher*.class'
-    exclude 'org/spongepowered/asm/launch/platform/MixinPlatformAgentModLauncher*.class'
-    exclude 'org/spongepowered/asm/service/mojang/MixinTransformationService.class'
-    exclude 'META-INF/services/cpw.mods.modlauncher.serviceapi.ILaunchPluginService'
-    exclude 'META-INF/versions/**', 'module-info.class'
-    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
-    exclude 'META-INF/MANIFEST.MF'
     manifest {
         attributes(
             'Specification-Title': 'DarkBlades',
@@ -118,59 +69,55 @@ jar {
             'Implementation-Version': project.version,
             'Implementation-Vendor': 'user30092',
             'FMLCorePlugin': 'com.darkworld.coremod.DarkBladesLoadingPlugin',
-            'FMLCorePluginContainsFMLMod': 'true',
-            'MixinConfigs': 'darkblades.mixins.json'
+            'FMLCorePluginContainsFMLMod': 'true'
         )
     }
 
-    // Forge 1.12.2's SpecialSource reobfuscator uses an older ASM reader.
-    // It cannot parse Java 9+ multi-release entries (the observed failure was
-    // class-file major 60). Strip those entries from the shaded archive before
-    // reobfJar, while explicitly rejecting any Java > 8 class in the base tree.
     doLast {
-        File archive = archivePath
-        File filtered = new File(archive.parentFile, archive.name + '.filtered')
-        java.util.zip.ZipFile input = new java.util.zip.ZipFile(archive)
-        java.util.zip.ZipOutputStream output = new java.util.zip.ZipOutputStream(
-                new java.io.BufferedOutputStream(new java.io.FileOutputStream(filtered)))
+        java.util.jar.JarFile archive = new java.util.jar.JarFile(archivePath)
         try {
-            input.entries().each { entry ->
+            def manifest = archive.manifest
+            if (manifest == null ||
+                manifest.mainAttributes.getValue('FMLCorePlugin') !=
+                    'com.darkworld.coremod.DarkBladesLoadingPlugin') {
+                throw new GradleException('DarkBlades JAR is missing its FML coremod manifest')
+            }
+            if (manifest.mainAttributes.getValue('MixinConfigs') != null) {
+                throw new GradleException('Retired MixinConfigs manifest attribute is present')
+            }
+            if (archive.getEntry('com/darkworld/coremod/darkmixin/DarkMixinTransformer.class') == null) {
+                throw new GradleException('DarkMixin LaunchWrapper transformer is missing from JAR')
+            }
+            archive.entries().each { entry ->
                 String path = entry.name
-                if (path.startsWith('META-INF/versions/') ||
-                        path == 'module-info.class' ||
-                        path.endsWith('/module-info.class')) {
-                    return
+                if (path.startsWith('org/spongepowered/asm/') ||
+                    path == 'darkblades.mixins.json' || path == 'darkblades.refmap.json') {
+                    throw new GradleException('Retired Mixin payload found in JAR: ' + path)
                 }
-
-                byte[] bytes
-                if (entry.directory) {
-                    bytes = new byte[0]
-                } else {
-                    bytes = input.getInputStream(entry).bytes
-                }
-
-                if (path.endsWith('.class') && bytes.length >= 8) {
-                    int major = ((bytes[6] & 0xff) << 8) | (bytes[7] & 0xff)
-                    if (major > 52) {
-                        throw new GradleException(
-                                "Java 8 target violation in shaded JAR: ${path} has class-file major ${major}")
+                if (!entry.directory && path.endsWith('.class')) {
+                    InputStream stream = archive.getInputStream(entry)
+                    byte[] header = new byte[8]
+                    try {
+                        int offset = 0
+                        while (offset < header.length) {
+                            int count = stream.read(header, offset, header.length - offset)
+                            if (count < 0) break
+                            offset += count
+                        }
+                        if (offset == 8) {
+                            int major = ((header[6] & 0xff) << 8) | (header[7] & 0xff)
+                            if (major > 52) {
+                                throw new GradleException('Java 8 target violation: ' + path
+                                    + ' has class-file major ' + major)
+                            }
+                        }
+                    } finally {
+                        stream.close()
                     }
                 }
-
-                java.util.zip.ZipEntry copy = new java.util.zip.ZipEntry(path)
-                if (entry.time >= 0) copy.time = entry.time
-                output.putNextEntry(copy)
-                if (!entry.directory) output.write(bytes)
-                output.closeEntry()
             }
         } finally {
-            output.close()
-            input.close()
+            archive.close()
         }
-
-        java.nio.file.Files.move(
-                filtered.toPath(),
-                archive.toPath(),
-                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
     }
 }

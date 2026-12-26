@@ -7,11 +7,15 @@ import com.darkworld.world.tall.TallLightingEvents;
 import com.darkworld.world.tall.TallWorldConstants;
 import com.darkworld.world.tall.TallWorldRegistry;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.ClassInheritanceMultiMap;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
+
+import java.util.Arrays;
 
 /** Runtime bridge invoked by the coremod transformer. */
 public final class TallWorldHooks {
@@ -303,6 +307,39 @@ public final class TallWorldHooks {
 
     public static int getActualHeight(World world) {
         return isTall(world) ? TallWorldConstants.MAX_Y_EXCLUSIVE : -1;
+    }
+
+    /**
+     * Extends the vanilla per-chunk entity-section index for DarkBlades realms.
+     * Existing section maps and their contents are preserved.
+     */
+    @SuppressWarnings("unchecked")
+    public static ClassInheritanceMultiMap<Entity>[] expandEntitySections(
+        Chunk chunk, World world, ClassInheritanceMultiMap<Entity>[] existing) {
+        if (chunk == null || !isTall(world)) return existing;
+        int required = getEntitySectionCount(world);
+        if (required <= 16 || (existing != null && existing.length >= required)) return existing;
+
+        ClassInheritanceMultiMap<Entity>[] expanded = existing == null
+            ? (ClassInheritanceMultiMap<Entity>[]) new ClassInheritanceMultiMap[required]
+            : Arrays.copyOf(existing, required);
+        for (int section = 0; section < required; section++) {
+            if (expanded[section] == null) {
+                expanded[section] = new ClassInheritanceMultiMap<Entity>(Entity.class);
+            }
+        }
+        return expanded;
+    }
+
+    /** Client-world types are accepted as Object to keep common coremod loading safe. */
+    public static int getVerticalRenderSectionCountForRender(Object world) {
+        if (!(world instanceof World)) return 16;
+        int count = getVerticalRenderSectionCount((World) world);
+        return count > 0 ? count : 16;
+    }
+
+    public static int getVerticalBuildHeightForRender(Object world) {
+        return world instanceof World ? getVerticalBuildHeight((World) world) : 256;
     }
 
     private static TallChunkData getData(Chunk chunk, BlockPos pos) {
