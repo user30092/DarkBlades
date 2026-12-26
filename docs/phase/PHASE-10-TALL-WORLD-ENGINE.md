@@ -157,3 +157,9 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - World.setBlockState now rejects TileEntity-bearing block states in the tall range before the vanilla chunk TileEntity path can access fixed 16-section storage.
 - The low-level Chunk hook still fails explicitly for unsupported direct TileEntity writes. Full TileEntity storage, ticking, lookup and synchronization remain unfinished.
 - No build or runtime tests have been executed.
+
+
+### 10.11 — tall random ticks and legacy relight isolation (2026-12-26)
+- WorldServer.updateBlocks now supplies a shallow copy of the tall capability's 24 ExtendedBlockStorage references to the vanilla random-tick iteration. The global Chunk.getBlockStorageArray API remains unchanged for vanilla serialization and packet code.
+- Chunk.checkLight marks terrain/light population complete and queues the tall relight pipeline. Chunk.enqueueRelightChecks and Chunk.recheckGaps are bypassed for tall dimensions to avoid the old 16-section light bookkeeping.
+- This remains experimental pending dedicated-server runtime tests and verification that all random-ticking blocks receive expected tick frequency.
