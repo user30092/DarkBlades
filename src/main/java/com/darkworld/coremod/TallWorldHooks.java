@@ -65,20 +65,29 @@ public final class TallWorldHooks {
         TallChunkData data = getData(chunk, pos);
         if (data == null) return null;
         if (state == null) throw new IllegalArgumentException("Cannot set a null block state");
-        IBlockState previous = data.setBlockState(pos.getX() & 15, pos.getY(), pos.getZ() & 15, state);
-        if (!previous.equals(state)) {
-            World world = chunk.getWorld();
+        World world = chunk.getWorld();
+        IBlockState previous = data.getBlockState(pos.getX() & 15, pos.getY(), pos.getZ() & 15);
+        boolean changed = !previous.equals(state);
+        boolean oldHasTileEntity = previous.getBlock().hasTileEntity(previous);
+        boolean newHasTileEntity = state.getBlock().hasTileEntity(state);
+        boolean replacingTileEntityBlock = previous.getBlock() != state.getBlock();
 
-            // Vanilla Chunk stores TileEntities in a position-keyed map, so
-            // the same lifecycle can be used above Y=255 once block access is
-            // routed through TallChunkData.
-            if (previous.getBlock().hasTileEntity(previous)) {
-                world.removeTileEntity(pos);
-            }
-            if (state.getBlock().hasTileEntity(state)) {
-                TileEntity tileEntity = state.getBlock().createTileEntity(world, state);
-                if (tileEntity != null) {
-                    world.setTileEntity(pos, tileEntity);
+        // Remove the old TileEntity before changing the stored block state:
+        // World.removeTileEntity may consult the current block state.
+        if (changed && oldHasTileEntity && (!newHasTileEntity || replacingTileEntityBlock)) {
+            world.removeTileEntity(pos);
+        }
+        data.setBlockState(pos.getX() & 15, pos.getY(), pos.getZ() & 15, state);
+        if (changed) {
+            // Vanilla Chunk's position-keyed map and World tick lists own the
+            // live instance; TallChunkData remains the source of block state.
+            if (newHasTileEntity) {
+                if (!oldHasTileEntity || replacingTileEntityBlock) {
+                    TileEntity tileEntity = state.getBlock().createTileEntity(world, state);
+                    if (tileEntity != null) world.setTileEntity(pos, tileEntity);
+                } else {
+                    TileEntity tileEntity = world.getTileEntity(pos);
+                    if (tileEntity != null) tileEntity.updateContainingBlockInfo();
                 }
             }
 
