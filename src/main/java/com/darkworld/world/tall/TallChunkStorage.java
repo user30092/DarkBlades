@@ -9,11 +9,9 @@ import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 /**
  * Logical 24-section block/light storage for one DarkBlades tall chunk.
  *
- * <p>This is deliberately an adapter owned by DarkBlades, not a replacement
- * for net.minecraft.world.chunk.Chunk yet. Callers remain responsible for
- * height-map updates, tile entities, chunk dirty state and lighting
- * propagation. Keeping those responsibilities explicit prevents this class
- * from pretending that a larger array alone makes the whole game tall-aware.</p>
+ * <p>This adapter is owned by the DarkBlades Chunk capability. It remains
+ * parallel to vanilla Chunk's own section array; world-level access, tile
+ * entities, collision integration and light propagation are separate layers.</p>
  */
 public final class TallChunkStorage {
     private final int dimensionId;
