@@ -5,6 +5,7 @@
 - [Блоки](BLOCKS.md)
 - [Предметы](ITEMS.md)
 - [Оружие](WEAPONS.md)
+- [Инструменты](TOOLS.md)
 - [Броня](ARMOR.md)
 - [Материалы](MATERIALS.md)
 - [Расходники](CONSUMABLES.md)
