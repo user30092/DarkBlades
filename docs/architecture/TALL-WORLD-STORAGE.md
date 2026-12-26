@@ -8,7 +8,7 @@ The three DarkBlades realms use Y=0..383, with 24 logical 16³ sections. Logical
 
 ## Implemented adapter
 
-`TallChunkStorage` owns a fixed 24-slot array of vanilla `ExtendedBlockStorage` objects. Sections are allocated lazily on the first non-air write and released when they become empty. It validates chunk-local X/Z, dimension identity and world Y. The adapter exposes block get/set, section access, a defensive array copy and allocation count.
+`TallChunkStorage` owns a fixed 24-slot array of vanilla `ExtendedBlockStorage` objects. Sections are allocated lazily on the first non-air write. Empty allocated sections are retained because their light arrays may still contain data until a future relighting pass reconciles them. It validates chunk-local X/Z, dimension identity and world Y. The adapter exposes block get/set, section access, a defensive array copy and allocation count.
 
 This class is not yet attached to `net.minecraft.world.chunk.Chunk`. A caller using it must still maintain the owning chunk's height map, tile entities, dirty state, entity lifecycle and light propagation. It does not provide a complete world implementation or make blocks above Y=255 playable by itself.
 
