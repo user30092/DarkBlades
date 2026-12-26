@@ -112,3 +112,18 @@ The Mixin migration now also owns:
 - WorldServer random ticking: redirects the vanilla section-array lookup to TallChunkData's 24-section iteration view.
 
 The legacy ASM transformer no longer targets World, Chunk or WorldServer. It currently remains only for ChunkCache and client renderer integration (ViewFrustum and RenderGlobal). This reduces overlap and leaves the remaining client-side bytecode work isolated.
+
+
+## Current bridge status — 2026-12-26 (supersedes earlier ASM transition notes)
+
+All vanilla integration hooks have now been moved to Sponge Mixin. The old `TallWorldTransformer` source file has been deleted, and the loading plugin returns an empty ASM transformer list.
+
+Active Mixin classes:
+- `world.TallWorldHeightMixin`: World build bounds, actual height, area-loaded upper bound, light queries and tall light scheduling.
+- `chunk.TallChunkStorageMixin`: Chunk block/height/light facade, 24 entity-section allocation, vanilla relight bypass and TileEntity create/remove bridge.
+- `world.TallWorldServerTickMixin`: server random-tick iteration over all 24 sections.
+- `world.TallChunkCacheMixin`: cached block and light access.
+- `client.TallViewFrustumMixin`: 24 vertical render sections.
+- `client.TallRenderGlobalMixin`: dynamic tall render bounds.
+
+The project embeds Mixin 0.8.5, bootstraps it from the Forge coremod, and configures annotation processing/refmap packaging. This is a source-level migration only. The Mixin annotation processor, generated refmap, actual injection application, shaded runtime, dedicated server and client remain unverified until a local Forge 14.23.5.2859 build and launch are performed.
