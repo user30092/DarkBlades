@@ -72,7 +72,9 @@ jar {
             'Specification-Version': '1',
             'Implementation-Title': project.name,
             'Implementation-Version': project.version,
-            'Implementation-Vendor': 'user30092'
+            'Implementation-Vendor': 'user30092',
+            'FMLCorePlugin': 'com.darkworld.coremod.DarkBladesLoadingPlugin',
+            'FMLCorePluginContainsFMLMod': 'true'
         )
     }
 }
