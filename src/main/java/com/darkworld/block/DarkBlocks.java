@@ -12,7 +12,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 @Mod.EventBusSubscriber(modid=DarkBlades.MODID)
 public final class DarkBlocks {
- public static final Block DARK_FORGE=new BlockDarkForge().setRegistryName(DarkBlades.MODID,"dark_forge").setUnlocalizedName(DarkBlades.MODID+".dark_forge");
+ public static final Block DARK_FORGE=new BlockDarkForge().setRegistryName(DarkBlades.MODID,"dark_forge").setTranslationKey(DarkBlades.MODID+".dark_forge");
  public static final Block ABYSS_GATE=gate("abyss_gate",DarkDimensions.ABYSS_ID);
  public static final Block ASHEN_GATE=gate("ashen_gate",DarkDimensions.ASHEN_ID);
  public static final Block FORGOTTEN_GATE=gate("forgotten_gate",DarkDimensions.FORGOTTEN_ID);
@@ -25,7 +25,7 @@ public final class DarkBlocks {
  private static Block make(String n,Material m,float h,float r){return new Block(m).setRegistryName(DarkBlades.MODID,n).setUnlocalizedName(DarkBlades.MODID+"."+n).setHardness(h).setResistance(r).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);}
  private static Block gate(String n,int dimension){return new BlockDarkGate(dimension).setRegistryName(DarkBlades.MODID,n).setUnlocalizedName(DarkBlades.MODID+"."+n);}
  private static Block ore(String n,Item drop,int tier,int xp1,int xp2,float h,float r){return new BlockDarkOre(drop,tier,xp1,xp2,h,r).setRegistryName(DarkBlades.MODID,n).setUnlocalizedName(DarkBlades.MODID+"."+n).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);}
- private static ItemBlock ib(Block b){return new ItemBlock(b).setRegistryName(b.getRegistryName());}
+ private static ItemBlock ib(Block b){return (ItemBlock) new ItemBlock(b).setRegistryName(b.getRegistryName());}
  @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> e){e.getRegistry().registerAll(DARK_FORGE,ABYSS_GATE,ASHEN_GATE,FORGOTTEN_GATE,DEAD_SOIL,MARSH_MUD,ROOTBOUND_SOIL,PEAT_BRICKS,MARSHSTONE,ASHSTONE,FROSTSTONE,DARKSTONE,CORRUPTED_STONE,ASHEN_ORE,FROST_CRYSTAL_ORE,GLOOM_ORE,ASHSTONE_BRICKS,CRACKED_ASHSTONE_BRICKS,DARKSTONE_BRICKS,CRACKED_DARKSTONE_BRICKS,FROSTSTONE_BRICKS,FROSTSTONE_TILES,RUIN_BRICK,RUIN_BRICK_CRACKED,RUIN_BRICK_MOSSY,ANCIENT_STONE,ANCIENT_STONE_BRICKS,CRACKED_ANCIENT_STONE);}
  @SubscribeEvent public static void items(RegistryEvent.Register<Item> e){e.getRegistry().registerAll(ib(DARK_FORGE),ib(ABYSS_GATE),ib(ASHEN_GATE),ib(FORGOTTEN_GATE),ib(DEAD_SOIL),ib(MARSH_MUD),ib(ROOTBOUND_SOIL),ib(PEAT_BRICKS),ib(MARSHSTONE),ib(ASHSTONE),ib(FROSTSTONE),ib(DARKSTONE),ib(CORRUPTED_STONE),ib(ASHEN_ORE),ib(FROST_CRYSTAL_ORE),ib(GLOOM_ORE),ib(ASHSTONE_BRICKS),ib(CRACKED_ASHSTONE_BRICKS),ib(DARKSTONE_BRICKS),ib(CRACKED_DARKSTONE_BRICKS),ib(FROSTSTONE_BRICKS),ib(FROSTSTONE_TILES),ib(RUIN_BRICK),ib(RUIN_BRICK_CRACKED),ib(RUIN_BRICK_MOSSY),ib(ANCIENT_STONE),ib(ANCIENT_STONE_BRICKS),ib(CRACKED_ANCIENT_STONE));}
 }
