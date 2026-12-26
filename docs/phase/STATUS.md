@@ -6,7 +6,7 @@ Last updated: 2026-12-26
 |---|---|---|
 | 00 — Foundation | Implemented; validation pending | ForgeGradle 3.x / Gradle 5.6.4 / Java 8 foundation and CI workflow are in place. |
 | 01 — Core | In progress | Versioned player Capability, shared world state, stamina/mana, XP/levels/skill points and client snapshots implemented. Validation deferred. |
-| 02 — World | Code package implemented; validation pending | Seven regional biomes, world preset, terrain and structure blocks, deterministic surface transitions, geology, cave formations, vegetation, ground cover, fallen timber, chunk-safe structures and loot. |
+| 02 — World | Code package implemented; validation pending | Seven regional biomes, world preset, 21 registered native blocks, dedicated texture/model/localization assets, deterministic surface strata, geology, cave formations, vegetation, ground cover, fallen timber, chunk-safe structures and loot. |
 | 03 — Environment | Code package implemented; validation pending | Persistent regional weather, client sync, fog/ash/snowstorm, thermal exposure, corruption, reversible effects, warnings and cleansing tonic. |
 | 04 — Combat & Progression | In progress | Stamina-gated weapons, recovery, guard, parry, dodge and attribute effects; consolidated validation and balance remain. |
 | 05 — Creatures & Bosses | In progress | Scavenger, Ashling and Marsh Vermin with regional spawns and telegraphed AI; temporary zombie renderers remain. |

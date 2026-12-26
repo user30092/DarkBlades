@@ -17,9 +17,13 @@
 - Biome lookup, generation-array queries, viability checks and biome-position search.
 
 ## Native terrain and structure materials
-- Dead Soil, Marsh Mud, Ashstone, Froststone, Darkstone and original Ruin Brick.
-- ItemBlock entries, explicit client inventory-model bindings, blockstates, item models and original pixel textures.
-- Ruin Brick is used in ruins, crypts and shrine masonry; other structures retain contrasting stone palettes.
+- Biome ground: Dead Soil, Marsh Mud, Rootbound Soil, Ashstone, Froststone and Darkstone.
+- Cave geology: Marshstone, Ashstone, Froststone and Darkstone.
+- Building families: Ashstone Bricks, Darkstone Bricks, Froststone Bricks/Tiles, Ruin Brick variants and Ancient Stone variants.
+- Corrupted Stone marks rare corruption-themed landmarks.
+- Every native block has a Block and ItemBlock registration, blockstate, block/item model, dedicated 16x16 texture and EN/RU name.
+- Surface strata and cave generators use regional materials; ruins, crypts, shrines, fortresses and Trial Grounds use dedicated matching masonry.
+- See docs/content/BLOCKS.md for the full implemented catalogue and future ore, wood, utility and plant families.
 - Deterministic per-column surface caps and 2–5 block shallow filler strata for non-plains biomes.
 - Seeded underground geology deposits reinforce the Ashen Wastes, Cursed Mountains, Dead Forest, Frostlands and Black Marsh palettes.
 - Plains retain their grass surface for contrast and settlement placement.
