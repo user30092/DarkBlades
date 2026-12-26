@@ -48,3 +48,6 @@ A server delta may therefore repeat the same block state already present in the 
 
 
 Client snapshot application also validates chunk-coordinate bounds and requires the destination chunk to already be loaded. A delayed or stale custom snapshot is discarded rather than causing the client to force-load a chunk it no longer tracks.
+
+
+Before replacing the client's existing tall TileEntity set, snapshot application now requires the TileEntity list and bounds its entry count. Individual entries must have integer coordinates inside the addressed chunk and vertical range; duplicate positions are ignored. This prevents a malformed or incomplete snapshot from clearing the client TileEntity set or creating duplicate instances.
