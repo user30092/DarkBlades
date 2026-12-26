@@ -78,20 +78,28 @@ public final class ClientProxy extends CommonProxy {
                     NetworkHandler.requestTallChunkResync(dimension, x >> 4, z >> 4, data.getRevision());
                     return;
                 }
-                net.minecraft.block.state.IBlockState old =
-                    data.applyBlockState(x & 15, y, z & 15, state, revision);
-                if (!old.equals(state)) {
-                    if (old.getBlock().hasTileEntity(old)) {
-                        world.removeTileEntity(pos);
-                    }
-                    if (state.getBlock().hasTileEntity(state)) {
-                        TileEntity tileEntity = state.getBlock().createTileEntity(world, state);
-                        if (tileEntity != null) {
-                            world.setTileEntity(pos, tileEntity);
-                            if (tileEntityData != null && !tileEntityData.hasNoTags()) {
-                                tileEntity.readFromNBT(tileEntityData);
-                                tileEntity.markDirty();
-                            }
+                net.minecraft.block.state.IBlockState old = data.getBlockState(x & 15, y, z & 15);
+                boolean changed = !old.equals(state);
+                boolean oldHasTileEntity = old.getBlock().hasTileEntity(old);
+                boolean newHasTileEntity = state.getBlock().hasTileEntity(state);
+                boolean replacingTileEntityBlock = old.getBlock() != state.getBlock();
+                if (changed && oldHasTileEntity && (!newHasTileEntity || replacingTileEntityBlock)) {
+                    world.removeTileEntity(pos);
+                }
+                data.applyBlockState(x & 15, y, z & 15, state, revision);
+                if (changed) {
+                    if (newHasTileEntity) {
+                        TileEntity tileEntity;
+                        if (!oldHasTileEntity || replacingTileEntityBlock) {
+                            tileEntity = state.getBlock().createTileEntity(world, state);
+                            if (tileEntity != null) world.setTileEntity(pos, tileEntity);
+                        } else {
+                            tileEntity = world.getTileEntity(pos);
+                            if (tileEntity != null) tileEntity.updateContainingBlockInfo();
+                        }
+                        if (tileEntity != null && tileEntityData != null && !tileEntityData.hasNoTags()) {
+                            tileEntity.readFromNBT(tileEntityData);
+                            tileEntity.markDirty();
                         }
                     }
                     TallLightingEvents.scheduleWithNeighbors(world, x >> 4, z >> 4);
