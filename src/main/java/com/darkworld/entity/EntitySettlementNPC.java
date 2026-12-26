@@ -14,7 +14,6 @@ import net.minecraft.entity.ai.EntityAIWatchClosest;
 import net.minecraft.entity.ai.EntityAILookIdle;
 import net.minecraft.entity.ai.EntityAIWander;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHand;
@@ -147,7 +146,7 @@ public class EntitySettlementNPC extends EntityCreature {
         if ("gui.dark.dialogue.quest".equals(selected)) {
             switch (profession) {
                 case TRADER: handleQuest(player, "last_rations", DarkItems.SCAVENGER_MEAT, 8, DarkItems.FIELD_RATION, 4, DarkFaction.LAST_HUMANS); break;
-                case BLACKSMITH: handleQuest(player, "tempered_edge", Items.IRON_INGOT, 6, DarkItems.DARK_ALLOY, 2, DarkFaction.BLACKSMITHS); break;
+                case BLACKSMITH: handleQuest(player, "tempered_edge", DarkItems.ASHEN_ORE_CHUNK, 6, DarkItems.DARK_ALLOY, 2, DarkFaction.BLACKSMITHS); break;
                 case ASH_KEEPER: handleQuest(player, "ashen_remnants", DarkItems.ASHEN_CORE, 3, DarkItems.WARD_CHARM, 1, DarkFaction.ASHEN_ORDER); break;
                 case VOID_ACOLYTE: handleMultiStageQuest(player, "void_pilgrimage", DarkItems.GLOOM_SHARD, 3,
                         DarkItems.ASHEN_CORE, 2, DarkItems.CLEANSING_TONIC, 2, DarkFaction.VOID_CULT, 12); break;
@@ -268,7 +267,7 @@ public class EntitySettlementNPC extends EntityCreature {
                 return exchange(player, DarkItems.SCAVENGER_MEAT, 2, DarkItems.FIELD_RATION, 1,
                         "message.dark.npc.trade.trader");
             case BLACKSMITH:
-                return exchange(player, Items.IRON_INGOT, 4, DarkWeaponItems.RUSTED_SWORD, 1,
+                return exchange(player, DarkItems.ASHEN_ORE_CHUNK, 4, DarkWeaponItems.RUSTED_SWORD, 1,
                         "message.dark.npc.trade.blacksmith");
             case ASH_KEEPER:
                 return exchange(player, DarkItems.ASHEN_CORE, 1, DarkItems.CLEANSING_TONIC, 1,
