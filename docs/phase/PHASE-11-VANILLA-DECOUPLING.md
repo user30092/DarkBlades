@@ -64,3 +64,5 @@ The first code package establishes a dedicated creative category and disables va
 - GitHub Actions run [52010417080](https://github.com/user30092/DarkBlades/actions/runs/52010417080) passed all three supported Forge builds: 14.23.5.2768, 14.23.5.2847 and 14.23.5.2859.
 - The new resource regression tests passed, including JSON parsing and the no-vanilla-item boundary for the 23 current recipes and seven current chest loot tables.
 - In-game fresh-world, settlement placement, NPC trade, item model, dedicated-server and multiplayer checks remain pending.
+
+- Added a client resource test that checks all 15 custom item models resolve to their own `dark:items/*` PNG files.
