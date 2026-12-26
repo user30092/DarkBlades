@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.List;
 import com.darkworld.network.NetworkHandler;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.text.TextFormatting;
@@ -55,7 +56,7 @@ public final class DarkSettlementMapScreen extends GuiScreen {
         drawDefaultBackground();
         int left = width / 2 - 155;
         int top = height / 2 - 112;
-        drawCenteredString(fontRenderer, TextFormatting.GOLD + "АТЛАС ПОСЕЛЕНИЙ",
+        drawCenteredString(fontRenderer, TextFormatting.GOLD + I18n.format("gui.dark.atlas.title"),
             width / 2, top - 15, 0xFFFFFF);
 
         int mapX = left;
@@ -91,35 +92,41 @@ public final class DarkSettlementMapScreen extends GuiScreen {
 
         int listX = left + MAP_SIZE + 13;
         int y = top + 2;
-        drawString(fontRenderer, TextFormatting.GOLD + "Известные места", listX, y, 0xFFFFFF);
+        drawString(fontRenderer, TextFormatting.GOLD + I18n.format("gui.dark.atlas.known_places"), listX, y, 0xFFFFFF);
         y += 15;
         if (!received) {
-            drawString(fontRenderer, TextFormatting.GRAY + "Загрузка атласа...", listX, y, 0xCCCCCC);
+            drawString(fontRenderer, TextFormatting.GRAY + I18n.format("gui.dark.atlas.loading"), listX, y, 0xCCCCCC);
         } else if (markers.isEmpty()) {
-            drawString(fontRenderer, "Пока нет", listX, y, 0xAAAAAA);
-            drawString(fontRenderer, "известных", listX, y + 11, 0xAAAAAA);
-            drawString(fontRenderer, "поселений.", listX, y + 22, 0xAAAAAA);
+            drawString(fontRenderer, I18n.format("gui.dark.atlas.empty"), listX, y, 0xAAAAAA);
         } else {
             int shown = Math.min(10, markers.size());
             for (int i = 0; i < shown; i++) {
                 Marker marker = markers.get(i);
                 drawString(fontRenderer, TextFormatting.YELLOW + marker.name,
                     listX, y, 0xFFFFFF);
-                y += 11;
+                y += 10;
+                drawString(fontRenderer, TextFormatting.DARK_GRAY + regionLabel(marker.region),
+                    listX + 3, y, 0xBBBBBB);
+                y += 10;
                 drawString(fontRenderer, TextFormatting.GRAY.toString() + marker.x + ", " + marker.z,
                     listX + 3, y, 0xBBBBBB);
-                y += 14;
+                y += 15;
             }
             if (markers.size() > shown)
-                drawString(fontRenderer, "+" + (markers.size() - shown) + " ещё",
+                drawString(fontRenderer, I18n.format("gui.dark.atlas.more", markers.size() - shown),
                     listX, y, 0xAAAAAA);
         }
 
-        drawString(fontRenderer, "Красный: вы", left, top + MAP_SIZE + 8, 0xDDDDDD);
-        drawString(fontRenderer, "Золотой: поселение", left + 78, top + MAP_SIZE + 8, 0xDDDDDD);
-        drawCenteredString(fontRenderer, TextFormatting.GRAY + "M / ESC — закрыть",
+        drawString(fontRenderer, I18n.format("gui.dark.atlas.player_legend"), left, top + MAP_SIZE + 8, 0xDDDDDD);
+        drawString(fontRenderer, I18n.format("gui.dark.atlas.settlement_legend"), left + 78, top + MAP_SIZE + 8, 0xDDDDDD);
+        drawCenteredString(fontRenderer, TextFormatting.GRAY + I18n.format("gui.dark.atlas.close"),
             width / 2, top + MAP_SIZE + 25, 0xAAAAAA);
         super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    private static String regionLabel(String region) {
+        if (region == null || region.isEmpty()) return I18n.format("gui.dark.atlas.region.unknown");
+        return I18n.format("gui.dark.atlas.region." + region);
     }
 
     private static long distanceSquared(int x1, int z1, int x2, int z2) {
