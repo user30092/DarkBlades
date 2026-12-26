@@ -9,7 +9,7 @@ public class CommonProxy {
     public void handleWeatherSync(int weatherOrdinal) { }
     public void handleTallChunkSync(int dimension, int chunkX, int chunkZ, NBTTagCompound payload) { }
     public void handleTallBlockUpdate(int dimension, int x, int y, int z,
-                                       long revision, NBTTagCompound state) { }
+                                       long revision, NBTTagCompound state, NBTTagCompound tileEntityData) { }
     public void handleDialogueOpen(int npcId, String title, String body, List<String> choices) { }
     public void handlePlayerDataSync(double strength, double agility, double vitality,
         double intellect, double willpower, float corruption, float thermalStress,
