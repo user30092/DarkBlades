@@ -79,3 +79,5 @@
 - The natural-tree, fallen-timber and vegetation generators now use authored Rootbound Log/Leaves/Sprout blocks; Rootbound Leaves decay after nearby trunks are removed. Snow layers remain vanilla environmental cover.
 
 - Rootbound Log/Leaves/Sprout registrations, blockstates, models, translations, and natural-world generator integration compile and pass the current Forge CI matrix. In-game placement/rendering/decay is still unverified.
+
+- Rootbound Planks/Fiber/Shafts and three starter tools provide a complete first tool progression using only DarkBlades ingredients; Minecraft tool classes remain as mechanical bases.
