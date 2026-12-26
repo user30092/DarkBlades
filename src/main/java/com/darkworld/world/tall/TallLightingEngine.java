@@ -256,7 +256,7 @@ public final class TallLightingEngine {
 
         private int attenuation(BlockPos pos) {
             int opacity = opacity(pos);
-            return opacity >= 15 ? 15 : Math.max(1, opacity);
+            return TallLightingMath.attenuationFromOpacity(opacity);
         }
 
         private int opacity(BlockPos pos) {
