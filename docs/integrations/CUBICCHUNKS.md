@@ -27,4 +27,4 @@ No CubicChunks source code is copied into DarkBlades by this reference integrati
 
 ## Current status
 
-The Mixin bridge has been implemented in source, but it has not yet been built or launched. Mixin AP/refmap generation, all injection points, client rendering, dedicated-server startup, TileEntity lifecycle and multiplayer persistence remain unverified. Keep the engine experimental until the acceptance checklist passes.
+The Mixin bridge has been built successfully by GitHub Actions runs 602–604, including unit tests. Actual injection application, client rendering, dedicated-server startup, TileEntity lifecycle and multiplayer persistence remain unverified. Keep the engine experimental until the acceptance checklist passes.
