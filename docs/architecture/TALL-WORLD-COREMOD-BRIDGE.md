@@ -12,7 +12,7 @@
 
 DarkBladesLoadingPlugin is loaded through the Forge FMLCorePlugin manifest entry. It bootstraps the embedded SpongePowered Mixin 0.8.5 runtime and registers darkblades.mixins.json. The plugin returns an empty ASM transformer list; the old TallWorldTransformer was deleted.
 
-build.gradle declares Mixin for compile-time annotations, annotation processing and refmap generation, embeds the runtime into the mod JAR, and adds Mixin tweak metadata. The generated darkblades.refmap.json is included as a resource. These packaging and remapping steps still require a local Forge build to validate.
+build.gradle declares Mixin for compile-time annotations, annotation processing and refmap generation, embeds the runtime into the mod JAR, and adds Mixin tweak metadata. The generated darkblades.refmap.json is included as a resource. GitHub Actions runs 602–604 completed `gradle --no-daemon clean build` successfully, including compilation and unit tests. Runtime Mixin application and client/server startup still require live validation.
 
 ## Active Mixin bridge
 
@@ -42,7 +42,7 @@ For TileEntity-bearing states, the initial bridge removes/invalidate the old Til
 
 ## Still incomplete
 
-1. Mixin annotation processing, refmap generation and runtime injection have not been verified by a Forge 14.23.5.2859 build.
+1. Mixin annotation processing and refmap generation passed the automated ForgeGradle build; actual injection application at client/server startup remains unverified.
 2. Entity spawn, AABB queries, tracking and movement across all vertical sections need runtime tests.
 3. TileEntity NBT load ordering, ticking, packet synchronization, unload/reload and renderer behavior need runtime tests.
 4. The custom light propagation pipeline needs correctness tests at section and chunk boundaries; vanilla relight queues are bypassed for tall dimensions.
