@@ -204,3 +204,5 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - Added original pixel-art icons for all five weapons and all four Dark Alloy armor pieces, plus custom 64×32 armor layer textures. Added original 16×16 block textures for Ashen Ore, Frost Crystal Ore, Gloom Ore and Dark Forge; model bindings and automated resource checks are included.
 
 - Replaced vanilla tree trunks/leaves, fallen timber and generated undergrowth with original Rootbound Log, Rootbound Leaves and Rootbound Sprout blocks; Rootbound Leaves now decay after trunk removal. Only snow layers remain in the vegetation generator as a vanilla environmental layer.
+
+- The Rootbound ecology package passed all three Forge CI jobs in [run 52012374431](https://github.com/user30092/DarkBlades/actions/runs/52012374431): 14.23.5.2768, 14.23.5.2847 and 14.23.5.2859, including compile and tests. Runtime world generation/leaf decay still needs in-game verification.
