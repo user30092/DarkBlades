@@ -24,11 +24,6 @@ public abstract class DarkAsmClassTransformer implements DarkClassTransformer {
 
         ClassNode node = new ClassNode();
         new ClassReader(basicClass).accept(node, 0);
-        if (!targetClass.replace('.', '/').equals(node.name)) {
-            throw new IllegalStateException("DarkMixin target mismatch: expected "
-                + targetClass + " but received " + node.name);
-        }
-
         if (!transformClass(node)) return basicClass;
         ClassWriter writer = new ClassWriter(0);
         node.accept(writer);
