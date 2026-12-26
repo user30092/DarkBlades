@@ -3,10 +3,9 @@ package com.darkworld.world.gen;
 import java.util.Random;
 
 import com.darkworld.world.biome.DarkBiomes;
+import com.darkworld.block.DarkBlocks;
 
-import net.minecraft.block.BlockLog;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -55,8 +54,7 @@ public final class DarkFallenTimberWorldGenerator implements IWorldGenerator {
 
             BlockPos start = new BlockPos(startX, surface.getY(), startZ);
             if (!validGround(world, start.down(), biome)) continue;
-            IBlockState log = Blocks.LOG.getDefaultState().withProperty(BlockLog.LOG_AXIS,
-                    alongX ? BlockLog.EnumAxis.X : BlockLog.EnumAxis.Z);
+            IBlockState log = DarkBlocks.ROOTBOUND_LOG.getDefaultState();
 
             boolean clear = true;
             for (int i = 0; i < length; i++) {
@@ -80,8 +78,8 @@ public final class DarkFallenTimberWorldGenerator implements IWorldGenerator {
                 if (stump.getX() >= chunkX * 16 && stump.getX() < chunkX * 16 + 16
                         && stump.getZ() >= chunkZ * 16 && stump.getZ() < chunkZ * 16 + 16
                         && world.isAirBlock(stump) && world.isAirBlock(stump.up())) {
-                    world.setBlockState(stump, Blocks.LOG.getDefaultState(), 2);
-                    world.setBlockState(stump.up(), Blocks.LOG.getDefaultState(), 2);
+                    world.setBlockState(stump, DarkBlocks.ROOTBOUND_LOG.getDefaultState(), 2);
+                    world.setBlockState(stump.up(), DarkBlocks.ROOTBOUND_LOG.getDefaultState(), 2);
                 }
             }
         }
@@ -90,8 +88,7 @@ public final class DarkFallenTimberWorldGenerator implements IWorldGenerator {
     private static boolean validGround(World world, BlockPos ground, Biome biome) {
         if (world.getBiome(ground) != biome) return false;
         net.minecraft.block.Block block = world.getBlockState(ground).getBlock();
-        return block == Blocks.GRASS || block == Blocks.DIRT || block == Blocks.MYCELIUM
-                || block == com.darkworld.block.DarkBlocks.DEAD_SOIL
-                || block == com.darkworld.block.DarkBlocks.MARSH_MUD;
+        return block == DarkBlocks.DEAD_SOIL || block == DarkBlocks.MARSH_MUD
+                || block == DarkBlocks.ROOTBOUND_SOIL;
     }
 }
