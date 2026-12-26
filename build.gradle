@@ -5,7 +5,6 @@ buildscript {
         maven { url = 'https://repo.spongepowered.org/maven/' }
     }
     dependencies {
-        // Forge 1.12.2 builds after the UserDev 3 transition require FG3+.
         classpath 'net.minecraftforge.gradle:ForgeGradle:3.+'
         classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
     }
@@ -21,7 +20,6 @@ archivesBaseName = 'DarkBlades'
 sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
 
 minecraft {
-    // Stable MCP mappings 39 for Minecraft 1.12.2.
     mappings channel: 'stable', version: '39-1.12'
 
     runs {
@@ -29,18 +27,14 @@ minecraft {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'
             mods {
-                dark {
-                    source sourceSets.main
-                }
+                dark { source sourceSets.main }
             }
         }
         server {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'
             mods {
-                dark {
-                    source sourceSets.main
-                }
+                dark { source sourceSets.main }
             }
         }
     }
@@ -51,12 +45,19 @@ repositories {
     maven { url = 'https://repo.spongepowered.org/maven/' }
 }
 
+configurations {
+    // Mixin is compiled against normally, then its runtime classes are embedded
+    // into the distributable mod JAR for the Forge coremod bootstrap.
+    embeddedMixin
+}
+
 dependencies {
     minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
-    // Mixin is provided by the separate MixinBootstrap runtime mod.
-    // Do not shade Mixin into DarkBlades: LaunchWrapper must own its classloader.
     compileOnly 'org.spongepowered:mixin:0.8.5'
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    embeddedMixin('org.spongepowered:mixin:0.8.5') {
+        transitive = true
+    }
     testImplementation 'junit:junit:4.13.2'
 }
 
@@ -89,10 +90,17 @@ processResources {
 }
 
 jar {
-    // MixinBootstrap initializes Mixin through LaunchWrapper and discovers
-    // this configuration from the manifest. Keep Mixin classes out of this JAR.
+    // Embed Mixin and its runtime dependencies so the player installs one JAR.
+    // Do not add TweakClass/TweakOrder: Forge discovers this as a normal coremod.
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from {
+        configurations.embeddedMixin.collect { dependency ->
+            dependency.isDirectory() ? dependency : zipTree(dependency)
+        }
+    }
     exclude 'META-INF/versions/**', 'module-info.class'
     exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    exclude 'META-INF/MANIFEST.MF'
     manifest {
         attributes(
             'Specification-Title': 'DarkBlades',
@@ -101,6 +109,8 @@ jar {
             'Implementation-Title': project.name,
             'Implementation-Version': project.version,
             'Implementation-Vendor': 'user30092',
+            'FMLCorePlugin': 'com.darkworld.coremod.DarkBladesLoadingPlugin',
+            'FMLCorePluginContainsFMLMod': 'true',
             'MixinConfigs': 'darkblades.mixins.json'
         )
     }
