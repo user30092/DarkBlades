@@ -38,7 +38,8 @@ public final class DarkCryptWorldGenerator implements IWorldGenerator {
             if (Math.abs(pos.getY() - y) > 1 || world.getBiome(pos) != biome) return;
             IBlockState ground = world.getBlockState(pos.down());
             if (ground.getBlock() != Blocks.GRASS && ground.getBlock() != Blocks.DIRT
-                    && ground.getBlock() != Blocks.STONE) return;
+                    && ground.getBlock() != Blocks.STONE && ground.getBlock() != DarkBlocks.DEAD_SOIL
+                    && ground.getBlock() != DarkBlocks.DARKSTONE) return;
             for (int dy = 0; dy < 5; dy++) if (!world.isAirBlock(pos.up(dy))) return;
         }
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {

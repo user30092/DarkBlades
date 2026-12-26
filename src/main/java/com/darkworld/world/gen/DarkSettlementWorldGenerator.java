@@ -2,6 +2,7 @@ package com.darkworld.world.gen;
 
 import java.util.Random;
 import com.darkworld.world.biome.DarkBiomes;
+import com.darkworld.block.DarkBlocks;
 import com.darkworld.entity.EntitySettlementNPC;
 import com.darkworld.entity.SettlementProfession;
 import net.minecraft.block.state.IBlockState;
@@ -59,7 +60,7 @@ public final class DarkSettlementWorldGenerator implements IWorldGenerator {
    BlockPos top=w.getHeight(new BlockPos(x+dx,0,z+dz));
    if(Math.abs(top.getY()-y)>1||w.getBiome(top)!=biome)return false;
    IBlockState ground=w.getBlockState(top.down());
-   if(ground.getBlock()!=Blocks.GRASS&&ground.getBlock()!=Blocks.DIRT&&ground.getBlock()!=Blocks.MYCELIUM)return false;
+   if(ground.getBlock()!=Blocks.GRASS&&ground.getBlock()!=Blocks.DIRT&&ground.getBlock()!=Blocks.MYCELIUM&&ground.getBlock()!=DarkBlocks.ROOTBOUND_SOIL)return false;
    for(int dy=0;dy<5;dy++)if(!w.isAirBlock(top.up(dy)))return false;
   }
   return true;

@@ -70,7 +70,8 @@ public final class DarkRuinWorldGenerator implements IWorldGenerator {
             if (Math.abs(top.getY() - y) > 1 || world.getBiome(top) != biome) return false;
             IBlockState ground = world.getBlockState(top.down());
             if (ground.getBlock() != Blocks.GRASS && ground.getBlock() != Blocks.DIRT
-                    && ground.getBlock() != Blocks.STONE) return false;
+                        && ground.getBlock() != Blocks.STONE && ground.getBlock() != DarkBlocks.DEAD_SOIL
+                        && ground.getBlock() != DarkBlocks.ROOTBOUND_SOIL) return false;
             for (int dy = 0; dy < 5; dy++) if (!world.isAirBlock(top.up(dy))) return false;
         }
         return true;
