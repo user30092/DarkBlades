@@ -20,6 +20,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
+import java.util.ArrayList;
+import java.util.List;
 
 public class EntitySettlementNPC extends EntityCreature {
     private SettlementProfession profession = SettlementProfession.TRADER;
@@ -57,47 +59,65 @@ public class EntitySettlementNPC extends EntityCreature {
     public boolean processInteract(EntityPlayer player, EnumHand hand) {
         if (world.isRemote) return true;
         if (player.isSneaking() && tryDonate(player, hand)) return true;
-        if (player.isSneaking()) {
-            switch (profession) {
-                case TRADER:
-                    handleQuest(player, "last_rations", Items.ROTTEN_FLESH, 8,
-                            Items.BREAD, 4, DarkFaction.LAST_HUMANS);
-                    break;
-                case BLACKSMITH:
-                    handleQuest(player, "tempered_edge", Items.IRON_INGOT, 6,
-                            DarkItems.DARK_ALLOY, 2, DarkFaction.BLACKSMITHS);
-                    break;
-                case ASH_KEEPER:
-                    handleQuest(player, "ashen_remnants", DarkItems.ASHEN_CORE, 3,
-                            DarkItems.WARD_CHARM, 1, DarkFaction.ASHEN_ORDER);
-                    break;
-                case VOID_ACOLYTE:
-                    handleMultiStageQuest(player, "void_pilgrimage",
-                            DarkItems.GLOOM_SHARD, 3, DarkItems.ASHEN_CORE, 2,
-                            DarkItems.CLEANSING_TONIC, 2, DarkFaction.VOID_CULT, 12);
-                    break;
-                case ANCIENT_SENTINEL:
-                    handleMultiStageQuest(player, "oath_of_stone",
-                            DarkItems.FROST_CRYSTAL, 4, DarkItems.DARK_ALLOY, 2,
-                            DarkItems.ANCIENT_SEAL, 1, DarkFaction.ANCIENT_GUARDIANS, 12);
-                    break;
-                default:
-                    player.sendMessage(new TextComponentTranslation("message.dark.npc." + profession.getKey()));
-                    break;
-            }
-            return true;
-        }
-        if (profession == SettlementProfession.VOID_ACOLYTE
-                || profession == SettlementProfession.ANCIENT_SENTINEL) {
-            sendFactionDialogue(player);
-            return true;
-        }
-        if (!tryTrade(player)) {
-            player.sendMessage(new TextComponentTranslation("message.dark.npc.trade_hint." + profession.getKey()));
-        }
+        openDialogue(player);
         return true;
     }
 
+    private void openDialogue(EntityPlayer player) {
+        if (!(player instanceof EntityPlayerMP)) return;
+        PlayerData data = getPlayerData(player);
+        DarkFaction faction = factionForProfession();
+        DarkFactionStanding standing = data == null ? DarkFactionStanding.NEUTRAL
+                : DarkFactionRelations.getEffectiveStanding(data, faction);
+        String body = "message.dark.dialogue.body." + profession.getKey();
+        if (profession == SettlementProfession.VOID_ACOLYTE || profession == SettlementProfession.ANCIENT_SENTINEL)
+            body = "message.dark.npc.dialogue." + profession.getKey() + "." + standing.getKey();
+        NetworkHandler.sendDialogue((EntityPlayerMP) player, getEntityId(),
+                "entity.dark.settlement_npc." + profession.getKey(), body, getDialogueChoices(data, standing));
+    }
+
+    private List<String> getDialogueChoices(PlayerData data, DarkFactionStanding standing) {
+        List<String> choices = new ArrayList<String>();
+        choices.add("gui.dark.dialogue.ask");
+        if (standing != DarkFactionStanding.HOSTILE) choices.add("gui.dark.dialogue.quest");
+        if (profession == SettlementProfession.TRADER || profession == SettlementProfession.BLACKSMITH
+                || profession == SettlementProfession.ASH_KEEPER) choices.add("gui.dark.dialogue.trade");
+        return choices;
+    }
+
+    /** Rebuilds the choice list on the server; client-supplied indices never authorize a consequence. */
+    public void handleDialogueChoice(EntityPlayer player, int choice) {
+        if (world.isRemote || player == null || player.getDistanceSq(this) > 36.0D) return;
+        PlayerData data = getPlayerData(player);
+        DarkFactionStanding standing = data == null ? DarkFactionStanding.NEUTRAL
+                : DarkFactionRelations.getEffectiveStanding(data, factionForProfession());
+        List<String> choices = getDialogueChoices(data, standing);
+        if (choice < 0 || choice >= choices.size()) return;
+        String selected = choices.get(choice);
+        if ("gui.dark.dialogue.ask".equals(selected)) {
+            if (profession == SettlementProfession.VOID_ACOLYTE || profession == SettlementProfession.ANCIENT_SENTINEL)
+                sendFactionDialogue(player);
+            else player.sendMessage(new TextComponentTranslation("message.dark.dialogue.lore." + profession.getKey()));
+            return;
+        }
+        if ("gui.dark.dialogue.quest".equals(selected)) {
+            switch (profession) {
+                case TRADER: handleQuest(player, "last_rations", Items.ROTTEN_FLESH, 8, Items.BREAD, 4, DarkFaction.LAST_HUMANS); break;
+                case BLACKSMITH: handleQuest(player, "tempered_edge", Items.IRON_INGOT, 6, DarkItems.DARK_ALLOY, 2, DarkFaction.BLACKSMITHS); break;
+                case ASH_KEEPER: handleQuest(player, "ashen_remnants", DarkItems.ASHEN_CORE, 3, DarkItems.WARD_CHARM, 1, DarkFaction.ASHEN_ORDER); break;
+                case VOID_ACOLYTE: handleMultiStageQuest(player, "void_pilgrimage", DarkItems.GLOOM_SHARD, 3,
+                        DarkItems.ASHEN_CORE, 2, DarkItems.CLEANSING_TONIC, 2, DarkFaction.VOID_CULT, 12); break;
+                case ANCIENT_SENTINEL: handleMultiStageQuest(player, "oath_of_stone", DarkItems.FROST_CRYSTAL, 4,
+                        DarkItems.DARK_ALLOY, 2, DarkItems.ANCIENT_SEAL, 1, DarkFaction.ANCIENT_GUARDIANS, 12); break;
+                default: break;
+            }
+            return;
+        }
+        if ("gui.dark.dialogue.trade".equals(selected)) {
+            if (!tryTrade(player))
+                player.sendMessage(new TextComponentTranslation("message.dark.npc.trade_hint." + profession.getKey()));
+        }
+    }
 
     /**
      * Sneak-use while holding a profession-specific offering makes a donation.
