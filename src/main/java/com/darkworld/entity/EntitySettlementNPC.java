@@ -70,10 +70,25 @@ public class EntitySettlementNPC extends EntityCreature {
                     handleQuest(player, "ashen_remnants", DarkItems.ASHEN_CORE, 3,
                             DarkItems.WARD_CHARM, 1, DarkFaction.ASHEN_ORDER);
                     break;
+                case VOID_ACOLYTE:
+                    handleMultiStageQuest(player, "void_pilgrimage",
+                            DarkItems.GLOOM_SHARD, 3, DarkItems.ASHEN_CORE, 2,
+                            DarkItems.CLEANSING_TONIC, 2, DarkFaction.VOID_CULT, 12);
+                    break;
+                case ANCIENT_SENTINEL:
+                    handleMultiStageQuest(player, "oath_of_stone",
+                            DarkItems.FROST_CRYSTAL, 4, DarkItems.DARK_ALLOY, 2,
+                            DarkItems.ANCIENT_SEAL, 1, DarkFaction.ANCIENT_GUARDIANS, 12);
+                    break;
                 default:
                     player.sendMessage(new TextComponentTranslation("message.dark.npc." + profession.getKey()));
                     break;
             }
+            return true;
+        }
+        if (profession == SettlementProfession.VOID_ACOLYTE
+                || profession == SettlementProfession.ANCIENT_SENTINEL) {
+            sendFactionDialogue(player);
             return true;
         }
         if (!tryTrade(player)) {
@@ -120,6 +135,66 @@ public class EntitySettlementNPC extends EntityCreature {
             NetworkHandler.sendPlayerData((EntityPlayerMP) player, data);
         }
         return true;
+    }
+
+
+    private void sendFactionDialogue(EntityPlayer player) {
+        DarkFaction faction = factionForProfession();
+        PlayerData data = getPlayerData(player);
+        DarkFactionStanding standing = data == null ? DarkFactionStanding.NEUTRAL
+                : faction.getStanding(data.getFactionReputation(faction));
+        String key = "message.dark.npc.dialogue." + profession.getKey() + "." + standing.getKey();
+        player.sendMessage(new TextComponentTranslation(key));
+        int state = data == null ? 0 : data.getQuestState(
+                profession == SettlementProfession.VOID_ACOLYTE ? "void_pilgrimage" : "oath_of_stone");
+        String stage = state == 0 ? "offer" : state == 1 ? "first" : state == 2 ? "second" : "complete";
+        player.sendMessage(new TextComponentTranslation("message.dark.npc.dialogue.quest." + stage));
+    }
+
+    private void handleMultiStageQuest(EntityPlayer player, String questId,
+            Item firstItem, int firstCount, Item secondItem, int secondCount,
+            Item rewardItem, int rewardCount, DarkFaction faction, int reputationReward) {
+        PlayerData data = getPlayerData(player);
+        if (data == null) return;
+        DarkFactionStanding standing = faction.getStanding(data.getFactionReputation(faction));
+        if (standing == DarkFactionStanding.HOSTILE) {
+            player.sendMessage(new TextComponentTranslation("message.dark.faction.hostile"));
+            return;
+        }
+        int state = data.getQuestState(questId);
+        if (state == 0) {
+            data.setQuestState(questId, 1);
+            player.sendMessage(new TextComponentTranslation("message.dark.quest." + questId + ".accepted"));
+            return;
+        }
+        if (state == 3) {
+            player.sendMessage(new TextComponentTranslation("message.dark.quest." + questId + ".completed"));
+            return;
+        }
+        if (state == 1) {
+            if (!hasItems(player, firstItem, firstCount)) {
+                player.sendMessage(new TextComponentTranslation("message.dark.quest." + questId + ".first"));
+                return;
+            }
+            removeItems(player, firstItem, firstCount);
+            data.setQuestState(questId, 2);
+            player.inventoryContainer.detectAndSendChanges();
+            player.sendMessage(new TextComponentTranslation("message.dark.quest." + questId + ".stage_two"));
+            return;
+        }
+        if (!hasItems(player, secondItem, secondCount)) {
+            player.sendMessage(new TextComponentTranslation("message.dark.quest." + questId + ".second"));
+            return;
+        }
+        removeItems(player, secondItem, secondCount);
+        data.setQuestState(questId, 3);
+        giveItem(player, new ItemStack(rewardItem, rewardCount));
+        data.addFactionReputation(faction, reputationReward);
+        player.inventoryContainer.detectAndSendChanges();
+        player.sendMessage(new TextComponentTranslation("message.dark.quest." + questId + ".reward"));
+        player.sendMessage(new TextComponentTranslation("message.dark.faction.reputation_gain",
+                new TextComponentTranslation("faction.dark." + faction.getKey()), reputationReward));
+        if (player instanceof EntityPlayerMP) NetworkHandler.sendPlayerData((EntityPlayerMP) player, data);
     }
 
     private boolean tryTrade(EntityPlayer player) {
@@ -222,6 +297,8 @@ public class EntitySettlementNPC extends EntityCreature {
             case TRADER: return DarkFaction.LAST_HUMANS;
             case BLACKSMITH: return DarkFaction.BLACKSMITHS;
             case ASH_KEEPER: return DarkFaction.ASHEN_ORDER;
+            case VOID_ACOLYTE: return DarkFaction.VOID_CULT;
+            case ANCIENT_SENTINEL: return DarkFaction.ANCIENT_GUARDIANS;
             default: return DarkFaction.LAST_HUMANS;
         }
     }
