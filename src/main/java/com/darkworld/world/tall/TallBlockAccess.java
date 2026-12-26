@@ -14,6 +14,9 @@ import net.minecraft.world.biome.Biome;
  */
 public final class TallBlockAccess implements IBlockAccess {
     private final World world;
+    private int cachedChunkX = Integer.MIN_VALUE;
+    private int cachedChunkZ = Integer.MIN_VALUE;
+    private TallChunkData cachedChunkData;
 
     public TallBlockAccess(World world) {
         if (!TallWorldAccess.supports(world)) {
@@ -34,7 +37,7 @@ public final class TallBlockAccess implements IBlockAccess {
             || pos.getY() >= TallWorldConstants.MAX_Y_EXCLUSIVE) {
             return world.getCombinedLight(pos, lightValue);
         }
-        TallChunkData data = TallWorldAccess.getChunkData(world, pos.getX(), pos.getZ());
+        TallChunkData data = getTallChunkData(pos);
         int block = Math.max(lightValue, data.getBlockLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15));
         int sky = data.getSkyLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15);
         return (sky << 20) | (block << 4);
@@ -46,7 +49,22 @@ public final class TallBlockAccess implements IBlockAccess {
             || pos.getY() >= TallWorldConstants.MAX_Y_EXCLUSIVE) {
             return world.getBlockState(pos);
         }
-        return TallWorldAccess.getBlockState(world, pos);
+        return getTallChunkData(pos).getBlockState(pos.getX() & 15, pos.getY(), pos.getZ() & 15);
+    }
+
+    /**
+     * Reuses the last chunk capability while the renderer/light solver walks
+     * vertical columns. This avoids resolving the same Chunk for every block.
+     */
+    private TallChunkData getTallChunkData(BlockPos pos) {
+        int chunkX = pos.getX() >> 4;
+        int chunkZ = pos.getZ() >> 4;
+        if (cachedChunkData == null || chunkX != cachedChunkX || chunkZ != cachedChunkZ) {
+            cachedChunkData = TallWorldAccess.getChunkData(world, pos.getX(), pos.getZ());
+            cachedChunkX = chunkX;
+            cachedChunkZ = chunkZ;
+        }
+        return cachedChunkData;
     }
 
     @Override
