@@ -11,17 +11,18 @@
 ## Current implementation
 
 - Each realm has a registered DimensionType and dedicated WorldProvider.
-- Each provider assigns a dedicated BiomeProviderSingle, uses a realm-specific fog color and returns players to the Overworld on death.
+- Each provider assigns a dedicated BiomeProviderSingle, uses a realm-specific fog color, cloud height and day length, and returns players to the Overworld on death.
 - Three gateway blocks provide direct dimension travel. The gateway transfer uses a dedicated teleporter that finds a solid landing surface, checks headroom and clears movement/fall state.
 - Realm feature generation is restricted to the owning chunk. It adds Abyss monolith clusters, Ashen Bastion remnants and Forgotten Kingdom courts, plus deposits of Gloom Ore, Ashen Ore and Frost Crystal Ore.
 - Initial creature ecology is registered: Ashlings appear in the Abyss and Ashen Limit; Scavengers appear in the Forgotten Kingdom.
+- The persistent regional weather service now advances realm-specific cycles: fog/heavy rain in the Abyss, ashfall/fog in the Ashen Limit, and fog/rain in the Forgotten Kingdom. Corruption exposure also differs by realm.
 - Realm biomes and gateway names have English and Russian localization.
 - Survival recipes are available: Corrupted Stone + Gloom Shard for the Abyss gate; Ashstone Bricks + Ashen Core for the Ashen gate; Ancient Stone Bricks + Ancient Seal for the Forgotten gate.
 - Dimension IDs are fixed to keep world save-folder identities stable. If another mod already occupies one of these IDs, DarkBlades currently stops with an explicit error. Do not silently remap IDs in an existing world.
 
 ## Current terrain baseline
 
-The first pass uses Minecraft's surface chunk generator with a realm-specific single biome, surface palette, fog and post-generation features. This is infrastructure for travel and content iteration, not the final terrain design. The realms still need dedicated noise-based terrain, cave systems, biome variation, structures, native flora, creature ecology, weather and sky presentation.
+The first pass uses Minecraft's surface chunk generator with a realm-specific single biome, surface palette, fog and post-generation features. This is infrastructure for travel and content iteration, not the final terrain design. The realms still need dedicated noise-based terrain, cave systems, biome variation, structures, native flora, creature ecology, expanded weather, creature ecology and sky presentation.
 
 ## Access and progression status
 
