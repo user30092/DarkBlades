@@ -29,3 +29,12 @@ The vanilla chunk packet and client handler have a fixed section-mask/data contr
 ## Security and robustness
 
 Reject malformed coordinates, unknown dimensions, duplicate section indices, truncated payloads, oversized lengths and mismatched protocol versions. Never trust a client-provided block state as authoritative. The current packets do not negotiate a protocol version and do not yet synchronize standalone light or TileEntity changes. A full dimension handshake and packet-size hardening remain required.
+
+
+## TileEntity synchronization extension
+
+TallChunkSyncMessage now includes a TallTileEntities NBTTagList containing every TileEntity in the chunk's Y=0..383 range. The client restores TallChunkData first, then clears stale tall TileEntity instances from the chunk map and world tick lists, recreates entries against the now-available tall block states, and reads their NBT.
+
+TallBlockUpdateMessage carries the affected TileEntity's NBT alongside block-state NBT for incremental changes. This avoids depending on vanilla's 16-bit section mask for tall-section updates.
+
+Still verify the ordering against the actual 1.12.2 NetHandlerPlayClient/SPacketChunkData path, pending TileEntity queues, packet size, and save/unload/reload on both client and dedicated server.
