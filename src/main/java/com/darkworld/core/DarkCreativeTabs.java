@@ -14,7 +14,7 @@ import net.minecraft.item.ItemStack;
 public final class DarkCreativeTabs {
     public static final CreativeTabs CONTENT = new CreativeTabs(DarkBlades.MODID) {
         @Override
-        public ItemStack getTabIconItem() {
+        public ItemStack createIcon() {
             return new ItemStack(DarkWeaponItems.RUSTED_SWORD);
         }
     };
