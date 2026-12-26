@@ -6,7 +6,7 @@ This bridge is the first runtime integration layer for DarkBlades dimensions 71â
 
 ## Bootstrap
 
-DarkBladesLoadingPlugin is loaded through Forge 1.12.2's FMLCorePlugin manifest attribute. Its transformer is excluded from its own transformation package. FMLCorePluginContainsFMLMods is set because the same JAR contains the normal @Mod entry point.
+DarkBladesLoadingPlugin is loaded through Forge 1.12.2's FMLCorePlugin manifest attribute. Its transformer is excluded from its own transformation package. FMLCorePluginContainsFMLMod is set because the same JAR contains the normal @Mod entry point.
 
 The transformer resolves method names and descriptors through Forge's FMLDeobfuscatingRemapper, so it can identify MCP names while running with production SRG/obfuscated class files. It changes only World and Chunk.
 
@@ -16,10 +16,10 @@ The transformer resolves method names and descriptors through Forge's FMLDeobfus
 - World.getActualHeight(): reports 384 in those dimensions.
 - World.isAreaLoaded(int,int,int,int,int,int,boolean): changes the vertical intersection limit from 256 to 384.
 - World.checkLight and World.checkLightFor: enqueue the logical tall relight pipeline instead of using the fixed 16-section vanilla light engine.
-- World.getLightFor and World.getCombinedLight: query the logical tall light arrays.
+- World.getLight, World.getLight(BlockPos, boolean), World.getLightFor, World.getCombinedLight and World.canSeeSky: query the logical tall light arrays.
 - Chunk.getBlockState and Chunk.setBlockState: route Y=0..383 through the capability.
 - Chunk.getHeightValue: reads the capability height map.
-- Chunk.getLightFor: reads logical tall light.
+- Chunk.getLightFor, Chunk.getLightSubtracted, Chunk.canSeeSky and Chunk.getTopFilledSegment: read logical tall light and section occupancy.
 
 The normal World.setBlockState body remains in control. This preserves its vanilla flag processing, neighbor notifications, observers, comparator updates and world event listener notifications. The Chunk.setBlockState hook stores the state in the tall capability and sends the custom server-to-client delta.
 
