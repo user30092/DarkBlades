@@ -18,7 +18,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import io.netty.buffer.ByteBuf;
 
 public final class NetworkHandler {
-    private static final String[] QUEST_IDS = { "last_rations", "tempered_edge", "ashen_remnants" };
+    private static final String[] QUEST_IDS = { "last_rations", "tempered_edge", "ashen_remnants", "void_pilgrimage", "oath_of_stone" };
     private static final SimpleNetworkWrapper CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel(DarkBlades.MODID);
     private static boolean registered;
 
@@ -145,7 +145,7 @@ public final class NetworkHandler {
             buf.writeFloat(corruption); buf.writeFloat(thermalStress); buf.writeFloat(stamina); buf.writeFloat(mana);
             buf.writeInt(level); buf.writeInt(experience); buf.writeInt(experienceToNextLevel); buf.writeInt(skillPoints);
             for (int value : reputation) buf.writeInt(value);
-            for (int state : questStates) buf.writeByte(Math.max(0, Math.min(2, state)));
+            for (int state : questStates) buf.writeByte(Math.max(0, Math.min(3, state)));
         }
     }
 
