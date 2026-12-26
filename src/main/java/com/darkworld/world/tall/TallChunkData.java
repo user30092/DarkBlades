@@ -128,7 +128,7 @@ public final class TallChunkData {
 
     /**
      * Decodes into temporary structures first. Existing live data is replaced
-     * only after every section and the height map have passed validation.
+     * only after every section is validated and the derived height map is rebuilt.
      */
     public void readFromNBT(NBTTagCompound chunkTag) {
         if (!chunkTag.hasKey(ROOT_KEY, 10)) {
