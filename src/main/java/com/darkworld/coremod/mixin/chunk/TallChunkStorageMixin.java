@@ -1,13 +1,21 @@
 package com.darkworld.coremod.mixin.chunk;
 
 import com.darkworld.coremod.TallWorldHooks;
+import java.util.Arrays;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.ClassInheritanceMultiMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.EnumSkyBlock;
+import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -16,6 +24,39 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(Chunk.class)
 public abstract class TallChunkStorageMixin {
+
+    @Shadow @Final private World world;
+    @Shadow @Final @Mutable private ClassInheritanceMultiMap<Entity>[] entityLists;
+
+    @Inject(method = "<init>(Lnet/minecraft/world/World;II)V",
+        at = @At("RETURN"), require = 1)
+    private void darkblades$expandEntitySections(World world, int chunkX, int chunkZ, CallbackInfo callback) {
+        int sectionCount = TallWorldHooks.getEntitySectionCount(world);
+        if (sectionCount <= 16) return;
+        this.entityLists = Arrays.copyOf(this.entityLists, sectionCount);
+        for (int section = 16; section < sectionCount; section++) {
+            this.entityLists[section] = new ClassInheritanceMultiMap<Entity>(Entity.class);
+        }
+    }
+
+    @Inject(method = "enqueueRelightChecks()V",
+        at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$skipVanillaRelightChecks(CallbackInfo callback) {
+        if (TallWorldHooks.skipVanillaRelightChecks((Chunk) (Object) this)) callback.cancel();
+    }
+
+    @Inject(method = "checkLight()V",
+        at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$handleTallLightPopulation(CallbackInfo callback) {
+        if (TallWorldHooks.handleTallChunkLightPopulation((Chunk) (Object) this)) callback.cancel();
+    }
+
+    @Inject(method = "recheckGaps(Z)V",
+        at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$skipTallGapRelight(boolean onlyOne, CallbackInfo callback) {
+        if (TallWorldHooks.skipVanillaRelightChecks((Chunk) (Object) this)) callback.cancel();
+    }
+
     @Inject(method = "getBlockState(Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/block/state/IBlockState;",
         at = @At("HEAD"), cancellable = true, require = 1)
     private void darkblades$getBlockState(BlockPos pos, CallbackInfoReturnable<IBlockState> callback) {
