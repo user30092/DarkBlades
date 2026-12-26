@@ -27,7 +27,9 @@ public final class DarkBladesLoadingPlugin implements IFMLLoadingPlugin {
 
     @Override
     public String[] getASMTransformerClass() {
-        return new String[0];
+        return new String[] {
+            "com.darkworld.coremod.darkmixin.DarkMixinTransformer"
+        };
     }
 
     @Override
