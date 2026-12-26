@@ -220,3 +220,5 @@ gui.dark.atlas.region.cursed_mountains=Проклятые горы
 gui.dark.atlas.region.frostlands=Ледяные земли
 gui.dark.atlas.region.ancient_thicket=Древняя чаща
 gui.dark.atlas.region.forgotten_region=Неизвестный регион
+gui.dark.atlas.zoom=Масштаб: %s%%
+gui.dark.atlas.controls=Колесо: масштаб · Перетаскивание: карта · M / ESC: закрыть
