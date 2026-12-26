@@ -176,3 +176,8 @@ message.dark.dialogue.body.ash_keeper=The ash keeper studies the signs of corrup
 message.dark.dialogue.lore.trader=The survivor says: The roads are not safe. Ruined hamlets often hide supplies, but something still wanders there.
 message.dark.dialogue.lore.blacksmith=The blacksmith says: Dark Alloy holds an edge against the things beyond the walls. Do not waste it.
 message.dark.dialogue.lore.ash_keeper=The ash keeper says: Corruption gathers where old grief is left undisturbed. Cleansing is possible, but never free.
+
+message.dark.dialogue.lore_repeat.trader=The survivor adds quietly: Keep to the old road markers. They were placed where the ground is least likely to give way.
+message.dark.dialogue.lore_repeat.blacksmith=The blacksmith reminds you: A sound blade is only as useful as the hand that knows when not to swing.
+message.dark.dialogue.lore_repeat.ash_keeper=The ash keeper adds: If the whispers grow louder, leave the corrupted ground and seek a cleansing rite.
+message.dark.dialogue.remembered=The conversation returns to a detail you discussed before.
