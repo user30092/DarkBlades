@@ -173,7 +173,7 @@ public class PlayerData {
         tag.setInteger("SkillPoints", skillPoints);
         tag.setTag("FactionReputation", factionReputation.copy());
         tag.setTag("QuestStates", questStates.copy());
-        tag.setTag("StoryFlags", storyFlags.copy());\n        tag.setTag("StoryFlags", storyFlags.copy());
+        tag.setTag("StoryFlags", storyFlags.copy());
         tag.setLong("DonationDay", donationDay);
         tag.setInteger("DonationFactionMask", donationFactionMask);
         return tag;
