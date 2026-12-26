@@ -2,7 +2,7 @@
   {
     "modid": "dark",
     "name": "DarkBlades",
-    "description": "A dark fantasy sandbox RPG total conversion.",
+    "description": "A dark fantasy sandbox RPG total conversion. Requires CubicChunks for expanded-height worlds.",
     "version": "${version}",
     "mcversion": "${mcversion}",
     "url": "https://github.com/user30092/DarkBlades",
@@ -10,6 +10,6 @@
     "credits": "",
     "logoFile": "",
     "screenshots": [],
-    "dependencies": []
+    "dependencies": ["cubicchunks"]
   }
 ]
