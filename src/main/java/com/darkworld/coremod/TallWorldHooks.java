@@ -48,6 +48,19 @@ public final class TallWorldHooks {
         return isTall(world) ? TallWorldConstants.SECTION_COUNT : -1;
     }
 
+    /**
+     * World.isValid is used by vanilla block and loaded-state queries before
+     * they reach Chunk. Keep its loaded-only semantics while extending the
+     * vertical range; never ask the provider to synchronously generate a chunk.
+     * Returns -1 for non-tall worlds, otherwise 1/0 for valid/invalid.
+     */
+    public static int isValidBlockPosition(World world, BlockPos pos) {
+        if (!isTall(world)) return -1;
+        if (pos == null || isOutsideBuildHeight(pos.getY())) return 0;
+        Chunk loaded = world.getChunkProvider().getLoadedChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        return loaded == null ? 0 : 1;
+    }
+
     public static int isOutsideBuildHeight(World world, BlockPos pos) {
         if (!isTall(world) || pos == null) return -1;
         return isOutsideBuildHeight(pos.getY()) ? 1 : 0;
