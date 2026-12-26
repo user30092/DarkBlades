@@ -14,18 +14,23 @@
 ### 11.1 Identity and documentation
 - [x] Record standalone-game direction and retained/replaced boundaries.
 - [x] Record explicit decision to retain vanilla inventory GUI and hotbar.
-- [ ] Align README and all phase docs with the new product contract.
+- [x] Align README and Phase 08 inventory policy with the new product contract.
+- [x] Add a vanilla dependency audit documenting engine dependencies versus gameplay content.
 - [ ] Audit every direct dependency on vanilla content and classify it as engine, retained mechanic, temporary compatibility dependency, or content to replace.
 
 ### 11.2 Authored content presentation
 - [x] Add a dedicated DarkBlades creative tab.
 - [x] Move existing DarkBlades items, weapons, armor, blocks, and stations into that tab.
-- [ ] Add consistent categories and complete localization for the authored catalogue.
+- [x] Move the current authored items, blocks, weapons, armor, and stations into one DarkBlades creative tab.
+- [x] Add English and Russian creative-tab localization.
+- [ ] Add further catalogue categories only if the content volume justifies them.
 - [ ] Verify tab icon, registry order, and client creative inventory at runtime.
 
 ### 11.3 World isolation
-- [ ] Audit biome spawn lists and ensure only DarkBlades-authored ecology appears in the DarkBlades preset.
-- [ ] Ensure vanilla structures and village generation are absent from fresh DarkBlades worlds unless explicitly integrated as DarkBlades content.
+- [x] Source audit: DarkBiome uses the base Biome spawn lists (empty by default); DarkCreatureRegistry adds only DarkBlades creatures.
+- [ ] Verify in a fresh world that no vanilla mobs spawn.
+- [x] Disable the vanilla map-feature structure pass in the DarkBlades world preset.
+- [ ] Verify in a fresh world that no vanilla structures or villages generate.
 - [ ] Replace remaining vanilla terrain palette and vegetation dependencies where needed.
 - [ ] Verify all DarkBlades realms have deliberate biome, structure, and spawn configuration.
 
@@ -47,4 +52,4 @@
 - [ ] Runtime acceptance checklist and release notes.
 
 ## Current implementation note
-The first code package only establishes a dedicated creative category for existing DarkBlades content. It does **not** yet remove vanilla mobs, structures, recipes, items, or blocks. Those changes are intentionally staged behind the dependency audit and save-compatibility work.
+The first code package establishes a dedicated creative category and disables vanilla map-feature structures in the DarkBlades world preset. DarkBiome spawn lists are authored from the base Biome class and currently receive only DarkBlades entity entries. This does **not** yet remove vanilla recipe ingredients, mob drops, loot, terrain palette blocks, or model textures. Those changes are staged behind the dependency audit and save-compatibility work. The standard inventory GUI remains unchanged.
