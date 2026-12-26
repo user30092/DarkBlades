@@ -1,7 +1,7 @@
 # DarkBlades Tall World Engine
 
 Status: architecture and vertical-coordinate foundation only; not yet a playable height extension.
-Target: Minecraft 1.12.2, Forge 14.23.5.2861, Java 8, Gradle 5.6.4, ForgeGradle 3.x.
+Target: Minecraft 1.12.2, Forge 14.23.5.2859, Java 8, Gradle 5.6.4, ForgeGradle 3.x.
 
 ## Goals and invariants
 
@@ -78,3 +78,15 @@ This list is an investigation queue, not a claim that every class must be transf
 ## Implementation stages
 
 See PHASE-10-TALL-WORLD-ENGINE.md.
+
+
+## Current implementation status — 2026-12-26
+
+This status supersedes earlier statements in this document that no coremod bootstrap existed or that vanilla integration was still only proposed.
+
+- SpongePowered Mixin 0.8.5 is bootstrapped by DarkBladesLoadingPlugin, configured through darkblades.mixins.json, and packaged with a generated refmap.
+- The legacy custom ASM transformer has been removed. Active Mixins now cover World height/light queries, Chunk block/height/light access, ChunkCache reads, 24 entity-section allocation, server random ticks, client ViewFrustum allocation and RenderGlobal vertical bounds.
+- Tall block writes create/remove TileEntities through the vanilla Chunk/World lifecycle as an initial bridge.
+- TallChunkData remains the authoritative 24-section storage; vanilla Chunk's own section array and packet mask are not globally replaced.
+- The custom tall chunk snapshot/delta network path remains separate from vanilla SPacketChunkData.
+- No build, annotation processing, client launch, dedicated-server launch or GitHub Actions run has been performed for this Mixin migration. Runtime correctness remains unverified.
