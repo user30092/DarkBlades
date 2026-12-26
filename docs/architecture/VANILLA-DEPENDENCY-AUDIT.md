@@ -26,7 +26,7 @@
 - Vanilla item textures used by authored item models (e.g. stone sword, nether star, iron ingot).
 - Armor material currently uses the vanilla iron armor texture suffix and vanilla equip sound.
 - Weapon tiers previously reused vanilla wood/stone/iron/diamond ToolMaterial values; these have now been replaced by five authored DarkBlades ToolMaterial tiers. ItemSword remains only as the underlying combat/item mechanic.
-- Some world palette and generator routines still use vanilla dirt, grass, stone, clay, packed ice, gravel, logs, planks, leaves, and water as terrain/utility building blocks. Replace these only when an authored equivalent exists and generation/save compatibility is understood.
+- The biome top/filler palette, regional transition patches, ground cover, and Forgotten Plains road surface now use DarkBlades blocks. Natural tree trunks/canopies, some structure walls/bridges, snow layers, chest TileEntities, water, and base underground stone still use vanilla blocks as temporary terrain/utility mechanics. Replace only when authored equivalents exist and save compatibility is understood.
 
 ## Completed isolation changes
 - The DarkBlades main world type now creates `ChunkGeneratorOverworld` with vanilla map features disabled. This removes vanilla village/temple/mineshaft/stronghold-style structure generation from new worlds while retaining the tested chunk/terrain engine.
@@ -58,3 +58,5 @@
 - Temporary model texture references still point to vanilla beef/bread; visual asset replacement remains open.
 
 - The standard crafting recipe type and grid remain Minecraft mechanics; the ingredients and outputs in the core DarkBlades progression path are now authored resources.
+
+- The nine authored biome/realm definitions now use DarkBlades top/filler block states; surface transition, regional ground cover, and Forgotten Plains road generators write the authored block palette rather than vanilla dirt/grass/gravel/clay.
