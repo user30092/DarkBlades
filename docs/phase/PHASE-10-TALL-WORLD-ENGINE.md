@@ -1,6 +1,6 @@
 # Phase 10 — DarkBlades Tall World Engine
 
-Status: coordinate foundation and first logical storage adapter implemented; runtime engine not implemented.
+Status: coordinate, logical storage, section-local light access and height-map metadata foundations implemented; runtime engine not implemented.
 
 ## Target contract
 
@@ -25,6 +25,10 @@ Status: coordinate foundation and first logical storage adapter implemented; run
 
 ### 10.3 — Chunk storage and lifecycle
 - [x] Implement first logical 24-section adapter backed by vanilla ExtendedBlockStorage (not yet attached to Chunk).
+- [x] Add section-local block-light/skylight access, validated section restoration and occupancy mask generation.
+- [x] Add 256-column height map with strict versioned NBT metadata and mutation-driven updates.
+- [x] Add logical chunk data owner, dirty tracking and checked chunk coordinate conversions.
+- [ ] Implement stable block-state section codec and persist all 24 sections.
 - [ ] Finalize stable palette codec and light-array persistence.
 - [ ] Integrate get/set block, height map, TileEntity, biome and dirty lifecycle.
 - [ ] Implement chunk provider and generation primer.
