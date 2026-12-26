@@ -19,9 +19,8 @@ import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.Type;
 
-/** Dimension-scoped 1.12.2 World/Chunk access transformer. */
+/** Remaining 1.12.2 Chunk and renderer bridge; World height checks migrate through Mixin. */
 public final class TallWorldTransformer implements IClassTransformer {
-    private static final String WORLD = "net/minecraft/world/World";
     private static final String CHUNK = "net/minecraft/world/chunk/Chunk";
     private static final String WORLD_SERVER = "net/minecraft/world/WorldServer";
     private static final String POS = "net/minecraft/util/math/BlockPos";
@@ -59,69 +58,6 @@ public final class TallWorldTransformer implements IClassTransformer {
             throw new IllegalStateException("DarkBlades could not safely transform "
                 + transformedName + " (" + name + ")", failure);
         }
-    }
-
-    private boolean patchWorld(ClassNode node, String owner) {
-        requireMethod(node, owner, "isOutsideBuildHeight", "(L" + POS + ";)Z");
-        requireMethod(node, owner, "checkLight", "(L" + POS + ";)Z");
-        requireMethod(node, owner, "checkLightFor", "(L" + SKY + ";L" + POS + ";)Z");
-        requireMethod(node, owner, "getLight", "(L" + POS + ";)I");
-        requireMethod(node, owner, "getLight", "(L" + POS + ";Z)I");
-        requireMethod(node, owner, "canSeeSky", "(L" + POS + ";)Z");
-        requireMethod(node, owner, "getCombinedLight", "(L" + POS + ";I)I");
-        requireMethod(node, owner, "getActualHeight", "()I");
-        requireMethod(node, owner, "isAreaLoaded", "(IIIIIIZ)Z");
-        requireMethod(node, owner, "setBlockState", "(L" + POS + ";L" + STATE + ";I)Z");
-        boolean changed = false;
-        for (MethodNode method : node.methods) {
-            String mapped = mapName(owner, method);
-            String desc = mapDesc(method.desc);
-            if ("isOutsideBuildHeight".equals(mapped) && desc.equals("(L" + POS + ";)Z")) {
-                injectIntOverride(method, new int[] {0}, "isOutsideBuildHeight",
-                    "(Lnet/minecraft/world/World;L" + POS + ";)I");
-                changed = true;
-            } else if ("checkLight".equals(mapped) && desc.equals("(L" + POS + ";)Z")) {
-                injectIntOverride(method, new int[] {0}, "checkLight",
-                    "(Lnet/minecraft/world/World;L" + POS + ";)I");
-                changed = true;
-            } else if ("checkLightFor".equals(mapped) && desc.equals("(L" + SKY + ";L" + POS + ";)Z")) {
-                injectIntOverride(method, new int[] {0, 1}, "checkLightFor",
-                    "(Lnet/minecraft/world/World;L" + SKY + ";L" + POS + ";)I");
-                changed = true;
-            } else if ("getLight".equals(mapped) && desc.equals("(L" + POS + ";)I")) {
-                injectIntOverride(method, new int[] {0}, "getLight",
-                    "(Lnet/minecraft/world/World;L" + POS + ";)I");
-                changed = true;
-            } else if ("getLight".equals(mapped) && desc.equals("(L" + POS + ";Z)I")) {
-                injectIntOverride(method, new int[] {0, 1}, "getLightWithNeighbors",
-                    "(Lnet/minecraft/world/World;L" + POS + ";Z)I");
-                changed = true;
-            } else if ("canSeeSky".equals(mapped) && desc.equals("(L" + POS + ";)Z")) {
-                injectIntOverride(method, new int[] {0}, "canSeeSky",
-                    "(Lnet/minecraft/world/World;L" + POS + ";)I");
-                changed = true;
-            } else if ("getCombinedLight".equals(mapped) && desc.equals("(L" + POS + ";I)I")) {
-                injectIntOverride(method, new int[] {0, 1}, "getCombinedLight",
-                    "(Lnet/minecraft/world/World;L" + POS + ";I)I");
-                changed = true;
-            } else if ("getActualHeight".equals(mapped) && desc.equals("()I")) {
-                injectIntOverride(method, new int[] {}, "getActualHeight",
-                    "(Lnet/minecraft/world/World;)I");
-                changed = true;
-            } else if ("setBlockState".equals(mapped)
-                && desc.equals("(L" + POS + ";L" + STATE + ";I)Z")) {
-                injectIntOverride(method, new int[] {0, 1, 2}, "rejectTileEntityPlacement",
-                    "(Lnet/minecraft/world/World;L" + POS + ";L" + STATE + ";I)I");
-                changed = true;
-            } else if ("isAreaLoaded".equals(mapped) && desc.equals("(IIIIIIZ)Z")) {
-                if (!replaceWorldHeightConstants(method)) {
-                    throw new IllegalStateException("World.isAreaLoaded no longer contains the expected 256-block bound");
-                }
-                changed = true;
-            }
-        }
-        if (!changed) throw new IllegalStateException("No World methods were patched");
-        return changed;
     }
 
     private boolean patchChunk(ClassNode node, String owner) {
