@@ -1,1 +1,9 @@
-{"type":"minecraft:crafting_shaped","pattern":[" F"," S"],"key":{"F":{"item":"minecraft:flint"},"S":{"item":"minecraft:stick"}},"result":{"item":"dark:scavenger_knife"}}
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" A", " R"],
+  "key": {
+    "A": { "item": "dark:ashen_ore_chunk" },
+    "R": { "item": "dark:rootbound_soil" }
+  },
+  "result": { "item": "dark:scavenger_knife" }
+}
