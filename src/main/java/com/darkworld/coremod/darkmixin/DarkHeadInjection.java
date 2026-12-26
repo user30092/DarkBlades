@@ -29,10 +29,16 @@ public final class DarkHeadInjection {
         Type[] hookArgs = Type.getArgumentTypes(hookDescriptor);
         if (hookArgs.length != targetArgs.length + 1
             || hookArgs[0].getSort() != Type.OBJECT
-            || !"net/minecraft/world/World".equals(hookArgs[0].getInternalName())
             || Type.getReturnType(hookDescriptor).getSort() != Type.INT) {
             throw new IllegalArgumentException("Invalid DarkMixin hook descriptor for "
                 + diagnosticId + ": " + hookDescriptor);
+        }
+
+        for (int i = 0; i < targetArgs.length; i++) {
+            if (!targetArgs[i].equals(hookArgs[i + 1])) {
+                throw new IllegalArgumentException("DarkMixin hook argument " + i
+                    + " does not match target method for " + diagnosticId);
+            }
         }
 
         InsnList code = new InsnList();
