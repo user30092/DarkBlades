@@ -1,6 +1,8 @@
 package com.darkworld.world.tall;
 
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.block.material.Material;
 
@@ -75,11 +77,10 @@ public final class TallChunkData {
     public void markClean() { dirty = false; }
 
     /**
-     * Writes only the metadata that has a finalized, validated codec today.
-     * Section block data is intentionally not serialized until the stable
-     * block-state palette codec and lifecycle integration are implemented.
+     * Writes the complete logical tall chunk payload. The caller must attach
+     * this compound to its chunk NBT and mark the owning vanilla chunk dirty.
      */
-    public void writeMetadata(NBTTagCompound chunkTag) {
+    public void writeToNBT(NBTTagCompound chunkTag) {
         NBTTagCompound root = new NBTTagCompound();
         root.setInteger("FormatVersion", FORMAT_VERSION);
         root.setInteger("Dimension", dimensionId);
@@ -87,10 +88,25 @@ public final class TallChunkData {
         root.setInteger("Height", TallWorldConstants.HEIGHT);
         root.setInteger("SectionCount", TallWorldConstants.SECTION_COUNT);
         heightMap.writeToNBT(root);
+
+        NBTTagList sectionList = new NBTTagList();
+        for (int i = 0; i < TallWorldConstants.SECTION_COUNT; i++) {
+            ExtendedBlockStorage section = storage.getSection(i);
+            if (section != null) {
+                sectionList.appendTag(TallChunkSectionCodec.encode(i, section, storage.hasSkyLight()));
+            }
+        }
+        root.setTag("Sections", sectionList);
+        root.setInteger("SectionCodecVersion", TallChunkSectionCodec.CODEC_VERSION);
         chunkTag.setTag(ROOT_KEY, root);
+        dirty = false;
     }
 
-    public void readMetadata(NBTTagCompound chunkTag) {
+    /**
+     * Decodes into temporary structures first. Existing live data is replaced
+     * only after every section and the height map have passed validation.
+     */
+    public void readFromNBT(NBTTagCompound chunkTag) {
         if (!chunkTag.hasKey(ROOT_KEY, 10)) {
             throw new IllegalArgumentException("Missing " + ROOT_KEY + " chunk metadata");
         }
@@ -99,10 +115,41 @@ public final class TallChunkData {
             || root.getInteger("Dimension") != dimensionId
             || root.getInteger("MinY") != TallWorldConstants.MIN_Y
             || root.getInteger("Height") != TallWorldConstants.HEIGHT
-            || root.getInteger("SectionCount") != TallWorldConstants.SECTION_COUNT) {
+            || root.getInteger("SectionCount") != TallWorldConstants.SECTION_COUNT
+            || root.getInteger("SectionCodecVersion") != TallChunkSectionCodec.CODEC_VERSION) {
             throw new IllegalArgumentException("Incompatible DarkBlades tall chunk metadata");
         }
-        heightMap.readFromNBT(root);
+
+        TallHeightMap decodedHeightMap = new TallHeightMap();
+        decodedHeightMap.readFromNBT(root);
+        NBTTagList sectionList = root.getTagList("Sections", 10);
+        if (sectionList.tagCount() > TallWorldConstants.SECTION_COUNT) {
+            throw new IllegalArgumentException("Too many sections in tall chunk payload");
+        }
+
+        ExtendedBlockStorage[] decodedSections =
+            new ExtendedBlockStorage[TallWorldConstants.SECTION_COUNT];
+        boolean[] seen = new boolean[TallWorldConstants.SECTION_COUNT];
+        for (int i = 0; i < sectionList.tagCount(); i++) {
+            NBTTagCompound encodedSection = sectionList.getCompoundTagAt(i);
+            int sectionIndex = encodedSection.getInteger("SectionIndex");
+            if (sectionIndex < 0 || sectionIndex >= TallWorldConstants.SECTION_COUNT) {
+                throw new IllegalArgumentException("Invalid section index: " + sectionIndex);
+            }
+            if (seen[sectionIndex]) {
+                throw new IllegalArgumentException("Duplicate section index: " + sectionIndex);
+            }
+            seen[sectionIndex] = true;
+            decodedSections[sectionIndex] = TallChunkSectionCodec.decode(
+                encodedSection, sectionIndex, storage.hasSkyLight());
+        }
+
+        storage.replaceSections(decodedSections);
+        for (int z = 0; z < 16; z++) {
+            for (int x = 0; x < 16; x++) {
+                heightMap.setHeight(x, z, decodedHeightMap.getHeight(x, z));
+            }
+        }
         dirty = false;
     }
 }
