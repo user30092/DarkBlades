@@ -68,6 +68,36 @@ public final class TallWorldHooks {
         return 1;
     }
 
+    public static int getLowestHeight(Chunk chunk) {
+        if (chunk == null || chunk.getWorld() == null || !isTall(chunk.getWorld())) return -1;
+        TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
+        if (data == null) throw missingCapability(chunk);
+        int lowest = TallWorldConstants.MAX_Y_EXCLUSIVE;
+        for (int z = 0; z < 16; z++) {
+            for (int x = 0; x < 16; x++) {
+                lowest = Math.min(lowest, data.getHeightMap().getHeight(x, z));
+            }
+        }
+        return lowest == TallWorldConstants.MAX_Y_EXCLUSIVE ? 0 : lowest;
+    }
+
+    public static BlockPos getPrecipitationHeight(Chunk chunk, BlockPos column) {
+        if (chunk == null || column == null || chunk.getWorld() == null
+            || !isTall(chunk.getWorld())) return null;
+        TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
+        if (data == null) throw missingCapability(chunk);
+        int x = column.getX() & 15, z = column.getZ() & 15;
+        int top = data.getHeightMap().getHeight(x, z);
+        for (int y = top - 1; y >= TallWorldConstants.MIN_Y; y--) {
+            net.minecraft.block.state.IBlockState state = data.getBlockState(x, y, z);
+            net.minecraft.block.material.Material material = state.getMaterial();
+            if (material.blocksMovement() || material.isLiquid()) {
+                return new BlockPos(column.getX(), y + 1, column.getZ());
+            }
+        }
+        return new BlockPos(column.getX(), -1, column.getZ());
+    }
+
     public static int getHeightValue(Chunk chunk, int localX, int localZ) {
         if (chunk == null || chunk.getWorld() == null || !isTall(chunk.getWorld())
             || localX < 0 || localX > 15 || localZ < 0 || localZ > 15) return -1;
