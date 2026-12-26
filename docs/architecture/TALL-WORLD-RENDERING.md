@@ -26,7 +26,7 @@ Render at Y=0, 127, 255, 256, 319 and 383; move vertically while crossing sectio
 - `TallRenderGlobalMixin` changes the vertical adjacency bound to the active tall world's build height.
 - `TallChunkCacheMixin` routes cached block-state and light queries through the tall-aware World/Chunk facade.
 - `TallChunkStorageMixin` supplies tall-aware `Chunk.isEmptyBetween` results so upper render sections are not incorrectly classified as empty.
-- `Chunk.getBlockStorageArray()` now exposes the capability's complete 24-slot section array in tall dimensions, while non-tall dimensions retain vanilla's original array. This supports vanilla and mod-side section iteration without changing the legacy Anvil serializer's private 16-slot field.
+- The capability's 24-slot array is deliberately exposed only through explicit tall-aware hooks such as the server random-tick redirect. `Chunk.getBlockStorageArray()` remains vanilla because vanilla chunk serialization and loading also rely on that accessor; globally replacing it risks writing 24 sections into the legacy Anvil `Sections` format and breaking reload compatibility.
 - `TallBlockAccess` now exposes tall block states, combined/channel light, TileEntity lookup and strong-power queries to callers that use this adapter.
 
 ## Outstanding
