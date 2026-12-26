@@ -23,7 +23,7 @@
 - Core weapon, Dark Forge, Scavenger Knife, and Cleansing Tonic recipes now use DarkBlades resources rather than vanilla sticks, iron, diamonds, flint, furnace, ghast tear, or golden carrot.
 - All current authored chest loot tables use DarkBlades items/blocks; the loot-table JSON files were rewritten with the new catalogue.
 - Vanilla chest loot entries have been replaced with DarkBlades materials, relics, food, and equipment. The seven current authored chest loot tables are covered by a resource validation test; re-audit whenever new structures/loot tables are added.
-- Item textures for the 10 core materials/consumables and five weapons are now original DarkBlades 16×16 pixel art. Block, entity, and world-vegetation textures still have vanilla/temporary dependencies; armor now uses original DarkBlades textures.
+- Item textures for the 10 core materials/consumables and five weapons are now original DarkBlades 16×16 pixel art. The four formerly vanilla block models (Ashen Ore, Frost Crystal Ore, Gloom Ore, Dark Forge) now use original DarkBlades textures. Remaining visual dependencies are primarily entity/world vegetation textures and vanilla sounds.
 - Dark Alloy armor now has original item icons and custom layer 1/layer 2 armor textures, plus Dark Alloy repair material. The equip sound still temporarily uses the vanilla iron armor sound.
 - Weapon tiers previously reused vanilla wood/stone/iron/diamond ToolMaterial values; these have now been replaced by five authored DarkBlades ToolMaterial tiers. ItemSword remains only as the underlying combat/item mechanic.
 - The biome top/filler palette, regional transition patches, ground cover, and Forgotten Plains road surface now use DarkBlades blocks. Natural tree trunks/canopies and some foliage, snow layers, chest TileEntities, glass panes, torches, water, and base underground stone still use vanilla blocks as temporary terrain/utility mechanics. Hamlet walls/roofs/foundations and marsh bridge decks/rails now use DarkBlades masonry. Replace only when authored equivalents exist and save compatibility is understood.
@@ -73,3 +73,5 @@
 - Original pixel-art textures are bundled for Scavenger Meat, Field Ration, Ashen Core, Frost Crystal, Gloom Shard, Dark Alloy, Ancient Seal, Ward Charm, Cleansing Tonic, Ashen Ore Chunk, Scavenger Knife, Rusted Sword, Heavy Cleaver, Darkforge Blade and Oathbreaker.
 
 - The Dark Alloy armor material uses a custom `ItemDarkArmor#getArmorTexture` hook and bundled 64×32 layer textures. Its repair material is Dark Alloy; only the equip sound remains borrowed from vanilla.
+
+- All current authored item models (19) and the four ore/forge block models are tested to reference bundled original DarkBlades PNGs; Dark Alloy armor has its own layer 1/2 textures.
