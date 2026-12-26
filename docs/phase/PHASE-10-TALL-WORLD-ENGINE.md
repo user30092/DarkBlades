@@ -238,3 +238,9 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Removed the redundant second server chunk dirty notification; the capability dirty listener already marks the owning chunk.
 - Added unit coverage for matching and conflicting client predictions at Y=300 and for the authoritative revision sequence.
 - Automated checks have intentionally not been run during this coding batch; validate the full phase together as requested.
+
+
+### 10.21 — stale snapshot safety (2026-12-26)
+- Client full-chunk snapshot handling now validates chunk coordinates and checks that the target chunk is already loaded before accessing it.
+- Delayed snapshots no longer force-load chunks after a client unload, view-distance change or dimension transition.
+- Automated validation remains deferred until the current implementation batch is complete.
