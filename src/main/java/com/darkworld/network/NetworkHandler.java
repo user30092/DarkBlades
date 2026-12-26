@@ -13,7 +13,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTUtil;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import com.darkworld.world.tall.TallChunkData;
@@ -51,6 +53,14 @@ public final class NetworkHandler {
         if (player == null || chunk == null || data == null) return;
         NBTTagCompound payload = new NBTTagCompound();
         data.writeToNBT(payload);
+        NBTTagList tileEntities = new NBTTagList();
+        for (TileEntity tileEntity : chunk.getTileEntityMap().values()) {
+            BlockPos pos = tileEntity.getPos();
+            if (pos.getY() >= 0 && pos.getY() < 384) {
+                tileEntities.appendTag(tileEntity.writeToNBT(new NBTTagCompound()));
+            }
+        }
+        payload.setTag("TallTileEntities", tileEntities);
         CHANNEL.sendTo(new TallChunkSyncMessage(data.getDimensionId(), chunk.x, chunk.z, payload), player);
     }
 
