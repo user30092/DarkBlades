@@ -33,6 +33,31 @@ public class TallChunkDataRevisionTest {
         }
     }
 
+    @Test public void highestSectionHeightTracksPlacementAndRemoval() {
+        TallChunkData data = new TallChunkData(DarkDimensions.ABYSS_ID, true);
+        assertEquals(0, data.getHeightMap().getHeight(4, 7));
+        data.setBlockState(4, 383, 7, Blocks.STONE.getDefaultState());
+        assertEquals(384, data.getHeightMap().getHeight(4, 7));
+        data.setBlockState(4, 383, 7, Blocks.AIR.getDefaultState());
+        assertEquals(0, data.getHeightMap().getHeight(4, 7));
+    }
+
+    @Test public void blockAndHeightDataSurviveRoundTripAtSectionBoundaries() {
+        TallChunkData original = new TallChunkData(DarkDimensions.ABYSS_ID, true);
+        original.setBlockState(1, 255, 1, Blocks.STONE.getDefaultState());
+        original.setBlockState(1, 256, 1, Blocks.DIRT.getDefaultState());
+        original.setBlockState(1, 383, 1, Blocks.GOLD_BLOCK.getDefaultState());
+        NBTTagCompound tag = new NBTTagCompound();
+        original.writeToNBT(tag);
+
+        TallChunkData restored = new TallChunkData(DarkDimensions.ABYSS_ID, true);
+        restored.readFromNBT(tag);
+        assertEquals(384, restored.getHeightMap().getHeight(1, 1));
+        assertEquals(Blocks.STONE.getDefaultState(), restored.getBlockState(1, 255, 1));
+        assertEquals(Blocks.DIRT.getDefaultState(), restored.getBlockState(1, 256, 1));
+        assertEquals(Blocks.GOLD_BLOCK.getDefaultState(), restored.getBlockState(1, 383, 1));
+    }
+
     @Test public void revisionSurvivesNbtRoundTrip() {
         TallChunkData original = new TallChunkData(DarkDimensions.ABYSS_ID, true);
         original.setBlockState(1, 12, 1, Blocks.STONE.getDefaultState());
