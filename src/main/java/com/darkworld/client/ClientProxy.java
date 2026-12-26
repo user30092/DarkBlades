@@ -35,7 +35,7 @@ public final class ClientProxy extends CommonProxy {
                 World world = Minecraft.getMinecraft().world;
                 if (world == null || world.provider.getDimension() != dimension
                     || !TallWorldRegistry.isTallDimension(dimension)) return;
-                Chunk chunk = world.getChunkFromChunkCoords(chunkX, chunkZ);
+                Chunk chunk = world.getChunk(chunkX, chunkZ);
                 TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
                 if (data != null) {
                     data.readFromNBT(payload);
@@ -56,7 +56,7 @@ public final class ClientProxy extends CommonProxy {
                 net.minecraft.block.state.IBlockState state = NBTUtil.readBlockState(stateTag);
                 if (state == null) return;
                 BlockPos pos = new BlockPos(x, y, z);
-                Chunk chunk = world.getChunkFromChunkCoords(x >> 4, z >> 4);
+                Chunk chunk = world.getChunk(x >> 4, z >> 4);
                 TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
                 if (data == null) return;
                 net.minecraft.block.state.IBlockState old =
