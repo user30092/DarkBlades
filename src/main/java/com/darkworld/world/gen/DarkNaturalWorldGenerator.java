@@ -6,7 +6,6 @@ import com.darkworld.world.biome.DarkBiomes;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -62,10 +61,6 @@ public final class DarkNaturalWorldGenerator implements IWorldGenerator {
             putIfReplaceable(world, branch.add(dx, 0, 0), LOG);
             putIfReplaceable(world, branch.add(dx, 1, dz), LOG);
             if (random.nextBoolean()) putIfReplaceable(world, branch.add(dx * 2, 1, dz), LOG);
-        }
-        for (int i = 0; i < 2; i++) {
-            BlockPos twig = ground.add(random.nextInt(5) - 2, 1 + random.nextInt(2), random.nextInt(5) - 2);
-
         }
     }
 
