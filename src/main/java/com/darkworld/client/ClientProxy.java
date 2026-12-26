@@ -9,7 +9,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
 public final class ClientProxy extends CommonProxy {
-    private static final String[] QUEST_IDS = { "last_rations", "tempered_edge", "ashen_remnants" };
+    private static final String[] QUEST_IDS = { "last_rations", "tempered_edge", "ashen_remnants", "void_pilgrimage", "oath_of_stone" };
 
     @Override public void init() {
         DarkEntityRenderers.register();
