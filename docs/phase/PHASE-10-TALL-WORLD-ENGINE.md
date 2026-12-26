@@ -214,8 +214,8 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Mixin runtime packaging and annotation-processor/refmap generation remain unverified. No Gradle build, client/server launch or GitHub Actions run was performed.
 
 
-### 10.18 — random-tick sentinel correctness
-- Audited Forge 1.12.2 WorldServer.updateBlocks: its section loop checks against Chunk.NULL_BLOCK_STORAGE and then calls needsRandomTick(), so null slots are not safe.
-- Added a stable 24-entry iteration view to TallChunkStorage. Empty slots contain Chunk.NULL_BLOCK_STORAGE; allocated slots point to their actual section. Creation, replacement, explicit section installation and clearing keep the view synchronized.
+### 10.18 — random-tick section contract correction
+- Audited the 1.12.2 source and confirmed Chunk.NULL_BLOCK_STORAGE is null; vanilla WorldServer.updateBlocks skips null section entries.
+- Removed the unnecessary duplicate tick array. TallChunkStorage now exposes its stable 24-slot backing array directly, with null for unallocated sections and actual ExtendedBlockStorage instances for allocated sections.
 - Added TallChunkStorageTickViewTest for empty, allocated and cleared slots.
 - Tests remain unexecuted pending the agreed consolidated validation pass.
