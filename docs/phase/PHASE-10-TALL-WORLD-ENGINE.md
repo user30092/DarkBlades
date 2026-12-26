@@ -250,3 +250,9 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Expanded the Chunk entity-section array for both the (World, x, z) and (World, x, z, ChunkPrimer) constructors.
 - This covers generated and loaded chunks that bypass the convenience constructor; the shared helper is idempotent if the overloads delegate.
 - Entity tracking still requires live client/server validation.
+
+
+### 10.23 — TileEntity snapshot validation (2026-12-26)
+- Client snapshot application now requires the TileEntity list before replacing chunk data and bounds the number of entries processed.
+- TileEntity entries are checked for integer coordinates, chunk ownership, valid Y range and duplicate positions before creation.
+- This protects the existing client TileEntity set from incomplete/malformed snapshots. Runtime lifecycle validation remains pending.
