@@ -22,6 +22,10 @@ Jobs are coalesced by chunk coordinate. Chunk load, terrain generation, high-Y b
 
 At job start, the four horizontal border light planes are fingerprinted. At completion, changed borders enqueue only the corresponding neighbors. This lets light changes converge across loaded chunk boundaries without unconditional neighbor ping-pong. Unloaded chunks are never force-loaded by the solver.
 
+## Explicit query API
+
+`TallWorldAccess.getLightFor` exposes the separate SKY/BLOCK channels, `TallWorldAccess.getCombinedLight` returns the packed IBlockAccess-compatible value, and `TallBlockAccess.getLightFor` exposes channel reads to tall-aware renderers and systems. These are opt-in APIs; they do not redirect vanilla `World.getLightFor` or the stock renderer.
+
 ## Important limitations
 
 - The algorithm is still a budgeted full-chunk rebuild, not an incremental light-removal/reseed algorithm. It clears old light first, so a chunk can temporarily have incomplete light while the multi-tick job runs.
