@@ -34,20 +34,6 @@ public final class TallWorldHooks {
         return true;
     }
 
-    /**
-     * Exposes the complete logical section array to vanilla callers that use
-     * Chunk.getBlockStorageArray() for iteration (render preparation, lighting
-     * helpers and mod integrations). Chunk's own Anvil serializer keeps using
-     * its private legacy field; the capability remains the sole tall save path.
-     * Returns null for non-tall chunks so the Mixin can fall through to vanilla.
-     */
-    public static net.minecraft.world.chunk.storage.ExtendedBlockStorage[] getBlockStorageArray(Chunk chunk) {
-        if (chunk == null || chunk.getWorld() == null || !isTall(chunk.getWorld())) return null;
-        TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
-        if (data == null) throw missingCapability(chunk);
-        return data.getStorage().getSectionsForIteration();
-    }
-
     public static net.minecraft.world.chunk.storage.ExtendedBlockStorage[] getTickStorageArray(Chunk chunk) {
         if (chunk == null || chunk.getWorld() == null || !isTall(chunk.getWorld())) {
             return chunk == null ? new net.minecraft.world.chunk.storage.ExtendedBlockStorage[0]
