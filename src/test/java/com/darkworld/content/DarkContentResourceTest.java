@@ -24,7 +24,8 @@ public class DarkContentResourceTest {
             "dark_alloy_helmet", "dark_alloy_leggings", "dark_forge", "darkforge_blade",
             "darkstone_bricks", "forgotten_gate", "froststone_bricks", "froststone_tiles",
             "heavy_cleaver", "oathbreaker", "peat_bricks", "ruin_brick_mossy",
-            "rusted_sword", "scavenger_knife", "ward_charm"
+            "rusted_sword", "scavenger_knife", "ward_charm", "rootbound_fiber", "rootbound_shaft", "rootbound_pickaxe",
+                "rootbound_axe", "rootbound_shovel"
     };
 
     private static final String[] CHEST_LOOT = {
@@ -52,6 +53,7 @@ public class DarkContentResourceTest {
                 "gloom_shard", "dark_alloy", "ancient_seal", "ward_charm",
                 "cleansing_tonic", "ashen_ore_chunk", "scavenger_knife",
                 "rusted_sword", "heavy_cleaver", "darkforge_blade", "oathbreaker",
+                "rootbound_pickaxe", "rootbound_axe", "rootbound_shovel",
                 "dark_alloy_helmet", "dark_alloy_chestplate", "dark_alloy_leggings", "dark_alloy_boots"
         };
         for (String item : items) {
@@ -67,7 +69,7 @@ public class DarkContentResourceTest {
 
     @Test
     public void coreBlockModelsUseBundledDarkBladesTextures() throws Exception {
-        String[] blocks = {"ashen_ore", "frost_crystal_ore", "gloom_ore", "dark_forge", "rootbound_log", "rootbound_leaves", "rootbound_sprout"};
+        String[] blocks = {"ashen_ore", "frost_crystal_ore", "gloom_ore", "dark_forge", "rootbound_log", "rootbound_leaves", "rootbound_sprout", "rootbound_planks"};
         for (String block : blocks) {
             JsonObject model = readJson("assets/dark/models/block/" + block + ".json");
             String textureKey = "rootbound_sprout".equals(block) ? "cross" : "all";
