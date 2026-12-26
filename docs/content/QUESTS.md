@@ -51,6 +51,10 @@ The Ash Keeper uses the recovered cores in a protective rite.
 - The three quest states are included in the player-data synchronization packet and displayed by the Chronicle journal.
 - Existing saves remain compatible: absent quest keys resolve to state 0.
 
+## Faction access
+
+Quest interaction is checked against the profession's faction standing. Hostile standing (-50 or lower) prevents new quest interactions until the player rebuilds reputation. Other standing levels retain normal quest access. See [FACTIONS.md](FACTIONS.md) for the full reputation and trade rules.
+
 ## Planned, not yet implemented
 
-Branching dialogue, multi-stage objectives, quest chains, world-event triggers, quest markers and faction diplomacy are not part of this implementation yet.
+Branching dialogue, multi-stage objectives, quest chains, world-event triggers, quest markers and deeper faction diplomacy are not part of this implementation yet.
