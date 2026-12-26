@@ -41,8 +41,8 @@ public final class TallChunkData {
 
     /**
      * Mutates logical storage and keeps the column's exclusive top-Y value
-     * synchronized. The coremod Chunk bridge owns vanilla world notifications,
-     * TileEntity lifecycle remains a separately tracked integration task.
+     * synchronized. The coremod Chunk bridge owns vanilla world notifications
+     * and routes TileEntity creation/removal through the owning World and Chunk.
      */
     public IBlockState setBlockState(int localX, int y, int localZ, IBlockState state) {
         if (revision == Long.MAX_VALUE) {
