@@ -16,7 +16,7 @@ public final class DarkBlocks {
  public static final Block ABYSS_GATE=gate("abyss_gate",DarkDimensions.ABYSS_ID);
  public static final Block ASHEN_GATE=gate("ashen_gate",DarkDimensions.ASHEN_ID);
  public static final Block FORGOTTEN_GATE=gate("forgotten_gate",DarkDimensions.FORGOTTEN_ID);
- public static final Block ROOTBOUND_PLANKS=wood("rootbound_planks",1.5F,3F);
+ public static final Block ROOTBOUND_PLANKS=new BlockRootboundPlanks().setRegistryName(DarkBlades.MODID,"rootbound_planks").setTranslationKey(DarkBlades.MODID+".rootbound_planks");
  public static final Block ROOTBOUND_LOG=new BlockRootboundLog().setRegistryName(DarkBlades.MODID,"rootbound_log").setTranslationKey(DarkBlades.MODID+".rootbound_log");
  public static final Block ROOTBOUND_LEAVES=new BlockRootboundLeaves().setRegistryName(DarkBlades.MODID,"rootbound_leaves").setTranslationKey(DarkBlades.MODID+".rootbound_leaves");
  public static final Block ROOTBOUND_SPROUT=new BlockRootboundSprout().setRegistryName(DarkBlades.MODID,"rootbound_sprout").setTranslationKey(DarkBlades.MODID+".rootbound_sprout");
@@ -26,7 +26,6 @@ public final class DarkBlocks {
  public static final Block ASHSTONE_BRICKS=make("ashstone_bricks",Material.ROCK,2F,10F),CRACKED_ASHSTONE_BRICKS=make("cracked_ashstone_bricks",Material.ROCK,1.8F,8F),DARKSTONE_BRICKS=make("darkstone_bricks",Material.ROCK,3.2F,18F),CRACKED_DARKSTONE_BRICKS=make("cracked_darkstone_bricks",Material.ROCK,2.8F,15F),FROSTSTONE_BRICKS=make("froststone_bricks",Material.ROCK,2.2F,10F),FROSTSTONE_TILES=make("froststone_tiles",Material.ROCK,2F,9F);
  public static final Block RUIN_BRICK=make("ruin_brick",Material.ROCK,2.2F,10F),RUIN_BRICK_CRACKED=make("ruin_brick_cracked",Material.ROCK,1.7F,8F),RUIN_BRICK_MOSSY=make("ruin_brick_mossy",Material.ROCK,2F,10F),ANCIENT_STONE=make("ancient_stone",Material.ROCK,2.5F,12F),ANCIENT_STONE_BRICKS=make("ancient_stone_bricks",Material.ROCK,2.8F,14F),CRACKED_ANCIENT_STONE=make("cracked_ancient_stone",Material.ROCK,2.2F,10F);
  private DarkBlocks(){}
- private static Block wood(String n,float h,float r){return new Block(Material.WOOD).setRegistryName(DarkBlades.MODID,n).setTranslationKey(DarkBlades.MODID+"."+n).setHardness(h).setResistance(r).setSoundType(net.minecraft.block.SoundType.WOOD).setCreativeTab(DarkCreativeTabs.CONTENT);}
  private static Block make(String n,Material m,float h,float r){return new Block(m).setRegistryName(DarkBlades.MODID,n).setTranslationKey(DarkBlades.MODID+"."+n).setHardness(h).setResistance(r).setCreativeTab(DarkCreativeTabs.CONTENT);}
  private static Block gate(String n,int dimension){return new BlockDarkGate(dimension).setRegistryName(DarkBlades.MODID,n).setTranslationKey(DarkBlades.MODID+"."+n);}
  private static Block ore(String n,Item drop,int tier,int xp1,int xp2,float h,float r){return new BlockDarkOre(drop,tier,xp1,xp2,h,r).setRegistryName(DarkBlades.MODID,n).setTranslationKey(DarkBlades.MODID+"."+n).setCreativeTab(DarkCreativeTabs.CONTENT);}
