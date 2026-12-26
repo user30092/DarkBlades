@@ -87,6 +87,20 @@ public final class TallChunkData {
     public void markClean() { dirty = false; }
 
     /**
+     * Rebuilds the derived column-height cache from the authoritative section
+     * contents. Bulk terrain/structure generators that write directly to the
+     * storage adapter must call this once after completing their batch.
+     */
+    public void rebuildHeightMapFromStorage() {
+        for (int z = 0; z < 16; z++) {
+            for (int x = 0; x < 16; x++) {
+                heightMap.setHeight(x, z, storage.recalculateColumnHeight(x, z));
+            }
+        }
+        markDirty();
+    }
+
+    /**
      * Writes the complete logical tall chunk payload. The caller must attach
      * this compound to its chunk NBT and mark the owning vanilla chunk dirty.
      */
@@ -159,14 +173,15 @@ public final class TallChunkData {
 
         TallChunkStorage validatedStorage = new TallChunkStorage(dimensionId, storage.hasSkyLight());
         validatedStorage.replaceSections(decodedSections);
+        // HeightMap is a derived cache, not authoritative block data. Older
+        // generator paths could place structures directly into section storage
+        // without updating it. Validate its format/range above, then repair any
+        // stale column values from the decoded sections instead of crashing the
+        // entire world while loading an otherwise valid chunk.
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
-                int storedHeight = decodedHeightMap.getHeight(x, z);
-                int calculatedHeight = validatedStorage.recalculateColumnHeight(x, z);
-                if (storedHeight != calculatedHeight) {
-                    throw new IllegalArgumentException("Height-map mismatch at local column "
-                        + x + "," + z + ": stored " + storedHeight + ", calculated " + calculatedHeight);
-                }
+                decodedHeightMap.setHeight(x, z,
+                    validatedStorage.recalculateColumnHeight(x, z));
             }
         }
 
