@@ -1,6 +1,10 @@
 package com.darkworld.coremod.darkmixin;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
 
 public final class DarkWorldHeightTransformer extends DarkAsmClassTransformer {
     private static final String HOOK = "com/darkworld/coremod/TallWorldHooks";
@@ -8,11 +12,25 @@ public final class DarkWorldHeightTransformer extends DarkAsmClassTransformer {
         super("net.minecraft.world.World");
         String[] ids = { "World.isValid", "World.isOutsideBuildHeight", "World.checkLight",
             "World.checkLightFor", "World.getLight", "World.getLightWithNeighbors",
-            "World.canSeeSky", "World.getCombinedLight", "World.getActualHeight",
-            "World.isAreaLoaded" };
+            "World.canSeeSky", "World.getCombinedLight", "World.getActualHeight", "World.isAreaLoaded", "World.setBlockState.trace" };
         for (String id : ids) DarkMixinAudit.expect(id, 1);
     }
     @Override protected boolean transformClass(ClassNode node) {
+        MethodNode setBlockState = DarkMethodSelector.requireUnique(node,
+            new String[] { "setBlockState", "func_180501_a" },
+            "(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;I)Z",
+            "World.setBlockState");
+        InsnList trace = new InsnList();
+        trace.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        trace.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        trace.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        trace.add(new VarInsnNode(Opcodes.ILOAD, 3));
+        trace.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK,
+            "traceWorldSetBlockState",
+            "(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;"
+                + "Lnet/minecraft/block/state/IBlockState;I)V", false));
+        setBlockState.instructions.insert(trace);
+        DarkMixinAudit.applied("World.setBlockState.trace");
         inject(node, new String[] { "isValid", "func_175701_a" },
             "(Lnet/minecraft/util/math/BlockPos;)Z", "isValidBlockPosition", "World.isValid");
         inject(node, new String[] { "isOutsideBuildHeight", "func_189509_E" },
