@@ -165,3 +165,14 @@ gui.dark.quest.oath_of_stone.complete=Каменная клятва — выпо
 
 faction.relation.rival=Соперник
 faction.relation.neutral=Нет формального соперничества
+
+gui.dark.dialogue.ask=Расспросить об этих местах
+gui.dark.dialogue.quest=Обсудить поручение
+gui.dark.dialogue.trade=Торговля
+gui.dark.dialogue.leave=Закончить разговор
+message.dark.dialogue.body.trader=Выживший настороженно следит за дорогой. Каждый припас важен, а доверие нужно заслужить поступками.
+message.dark.dialogue.body.blacksmith=Кузнец осматривает ваше снаряжение. Кузница остыла, но мастерство не забыто.
+message.dark.dialogue.body.ash_keeper=Хранитель пепла изучает следы порчи и помнит обряды, существовавшие задолго до поселений.
+message.dark.dialogue.lore.trader=Выживший говорит: Дороги небезопасны. В руинах поселений ещё можно найти припасы, но там до сих пор кто-то бродит.
+message.dark.dialogue.lore.blacksmith=Кузнец говорит: Тёмный сплав выдерживает натиск тварей за стенами. Не тратьте его попусту.
+message.dark.dialogue.lore.ash_keeper=Хранитель пепла говорит: Порча собирается там, где старое горе осталось без покоя. Очищение возможно, но оно никогда не бывает бесплатным.
