@@ -29,7 +29,7 @@ public final class BlockRootboundLeaves extends Block {
     @Override public AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
         return NULL_AABB;
     }
-    @Override public BlockRenderLayer getBlockLayer() { return BlockRenderLayer.CUTOUT_MIPPED; }
+    @Override public BlockRenderLayer getRenderLayer() { return BlockRenderLayer.CUTOUT_MIPPED; }
 
     @Override
     public void randomTick(World world, BlockPos pos, IBlockState state, Random random) {
