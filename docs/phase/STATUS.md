@@ -37,3 +37,13 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - The range applies to newly created CubicChunks worlds. Existing vanilla saves are not automatically converted.
 - The 2D realm generator is not yet a cube-native generator; upper-band terrain and vertical cave/ore/structure generation remain implementation work.
 - No build or runtime checks have been run; validation remains deferred until the planned coding package is complete.
+
+
+### Phase 10 — native Tall World Engine foundation (2026-12-26)
+- Added the canonical vertical coordinate contract: Y=0..383, exclusive upper bound 384, 24 sections of 16 blocks.
+- Added checked Y-to-section/local-Y conversions and a dimension policy limited to DarkBlades IDs 71–73.
+- Added architecture documents for engine integration, storage, network protocol, client rendering and lighting, plus the Phase 10 implementation checklist.
+- Repository inspection confirmed that the three realm providers still inherit WorldProviderSurface and the realm generator remains a legacy IWorldGenerator surface/population pass. The current implementation does not generate a complete 3D terrain volume.
+- CubicChunks remains mandatory in Forge metadata and mcmod.info. It has deliberately not been removed.
+- The new coordinate/registry classes are a foundation only. No replacement chunk storage, persistence codec, custom lighting, tall chunk network protocol, renderer transformation or runtime height support is claimed.
+- No build or runtime checks have been run for this package. Consolidated validation remains deferred until the first substantial storage/lifecycle implementation package is complete.
