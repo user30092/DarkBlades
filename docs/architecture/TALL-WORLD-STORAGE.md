@@ -10,7 +10,7 @@ The three DarkBlades realms use Y=0..383, with 24 logical 16³ sections. Logical
 
 `TallChunkStorage` owns a fixed 24-slot array of vanilla `ExtendedBlockStorage` objects. Sections are allocated lazily on the first non-air write. Empty allocated sections are retained because their light arrays may still contain data until a future relighting pass reconciles them. It validates chunk-local X/Z, dimension identity and world Y. The adapter exposes block get/set, section access, a defensive array copy and allocation count.
 
-`TallChunkCapabilityEvents` attaches `TallChunkData` to chunks in dimensions 71–73 using Forge's `AttachCapabilitiesEvent<Chunk>`. The capability provider serializes the versioned payload through Forge's chunk capability NBT lifecycle, and mutations notify the owning chunk's dirty state. This is a parallel 24-section layer: vanilla `Chunk.getBlockState/setBlockState`, its own 16-section array, height map, TileEntity lifecycle, entity persistence and light propagation are not replaced. It does not make blocks above Y=255 playable by itself.
+`TallChunkCapabilityEvents` attaches `TallChunkData` to chunks in dimensions 71–73 using Forge's `AttachCapabilitiesEvent<Chunk>`. The capability provider serializes the versioned payload through Forge's chunk capability NBT lifecycle, and mutations notify the owning chunk's dirty state. The 24-section capability remains parallel to vanilla Chunk's own 16-entry block array; the engine does not replace the global vanilla storage array because doing so would also affect Anvil serialization and vanilla packet formats. Dimension-gated Mixins route the principal Chunk block reads/writes, height/precipitation queries, light reads, section emptiness and selected World/ChunkCache paths into the capability. WorldServer random block ticks receive the capability's 24-slot section view. Chunk entity-section buckets are expanded to 24 for tall dimensions. These are targeted facade integrations, not proof that every vanilla internal path has been migrated.
 
 ## Additional implemented data structures
 
@@ -21,7 +21,7 @@ The three DarkBlades realms use Y=0..383, with 24 logical 16³ sections. Logical
 - `TallChunkPos`: checked world/chunk-local X/Z conversion helper.
 - `TallChunkStorage`: block-light and skylight nibble access, geometric column-height rescanning, validated section restoration and occupancy-mask generation.
 
-`TallWorldAccess` exposes explicit get/set methods for opted-in systems, and `TallBlockAccess` adapts the logical layer to `IBlockAccess` for future renderer integrations. `TallWorldAccess` currently rejects TileEntity blocks rather than silently losing their data. `TallChunkCapabilityEvents` sends a full custom snapshot when a player begins watching a tall chunk; block-state changes made through `TallWorldAccess` are sent as server-authoritative deltas.
+`TallWorldAccess` exposes explicit get/set methods for opted-in systems, and `TallBlockAccess` adapts the logical layer to `IBlockAccess`. Tall block mutations route through World/Chunk hooks; the current bridge creates/removes TileEntities through vanilla World and Chunk maps, while the adapter now exposes their lookup above Y=255 as well. This lifecycle is still awaiting live server/client validation, including unload/reload and ticking. `TallChunkCapabilityEvents` sends a full custom snapshot when a player begins watching a tall chunk; block-state changes are sent as server-authoritative revisioned deltas.
 
 These are an auxiliary capability storage and access path, not a replacement for vanilla chunk sections, physics, lighting, or rendering.
 
@@ -60,4 +60,4 @@ No automatic conversion is allowed for unknown CubicChunks or third-party chunk 
 
 ## Outstanding implementation
 
-The logical section serializer and Forge Chunk capability persistence path are implemented. The capability is attached to the owning chunk and participates in its NBT lifecycle. Migration tooling, TileEntity lifecycle bridge, entity persistence audit and automated corruption/round-trip tests remain outstanding.
+The logical section serializer and Forge Chunk capability persistence path are implemented. The capability is attached to the owning chunk and participates in its NBT lifecycle. Migration tooling, full entity persistence audit and runtime validation of the TileEntity lifecycle remain outstanding. Unit tests cover coordinate bounds, section layout, revisions, persistence round trips, section iteration and light math; they must still be supplemented by live client/server tests.
