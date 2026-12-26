@@ -195,3 +195,11 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Tall block replacement removes/invalidate the previous TileEntity, creates the new one through `Block#createTileEntity`, and installs it through `World#setTileEntity`.
 - Chunk dirty state is set so the vanilla TileEntity position map is included in chunk saves; existing vanilla tick lists and chunk load/unload paths are reused.
 - This is not yet a completed TileEntity milestone: verify NBT ordering at high Y, server/client synchronization, unload/reload, invalidation and ticking in a live Forge runtime.
+
+
+### 10.16 — Chunk lifecycle and server tick migration
+- Moved 24-entry Chunk entity-section expansion into `TallChunkStorageMixin`.
+- Moved Chunk vanilla relight suppression and tall light-population scheduling into Mixin injections.
+- Added `TallWorldServerTickMixin` to route vanilla random block ticking through the 24-section TallChunkData view.
+- Removed Chunk and WorldServer from the legacy ASM transformer. The transformer now targets only ChunkCache, ViewFrustum and RenderGlobal.
+- No build or runtime tests have been run; constructor shadowing, redirect matching and random-tick behaviour remain acceptance-test items.
