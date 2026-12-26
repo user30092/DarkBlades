@@ -9,7 +9,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertNotNull;
@@ -24,7 +23,7 @@ public class DarkContentResourceTest {
             "dark_alloy_helmet", "dark_alloy_leggings", "dark_forge", "darkforge_blade",
             "darkstone_bricks", "forgotten_gate", "froststone_bricks", "froststone_tiles",
             "heavy_cleaver", "oathbreaker", "peat_bricks", "ruin_brick_mossy",
-            "rusted_sword", "scavenger_knife", "ward_charm", "rootbound_fiber", "rootbound_shaft", "rootbound_pickaxe",
+            "rusted_sword", "scavenger_knife", "ward_charm", "rootbound_planks", "rootbound_fiber", "rootbound_shaft", "rootbound_pickaxe",
                 "rootbound_axe", "rootbound_shovel"
     };
 
@@ -53,7 +52,7 @@ public class DarkContentResourceTest {
                 "gloom_shard", "dark_alloy", "ancient_seal", "ward_charm",
                 "cleansing_tonic", "ashen_ore_chunk", "scavenger_knife",
                 "rusted_sword", "heavy_cleaver", "darkforge_blade", "oathbreaker",
-                "rootbound_pickaxe", "rootbound_axe", "rootbound_shovel",
+                "rootbound_fiber", "rootbound_shaft", "rootbound_pickaxe", "rootbound_axe", "rootbound_shovel",
                 "dark_alloy_helmet", "dark_alloy_chestplate", "dark_alloy_leggings", "dark_alloy_boots"
         };
         for (String item : items) {
