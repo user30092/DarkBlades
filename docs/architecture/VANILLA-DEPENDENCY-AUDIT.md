@@ -22,7 +22,7 @@
 - NPC contracts/trades no longer require vanilla bread, rotten flesh, or iron ingots.
 - Core weapon, Dark Forge, Scavenger Knife, and Cleansing Tonic recipes now use DarkBlades resources rather than vanilla sticks, iron, diamonds, flint, furnace, ghast tear, or golden carrot.
 - All current authored chest loot tables use DarkBlades items/blocks; the loot-table JSON files were rewritten with the new catalogue.
-- Vanilla chest loot entries have been replaced with DarkBlades materials, relics, food, and equipment. The remaining loot tables should be re-audited whenever new structures are added.
+- Vanilla chest loot entries have been replaced with DarkBlades materials, relics, food, and equipment. The seven current authored chest loot tables are covered by a resource validation test; re-audit whenever new structures/loot tables are added.
 - Vanilla item textures used by authored item models (e.g. stone sword, nether star, iron ingot).
 - Armor material currently uses the vanilla iron armor texture suffix and vanilla equip sound.
 - Weapon tiers previously reused vanilla wood/stone/iron/diamond ToolMaterial values; these have now been replaced by five authored DarkBlades ToolMaterial tiers. ItemSword remains only as the underlying combat/item mechanic.
@@ -62,3 +62,5 @@
 - The nine authored biome/realm definitions now use DarkBlades top/filler block states; surface transition, regional ground cover, and Forgotten Plains road generators write the authored block palette rather than vanilla dirt/grass/gravel/clay.
 
 - Generated hamlets now use DarkBlades stone foundations, ruin-brick walls, ancient-stone pillars and ashstone roofs; their chest/torch/glass-pane utility blocks remain vanilla mechanics. Marsh bridges now use Marshstone decks and Ancient Stone Brick rails.
+
+- The 23 current recipe JSON files and seven current chest loot JSON files are now covered by `DarkContentResourceTest`, which validates JSON structure and rejects vanilla item IDs in authored recipes/loot.
