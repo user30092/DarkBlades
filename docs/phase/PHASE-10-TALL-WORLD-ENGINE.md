@@ -32,6 +32,8 @@ Status: coordinate, logical storage, palette serialization and height-map founda
 - [x] Implement registry-name/property palette codec with fixed-size block-index and light arrays plus CRC32 integrity check.
 - [x] Implement transactional decode, missing-registry rejection and height-map consistency validation.
 - [ ] Attach the logical payload to vanilla Anvil chunk save/load lifecycle.
+- [ ] Clear the repository-wide Java 8 / stable_39 compile blockers before declaring the Phase 10 package validated.
+
 - [ ] Integrate get/set block, height map, TileEntity, biome and dirty lifecycle.
 - [ ] Implement chunk provider and generation primer.
 - [ ] Preserve all vanilla dimension behavior.
