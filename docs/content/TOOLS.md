@@ -23,3 +23,12 @@
 - `rootbound_pickaxe`, `rootbound_axe`, `rootbound_shovel`: authored 3×3 patterns using only DarkBlades materials.
 
 All six recipes use DarkBlades registry IDs only. The standard Minecraft crafting grid remains the retained interaction mechanic.
+
+
+## Ashen second tier
+- Material: `DARK_ASHEN`.
+- Harvest level: 2, durability: 350, efficiency: 4.0, enchantability: 10.
+- Repair material: `dark:ashen_ore_chunk`.
+- Items: Ashen Pickaxe, Ashen Axe, Ashen Shovel.
+- Crafted from Ashen Ore Chunks and Rootbound Shafts.
+- This tier is required for Frost Crystal Ore and Gloom Ore; the Rootbound tier is deliberately limited to Ashen Ore.
