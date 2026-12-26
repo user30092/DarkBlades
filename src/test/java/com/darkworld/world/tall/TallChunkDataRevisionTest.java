@@ -33,6 +33,26 @@ public class TallChunkDataRevisionTest {
         }
     }
 
+    @Test public void clientPredictionDoesNotAdvanceAuthoritativeRevision() {
+        TallChunkData data = new TallChunkData(DarkDimensions.ABYSS_ID, true);
+        data.setPredictedBlockState(1, 300, 1, Blocks.STONE.getDefaultState());
+        assertEquals(0L, data.getRevision());
+        assertEquals(Blocks.STONE.getDefaultState(), data.getBlockState(1, 300, 1));
+
+        // The server confirms the predicted state. The state is unchanged,
+        // but the authoritative revision still has to advance.
+        data.applyBlockState(1, 300, 1, Blocks.STONE.getDefaultState(), 1L);
+        assertEquals(1L, data.getRevision());
+    }
+
+    @Test public void authoritativeDeltaReplacesIncorrectClientPrediction() {
+        TallChunkData data = new TallChunkData(DarkDimensions.ABYSS_ID, true);
+        data.setPredictedBlockState(1, 300, 1, Blocks.DIRT.getDefaultState());
+        data.applyBlockState(1, 300, 1, Blocks.STONE.getDefaultState(), 1L);
+        assertEquals(1L, data.getRevision());
+        assertEquals(Blocks.STONE.getDefaultState(), data.getBlockState(1, 300, 1));
+    }
+
     @Test public void highestSectionHeightTracksPlacementAndRemoval() {
         TallChunkData data = new TallChunkData(DarkDimensions.ABYSS_ID, true);
         assertEquals(0, data.getHeightMap().getHeight(4, 7));
