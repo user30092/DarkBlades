@@ -1,6 +1,6 @@
 # Tall World Rendering
 
-Status: design plus a read-only `TallBlockAccess` adapter; no custom renderer or ViewFrustum patch is implemented yet.
+Status: vanilla render pipeline is now extended in source through client Mixins; actual mesh compilation and runtime rendering remain unverified.
 
 ## Vanilla 1.12.2 surface
 
@@ -9,10 +9,10 @@ Forge Javadocs expose ViewFrustum(World, renderDistanceChunks, RenderGlobal, IRe
 ## Planned integration
 
 - Keep all client references under a client-only package and load them only from the client proxy.
-- Build vertical render-section indexing for 24 logical sections in dimensions 71–73 while preserving vanilla enumeration elsewhere.
+- TallViewFrustumMixin changes vanilla countChunksY from 16 to 24 only in dimensions 71–73; vanilla's existing RenderChunk allocation, indexing and update loops then use the expanded count.
 - Recalculate section origin and index using shared TallWorldHeight conversions.
 - Mark only affected sections dirty on block, neighbor and light changes.
-- Ensure TileEntity render bounds and dispatcher visibility use the same vertical world bounds.
+- TallRenderGlobalMixin changes the fixed vertical render bound to the active dimension's build height. TileEntity render bounds and dispatcher visibility still need validation.
 - Preserve frustum culling; do not force-render every section.
 - On dimension change, rebuild the tall frustum and release old render resources.
 
