@@ -122,6 +122,9 @@ public final class TallChunkData {
 
         TallHeightMap decodedHeightMap = new TallHeightMap();
         decodedHeightMap.readFromNBT(root);
+        if (!root.hasKey("Sections", 9)) {
+            throw new IllegalArgumentException("Missing tall chunk section list");
+        }
         NBTTagList sectionList = root.getTagList("Sections", 10);
         if (sectionList.tagCount() > TallWorldConstants.SECTION_COUNT) {
             throw new IllegalArgumentException("Too many sections in tall chunk payload");
@@ -142,6 +145,19 @@ public final class TallChunkData {
             seen[sectionIndex] = true;
             decodedSections[sectionIndex] = TallChunkSectionCodec.decode(
                 encodedSection, sectionIndex, storage.hasSkyLight());
+        }
+
+        TallChunkStorage validatedStorage = new TallChunkStorage(dimensionId, storage.hasSkyLight());
+        validatedStorage.replaceSections(decodedSections);
+        for (int z = 0; z < 16; z++) {
+            for (int x = 0; x < 16; x++) {
+                int storedHeight = decodedHeightMap.getHeight(x, z);
+                int calculatedHeight = validatedStorage.recalculateColumnHeight(x, z);
+                if (storedHeight != calculatedHeight) {
+                    throw new IllegalArgumentException("Height-map mismatch at local column "
+                        + x + "," + z + ": stored " + storedHeight + ", calculated " + calculatedHeight);
+                }
+            }
         }
 
         storage.replaceSections(decodedSections);
