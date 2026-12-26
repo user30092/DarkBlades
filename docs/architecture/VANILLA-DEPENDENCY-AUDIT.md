@@ -64,3 +64,8 @@
 - Generated hamlets now use DarkBlades stone foundations, ruin-brick walls, ancient-stone pillars and ashstone roofs; their chest/torch/glass-pane utility blocks remain vanilla mechanics. Marsh bridges now use Marshstone decks and Ancient Stone Brick rails.
 
 - The 23 current recipe JSON files and seven current chest loot JSON files are now covered by `DarkContentResourceTest`, which validates JSON structure and rejects vanilla item IDs in authored recipes/loot.
+
+## Validation
+- Automated resource tests parse the current 23 recipe JSON files and seven chest loot tables and reject vanilla item IDs in authored ingredients/loot.
+- Forge CI run 52010417080 passed the 1.12.2 build/test matrix on 14.23.5.2768, 14.23.5.2847 and 14.23.5.2859.
+- This does not replace runtime validation of fresh world generation, structure placement, model rendering, food use, NPC transactions or multiplayer.
