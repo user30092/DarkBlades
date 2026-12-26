@@ -40,7 +40,8 @@
 ### 11.4 Progression decoupling
 - [x] Replace vanilla food and iron dependencies in NPC trades/quests with authored items/materials.
 - [x] Replace vanilla ingredients in core DarkBlades equipment/consumable recipes and current authored chest loot with DarkBlades resources.
-- [ ] Audit every recipe and every future loot table for accidental vanilla-content dependencies.
+- [x] Audit all 23 current recipes and seven current chest loot tables for vanilla item dependencies; add automated regression tests.
+- [ ] Keep the audit current as new recipes and loot tables are introduced.
 - [ ] Add authored early-game gathering, food, processing, and tool progression.
 - [ ] Audit mob drops and loot tables for vanilla progression dependencies.
 - [ ] Ensure the critical progression path can be completed without unrelated vanilla resources.
