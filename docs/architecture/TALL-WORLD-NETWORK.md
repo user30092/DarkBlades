@@ -1,6 +1,6 @@
 # Tall World Network
 
-Status: initial custom chunk snapshot and block-state delta packets registered; handshake, section/light/TileEntity deltas and revision ordering remain outstanding.
+Status: custom full-chunk snapshots, revisioned block-state deltas, resync requests and TileEntity NBT in snapshots/deltas are implemented in source. Protocol handshake and standalone light/section update messages remain outstanding; live multiplayer validation is pending.
 
 ## Requirements
 
@@ -20,7 +20,7 @@ A dedicated message contains chunk X/Z, dimension ID, payload version, a 24-bit 
 
 ## Updates
 
-A full chunk snapshot is sent on `ChunkWatchEvent.Watch`. `TallWorldAccess` sends server-authoritative block-state deltas to players tracking the affected area. Separate section refresh, light updates and TileEntity updates remain planned. Chunk unload/dimension change invalidates pending updates for the old dimension. Sequence numbers or revision counters prevent stale queued data from overwriting newer section state.
+A full chunk snapshot is sent on `ChunkWatchEvent.Watch`, including TileEntity NBT for the chunk's tall range. Server-authoritative block-state deltas carry the resulting chunk revision and the affected TileEntity NBT; clients accept only the next contiguous revision and request a full snapshot after a gap. Standalone section refresh and light-update messages remain planned. Dimension identity and player proximity are checked for resync requests.
 
 ## Forge 1.12.2 integration
 
@@ -28,7 +28,7 @@ The vanilla chunk packet and client handler have a fixed section-mask/data contr
 
 ## Security and robustness
 
-Reject malformed coordinates, unknown dimensions, duplicate section indices, truncated payloads, oversized lengths and mismatched protocol versions. Never trust a client-provided block state as authoritative. The current packets do not negotiate a protocol version and do not yet synchronize standalone light or TileEntity changes. A full dimension handshake and packet-size hardening remain required.
+Reject malformed coordinates, unknown dimensions, duplicate section indices, truncated payloads, oversized lengths and mismatched protocol versions. Never trust a client-provided block state as authoritative. The current packets do not negotiate a protocol version and do not yet synchronize standalone light changes. A full dimension handshake, stricter packet-size limits and live multiplayer validation remain required.
 
 
 ## TileEntity synchronization extension
