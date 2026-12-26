@@ -39,7 +39,7 @@ public final class TallWorldAccess {
     public static int getCombinedLight(World world, BlockPos pos, int minimumBlockLight) {
         requirePosition(world, pos);
         TallChunkData data = getChunkData(world, pos.getX(), pos.getZ());
-        int block = Math.max(minimumBlockLight,
+        int block = Math.max(Math.max(0, Math.min(15, minimumBlockLight)),
             data.getBlockLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15));
         int sky = data.getSkyLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15);
         return (sky << 20) | (block << 4);
