@@ -71,7 +71,7 @@ public final class TallWorldAccess {
         if (!previous.equals(state)) {
             TallLightingEvents.scheduleWithNeighbors(world, pos.getX() >> 4, pos.getZ() >> 4);
             world.notifyBlockUpdate(pos, previous, state, 3);
-            NetworkHandler.sendTallBlockUpdate(world, pos, state);
+            NetworkHandler.sendTallBlockUpdate(world, pos, state, data.getRevision());
         }
         return previous;
     }
