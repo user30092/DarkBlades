@@ -71,3 +71,6 @@ No GitHub Actions, Gradle build, client launch or server launch has been run for
 - [ ] Verify TileEntity creation/removal does not duplicate entries in loadedTileEntityList and that unload/reload restores exactly one live instance.
 
 These checks have not been run. No GitHub Actions or local Gradle build was started during this implementation pass.
+
+
+- [ ] During a full tall chunk resync, verify stale high-Y client TileEntities receive onChunkUnload/invalidate and are removed from chunk/world tick lists before snapshot TileEntities are recreated.
