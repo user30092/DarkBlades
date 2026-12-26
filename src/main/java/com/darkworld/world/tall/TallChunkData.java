@@ -1,6 +1,8 @@
 package com.darkworld.world.tall;
 
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.block.material.Material;
 
 /**
  * Per-chunk metadata owned by the native tall-world pipeline.
@@ -26,6 +28,48 @@ public final class TallChunkData {
     public int getDimensionId() { return dimensionId; }
     public TallChunkStorage getStorage() { return storage; }
     public TallHeightMap getHeightMap() { return heightMap; }
+
+    public IBlockState getBlockState(int localX, int y, int localZ) {
+        return storage.getBlockState(localX, y, localZ);
+    }
+
+    /**
+     * Mutates logical storage and keeps the column's exclusive top-Y value
+     * synchronized. TileEntity lifecycle and world neighbor notifications
+     * remain the responsibility of the future Chunk bridge.
+     */
+    public IBlockState setBlockState(int localX, int y, int localZ, IBlockState state) {
+        IBlockState previous = storage.setBlockState(localX, y, localZ, state);
+        if (previous.equals(state)) return previous;
+
+        int oldHeight = heightMap.getHeight(localX, localZ);
+        if (state.getMaterial() != Material.AIR) {
+            if (y + 1 > oldHeight) heightMap.setHeight(localX, localZ, y + 1);
+        } else if (previous.getMaterial() != Material.AIR && y + 1 >= oldHeight) {
+            heightMap.setHeight(localX, localZ, storage.recalculateColumnHeight(localX, localZ));
+        }
+        dirty = true;
+        return previous;
+    }
+
+    public int getBlockLight(int localX, int y, int localZ) {
+        return storage.getBlockLight(localX, y, localZ);
+    }
+
+    public void setBlockLight(int localX, int y, int localZ, int value) {
+        storage.setBlockLight(localX, y, localZ, value);
+        dirty = true;
+    }
+
+    public int getSkyLight(int localX, int y, int localZ) {
+        return storage.getSkyLight(localX, y, localZ);
+    }
+
+    public void setSkyLight(int localX, int y, int localZ, int value) {
+        storage.setSkyLight(localX, y, localZ, value);
+        dirty = true;
+    }
+
     public boolean isDirty() { return dirty; }
     public void markDirty() { dirty = true; }
     public void markClean() { dirty = false; }
