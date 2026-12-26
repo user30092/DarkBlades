@@ -51,6 +51,8 @@ public class PlayerData {
     public void setQuestState(String questId, int state) {
         if (isValidProgressKey(questId)) questStates.setInteger(questId, Math.max(0, Math.min(3, state)));
     }
+    public boolean getStoryFlag(String flag) { return isValidProgressKey(flag) && storyFlags.getBoolean(flag); }
+    public void setStoryFlag(String flag, boolean value) { if (isValidProgressKey(flag)) storyFlags.setBoolean(flag, value); }
 
     /** One donation per faction per in-game day; permits reconciliation even at hostile standing. */
     public boolean tryRecordFactionDonation(DarkFaction faction, long worldDay) {
@@ -170,7 +172,8 @@ public class PlayerData {
         tag.setInteger("Level", level); tag.setInteger("Experience", experience);
         tag.setInteger("SkillPoints", skillPoints);
         tag.setTag("FactionReputation", factionReputation.copy());
-        tag.setTag("QuestStates", questStates.copy());\n        tag.setTag("StoryFlags", storyFlags.copy());
+        tag.setTag("QuestStates", questStates.copy());
+        tag.setTag("StoryFlags", storyFlags.copy());\n        tag.setTag("StoryFlags", storyFlags.copy());
         tag.setLong("DonationDay", donationDay);
         tag.setInteger("DonationFactionMask", donationFactionMask);
         return tag;
@@ -195,6 +198,12 @@ public class PlayerData {
             mana = (float) clamp(tag.getFloat("Mana"), 0.0D, getMaxMana());
         }
         if (version >= 3) setThermalStress(tag.getFloat("ThermalStress"));
+        if (version >= 7 && tag.hasKey("StoryFlags", 10)) {
+            NBTTagCompound savedFlags = tag.getCompoundTag("StoryFlags");
+            for (String key : savedFlags.getKeySet()) {
+                if (isValidProgressKey(key)) storyFlags.setBoolean(key, savedFlags.getBoolean(key));
+            }
+        }
         if (version >= 6) {
             donationDay = tag.getLong("DonationDay");
             donationFactionMask = tag.getInteger("DonationFactionMask");
@@ -224,7 +233,8 @@ public class PlayerData {
         factionReputation.removeTag("last_humans");
         factionReputation.removeTag("void_cult");
         factionReputation.removeTag("ancient_guardians");
-        for (String key : questStates.getKeySet().toArray(new String[0])) questStates.removeTag(key);\n        for (String key : storyFlags.getKeySet().toArray(new String[0])) storyFlags.removeTag(key);
+        for (String key : questStates.getKeySet().toArray(new String[0])) questStates.removeTag(key);
+        for (String key : storyFlags.getKeySet().toArray(new String[0])) storyFlags.removeTag(key);\n        for (String key : storyFlags.getKeySet().toArray(new String[0])) storyFlags.removeTag(key);
         donationDay = Long.MIN_VALUE;
         donationFactionMask = 0;
     }
