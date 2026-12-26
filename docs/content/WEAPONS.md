@@ -1,6 +1,6 @@
 # Оружие
 
-Оружие регистрируется в DarkWeaponItems. Все четыре предмета — ItemDarkWeapon, наследник ItemSword; вкладка CreativeTabs.COMBAT.
+Оружие регистрируется в DarkWeaponItems. Все четыре предмета — ItemDarkWeapon, наследник ItemSword; собственная вкладка DarkBlades.
 
 | Registry ID | Материал-основа | Stamina за атаку | Recovery (ticks) | Guard efficiency |
 |---|---:|---:|---:|---:|
