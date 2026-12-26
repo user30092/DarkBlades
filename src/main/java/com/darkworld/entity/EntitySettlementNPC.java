@@ -367,13 +367,13 @@ public class EntitySettlementNPC extends EntityCreature {
     }
 
     @Override
-    protected void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound compound) {
+    public void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound compound) {
         super.readEntityFromNBT(compound);
         setProfession(SettlementProfession.byId(compound.getInteger("DarkProfession")));
     }
 
     @Override
-    protected void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound compound) {
+    public void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound compound) {
         super.writeEntityToNBT(compound);
         compound.setInteger("DarkProfession", profession.getId());
     }
