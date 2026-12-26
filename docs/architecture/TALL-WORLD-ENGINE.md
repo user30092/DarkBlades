@@ -1,6 +1,6 @@
 # DarkBlades Tall World Engine
 
-Status: architecture and vertical-coordinate foundation only; not yet a playable height extension.
+Status: source-level vanilla integration is implemented through Mixin; not yet runtime-validated or a playable height extension.
 Target: Minecraft 1.12.2, Forge 14.23.5.2859, Java 8, Gradle 5.6.4, ForgeGradle 3.x.
 
 ## Goals and invariants
@@ -37,13 +37,13 @@ Forge ChunkDataEvent.Load and ChunkDataEvent.Save expose the chunk NBTTagCompoun
 
 ### Coremod entry point
 
-Forge 1.12.2 exposes IFMLLoadingPlugin with getASMTransformerClass(), optional setup/mod-container/AT hooks and injectData(). Each transformer must validate target class, method descriptor and expected instruction pattern before modifying bytecode. The repository currently has no coremod bootstrap or transformer; do not advertise a transform as active until the JAR manifest and development launch path both load it.
+Forge 1.12.2 exposes IFMLLoadingPlugin. DarkBladesLoadingPlugin now bootstraps embedded SpongePowered Mixin 0.8.5 and registers darkblades.mixins.json. The legacy ASM transformer has been removed. Mixin AP/refmap packaging and actual client/server injection application remain unverified.
 
 ## Proposed architecture
 
 1. Coordinate contract in world.tall: constants, dimension registry and checked conversion helpers. Implemented in this foundation package.
 2. Chunk storage adapter: 24 logical sections with block and section-local light access, height-map metadata, validated section restoration and dirty tracking. Implemented as a Forge Chunk capability; it remains parallel to vanilla Chunk storage.
-3. Chunk lifecycle bridge: capability attachment, NBT persistence, explicit tall access API and watch/delta synchronization are implemented. Instrument the smallest necessary set of vanilla Chunk, ChunkProvider and World methods next. Preserve vanilla paths outside IDs 71–73.
+3. Chunk lifecycle bridge: capability attachment, NBT persistence, explicit tall access API and watch/delta synchronization are implemented. Mixin routes the principal World, Chunk and ChunkCache access paths through the tall capability. Preserve vanilla paths outside IDs 71–73.
 4. Save format: versioned per-chunk compound under a namespaced key; checksums and fail-closed validation. Preserve original vanilla NBT untouched.
 5. Network: custom dimension handshake and chunk-section payloads with strict bounds, dimension identity, version and length validation.
 6. Lighting: vertical light storage and propagation queue, including cross-section and cross-chunk edges.
@@ -52,7 +52,7 @@ Forge 1.12.2 exposes IFMLLoadingPlugin with getASMTransformerClass(), optional s
 9. Dimension rollout: enable one test dimension first, then all three after save/network/light/render coverage.
 10. Dependency retirement: completed at the metadata level by user decision; native-engine completeness and runtime acceptance remain outstanding.
 
-## Candidate vanilla touch points (verify bytecode before transforms)
+## Vanilla integration touch points (Mixin targets; runtime descriptors still require validation)
 
 - net.minecraft.world.chunk.Chunk: storage array, block access, height map, skylight propagation, light lookup, serialization and packet read/write.
 - net.minecraft.world.World and WorldServer: bounds, block/light access, height and scheduled updates.
@@ -62,9 +62,9 @@ Forge 1.12.2 exposes IFMLLoadingPlugin with getASMTransformerClass(), optional s
 - net.minecraft.client.renderer.ViewFrustum, RenderGlobal and RenderChunk: vertical render-section count and culling. Client-only.
 - Entity collision uses world block queries and bounding boxes, but spawn/height/precipitation queries and tracking need a separate fixed-height audit.
 
-The tall storage layer now includes `TallChunkStorage`, `TallChunkData`, `TallHeightMap`, `TallChunkPos`, `TallSectionMask`, `TallChunkSectionCodec`, `TallChunkCapability`, `TallWorldAccess` and `TallBlockAccess`. The capability is attached to Forge Chunk instances in dimensions 71–73 and participates in the chunk capability NBT lifecycle. A deterministic `TallTerrainGenerator` fills the native layer across Y=0..383. Custom full-chunk snapshots and block-state deltas are registered. This remains a parallel storage layer: vanilla Chunk's own section array, block access, lighting, physics and renderer still use the vanilla path.
+The tall storage layer now includes `TallChunkStorage`, `TallChunkData`, `TallHeightMap`, `TallChunkPos`, `TallSectionMask`, `TallChunkSectionCodec`, `TallChunkCapability`, `TallWorldAccess` and `TallBlockAccess`. The capability is attached to Forge Chunk instances in dimensions 71–73 and participates in the chunk capability NBT lifecycle. A deterministic TallTerrainGenerator fills the native layer across Y=0..383. Custom full-chunk snapshots and block-state deltas are registered. TallChunkData remains parallel to vanilla Chunk's 16-entry block section array, but Mixin now routes World/Chunk/ChunkCache block and light facade calls, server random ticks and client render-section indexing to the 24-section model. Full lighting, TileEntity, entity and packet integration still require runtime validation.
 
-This list is an investigation queue, not a claim that every class must be transformed. Prefer API integration where sufficient and a small set of explicit transformers where necessary.
+This list is an integration audit, not a claim that every class must be modified. Prefer vanilla APIs where sufficient and narrowly scoped, dimension-gated Mixins for unavoidable fixed-height assumptions.
 
 ## Compatibility and failure policy
 
