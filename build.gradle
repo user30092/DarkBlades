@@ -90,6 +90,10 @@ jar {
     from {
         configurations.mixinRuntime.collect { zipTree(it) }
     }
+    // SpecialSource (used by Forge 1.12.2 reobfuscation) bundles an older
+    // ASM reader which cannot parse Java 16+ multi-release classes. They are
+    // never selected by the Java 8 runtime targeted by this mod.
+    exclude 'META-INF/versions/**', 'module-info.class'
     exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
     manifest {
         attributes(
