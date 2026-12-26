@@ -64,6 +64,18 @@ public final class TallWorldTransformer implements IClassTransformer {
                 injectIntOverride(method, new int[] {0, 1}, "checkLightFor",
                     "(Lnet/minecraft/world/World;L" + SKY + ";L" + POS + ";)I");
                 changed = true;
+            } else if ("getLight".equals(mapped) && desc.equals("(L" + POS + ";)I")) {
+                injectIntOverride(method, new int[] {0}, "getLight",
+                    "(Lnet/minecraft/world/World;L" + POS + ";)I");
+                changed = true;
+            } else if ("getLight".equals(mapped) && desc.equals("(L" + POS + ";Z)I")) {
+                injectIntOverride(method, new int[] {0, 1}, "getLightWithNeighbors",
+                    "(Lnet/minecraft/world/World;L" + POS + ";Z)I");
+                changed = true;
+            } else if ("canSeeSky".equals(mapped) && desc.equals("(L" + POS + ";)Z")) {
+                injectIntOverride(method, new int[] {0}, "canSeeSky",
+                    "(Lnet/minecraft/world/World;L" + POS + ";)I");
+                changed = true;
             } else if ("getLightFor".equals(mapped) && desc.equals("(L" + SKY + ";L" + POS + ";)I")) {
                 injectIntOverride(method, new int[] {0, 1}, "getLightFor",
                     "(Lnet/minecraft/world/World;L" + SKY + ";L" + POS + ";)I");
@@ -100,6 +112,18 @@ public final class TallWorldTransformer implements IClassTransformer {
             } else if ("getHeightValue".equals(mapped) && desc.equals("(II)I")) {
                 injectIntOverride(method, new int[] {0, 1}, "getHeightValue",
                     "(Lnet/minecraft/world/chunk/Chunk;II)I");
+                changed = true;
+            } else if ("getLightSubtracted".equals(mapped) && desc.equals("(L" + POS + ";I)I")) {
+                injectIntOverride(method, new int[] {0, 1}, "getChunkLightSubtracted",
+                    "(Lnet/minecraft/world/chunk/Chunk;L" + POS + ";I)I");
+                changed = true;
+            } else if ("canSeeSky".equals(mapped) && desc.equals("(L" + POS + ";)Z")) {
+                injectIntOverride(method, new int[] {0}, "canChunkSeeSky",
+                    "(Lnet/minecraft/world/chunk/Chunk;L" + POS + ";)I");
+                changed = true;
+            } else if ("getTopFilledSegment".equals(mapped) && desc.equals("()I")) {
+                injectIntOverride(method, new int[] {}, "getTopFilledSegment",
+                    "(Lnet/minecraft/world/chunk/Chunk;)I");
                 changed = true;
             } else if ("getLightFor".equals(mapped) && desc.equals("(L" + SKY + ";L" + POS + ";)I")) {
                 injectIntOverride(method, new int[] {0, 1}, "getChunkLightFor",
