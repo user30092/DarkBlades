@@ -22,6 +22,7 @@ public final class BlockDarkGate extends Block {
         setResistance(20.0F);
         setHarvestLevel("pickaxe", 2);
         setCreativeTab(net.minecraft.creativetab.CreativeTabs.DECORATIONS);
+        setCreativeTab(net.minecraft.creativetab.CreativeTabs.DECORATIONS);
     }
 
     @Override
