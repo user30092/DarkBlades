@@ -25,6 +25,7 @@ public final class DarkWorldGeneration {
         GameRegistry.registerWorldGenerator(new DarkBridgeWorldGenerator(), 80);
         GameRegistry.registerWorldGenerator(new DarkFortressWorldGenerator(), 90);
         GameRegistry.registerWorldGenerator(new DarkTrialGroundWorldGenerator(), 100);
+        GameRegistry.registerWorldGenerator(new DarkRealmWorldGenerator(), 110);
         registered = true;
     }
 }
