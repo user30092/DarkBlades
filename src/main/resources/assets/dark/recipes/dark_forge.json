@@ -1,1 +1,10 @@
-{"type":"minecraft:crafting_shaped","pattern":["IFI","CBC","III"],"key":{"I":{"item":"minecraft:iron_ingot"},"F":{"item":"dark:frost_crystal"},"C":{"item":"dark:darkstone"},"B":{"item":"minecraft:furnace"}},"result":{"item":"dark:dark_forge"}}
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["DFD", "DAD", "DDD"],
+  "key": {
+    "D": { "item": "dark:darkstone" },
+    "F": { "item": "dark:frost_crystal" },
+    "A": { "item": "dark:dark_alloy" }
+  },
+  "result": { "item": "dark:dark_forge" }
+}
