@@ -1,0 +1,118 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        // Forge 1.12.2 releases before the UserDev3 transition publish
+        // the UserDev2 layout consumed by ForgeGradle 2.3.
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+
+version = project.mod_version
+group = 'com.darkworld'
+archivesBaseName = 'DarkBlades'
+
+sourceCompatibility = targetCompatibility = '1.8'
+
+minecraft {
+    version = "${project.minecraft_version}-${project.forge_version}"
+    runDir = 'run'
+    mappings = 'stable_39'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
+
+test {
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+        showCauses true
+        showStackTraces true
+    }
+}
+
+processResources {
+    dependsOn compileJava
+    inputs.property 'version', project.version
+    inputs.property 'mcversion', project.minecraft_version
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        expand 'version': project.version, 'mcversion': project.minecraft_version
+    }
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+    }
+}
+
+jar {
+    manifest {
+        attributes(
+            'Specification-Title': 'DarkBlades',
+            'Specification-Vendor': 'user30092',
+            'Specification-Version': '1',
+            'Implementation-Title': project.name,
+            'Implementation-Version': project.version,
+            'Implementation-Vendor': 'user30092',
+            'FMLCorePlugin': 'com.darkworld.coremod.DarkBladesLoadingPlugin',
+            'FMLCorePluginContainsFMLMod': 'true'
+        )
+    }
+
+    doLast {
+        java.util.jar.JarFile archive = new java.util.jar.JarFile(archivePath)
+        try {
+            def manifest = archive.manifest
+            if (manifest == null ||
+                manifest.mainAttributes.getValue('FMLCorePlugin') !=
+                    'com.darkworld.coremod.DarkBladesLoadingPlugin') {
+                throw new GradleException('DarkBlades JAR is missing its FML coremod manifest')
+            }
+            if (manifest.mainAttributes.getValue('MixinConfigs') != null) {
+                throw new GradleException('Retired MixinConfigs manifest attribute is present')
+            }
+            if (archive.getEntry('com/darkworld/coremod/darkmixin/DarkMixinTransformer.class') == null) {
+                throw new GradleException('DarkMixin LaunchWrapper transformer is missing from JAR')
+            }
+            archive.entries().each { entry ->
+                String path = entry.name
+                if (path.startsWith('org/spongepowered/asm/') ||
+                    path == 'darkblades.mixins.json' || path == 'darkblades.refmap.json') {
+                    throw new GradleException('Retired Mixin payload found in JAR: ' + path)
+                }
+                if (!entry.directory && path.endsWith('.class')) {
+                    InputStream stream = archive.getInputStream(entry)
+                    byte[] header = new byte[8]
+                    try {
+                        int offset = 0
+                        while (offset < header.length) {
+                            int count = stream.read(header, offset, header.length - offset)
+                            if (count < 0) break
+                            offset += count
+                        }
+                        if (offset == 8) {
+                            int major = ((header[6] & 0xff) << 8) | (header[7] & 0xff)
+                            if (major > 52) {
+                                throw new GradleException('Java 8 target violation: ' + path
+                                    + ' has class-file major ' + major)
+                            }
+                        }
+                    } finally {
+                        stream.close()
+                    }
+                }
+            }
+        } finally {
+            archive.close()
+        }
+    }
+}
