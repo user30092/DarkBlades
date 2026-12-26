@@ -48,7 +48,8 @@ public final class NetworkHandler {
 
     public static void sendTallChunk(EntityPlayerMP player, Chunk chunk, TallChunkData data) {
         if (player == null || chunk == null || data == null) return;
-        NBTTagCompound payload = data.writeToNBT(new NBTTagCompound());
+        NBTTagCompound payload = new NBTTagCompound();
+        data.writeToNBT(payload);
         CHANNEL.sendTo(new TallChunkSyncMessage(data.getDimensionId(), chunk.x, chunk.z, payload), player);
     }
 
