@@ -240,3 +240,7 @@ item.dark.rootbound_pickaxe.name=Корневая кирка
 item.dark.rootbound_axe.name=Корневой топор
 item.dark.rootbound_shovel.name=Корневая лопата
 tile.dark.rootbound_planks.name=Корневые доски
+
+item.dark.ashen_pickaxe.name=Пепельная кирка
+item.dark.ashen_axe.name=Пепельный топор
+item.dark.ashen_shovel.name=Пепельная лопата
