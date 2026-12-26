@@ -1,6 +1,6 @@
 # Tall World Network
 
-Status: protocol design and validated 24-bit section-mask utility implemented; no custom packets are registered yet.
+Status: initial custom chunk snapshot and block-state delta packets registered; handshake, section/light/TileEntity deltas and revision ordering remain outstanding.
 
 ## Requirements
 
@@ -16,11 +16,11 @@ A dedicated message contains chunk X/Z, dimension ID, payload version, a 24-bit 
 
 ## Section-mask utility
 
-`TallSectionMask` maps bits 0..23 to the 24 logical sections and rejects any bits outside that range. It is not yet connected to a packet codec or Forge SimpleNetworkWrapper channel.
+`TallSectionMask` maps bits 0..23 to the 24 logical sections and rejects any bits outside that range. It is not yet used by the current snapshot packet encoder; the current snapshot sends the versioned chunk NBT payload as a bounded Forge NBT message.
 
 ## Updates
 
-Separate bounded messages are planned for block-state changes, section refresh, light updates and TileEntity updates. Chunk unload/dimension change invalidates pending updates for the old dimension. Sequence numbers or revision counters prevent stale queued data from overwriting newer section state.
+A full chunk snapshot is sent on `ChunkWatchEvent.Watch`. `TallWorldAccess` sends server-authoritative block-state deltas to players tracking the affected area. Separate section refresh, light updates and TileEntity updates remain planned. Chunk unload/dimension change invalidates pending updates for the old dimension. Sequence numbers or revision counters prevent stale queued data from overwriting newer section state.
 
 ## Forge 1.12.2 integration
 
@@ -28,4 +28,4 @@ The vanilla chunk packet and client handler have a fixed section-mask/data contr
 
 ## Security and robustness
 
-Reject malformed coordinates, unknown dimensions, duplicate section indices, truncated payloads, oversized lengths and mismatched protocol versions. Never trust a client-provided block state as authoritative. No custom packet implementation is present yet.
+Reject malformed coordinates, unknown dimensions, duplicate section indices, truncated payloads, oversized lengths and mismatched protocol versions. Never trust a client-provided block state as authoritative. The current packets do not negotiate a protocol version and do not yet synchronize standalone light or TileEntity changes. A full dimension handshake and packet-size hardening remain required.
