@@ -79,7 +79,7 @@ public final class TallLightingEvents {
                 if (queue.isEmpty()) PENDING.remove(world);
                 return;
             }
-            Chunk chunk = world.getChunkFromChunkCoords(chunkX, chunkZ);
+            Chunk chunk = world.getChunk(chunkX, chunkZ);
             job = TallLightingEngine.createJob(world, chunk);
             if (job == null) return;
             ACTIVE.put(world, job);
