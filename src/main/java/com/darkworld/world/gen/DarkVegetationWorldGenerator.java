@@ -8,7 +8,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.gen.IWorldGenerator;
+import net.minecraftforge.fml.common.IWorldGenerator;
 import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraft.world.chunk.IChunkProvider;
 
@@ -67,7 +67,7 @@ public final class DarkVegetationWorldGenerator implements IWorldGenerator {
                 && support != com.darkworld.block.DarkBlocks.DEAD_SOIL
                 && support != com.darkworld.block.DarkBlocks.MARSH_MUD) return;
         Block mushroom = random.nextBoolean() ? Blocks.BROWN_MUSHROOM : Blocks.RED_MUSHROOM;
-        if (mushroom.canBlockStay(world, pos, mushroom.getDefaultState()))
+        if (mushroom.canPlaceBlockAt(world, pos))
             world.setBlockState(pos, mushroom.getDefaultState(), 2);
     }
 
