@@ -68,7 +68,9 @@ Status: capability persistence, initial tall terrain generation, custom snapshot
 - [ ] Validate malformed packet rejection and server authority.
 
 ### 10.8 — Client rendering
-- [ ] Implement 24-section frustum/render indexing and TileEntity bounds.
+- [x] Add an experimental 24-section ViewFrustum index for registered tall dimensions and dynamic RenderGlobal vertical culling.
+- [x] Route ChunkCache block/light reads through tall World/Chunk APIs so vanilla RenderChunk section compilation can inspect Y=0..383.
+- [ ] Validate both chunk render factories, vertical culling, chunk-cache bounds and TileEntity bounds at runtime.
 - [ ] Verify vertical movement, culling and performance.
 
 ### 10.9 — Realm rollout
@@ -123,3 +125,11 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Routed vanilla light checks into the resumable tall relight scheduler rather than the fixed-height vanilla solver.
 - Added boundary/section-layout tests. They have not been executed.
 - Important: this is an experimental first bridge, not yet validated against a running 14.23.5.2859 client/server. The transformer must be verified by build and launch before considering it safe. The renderer, TileEntity lifecycle, complete packet path, entity collision and remaining fixed-height methods are still incomplete.
+
+
+### 10.8 — experimental stock section-renderer bridge (2026-12-26)
+- ViewFrustum.setCountChunksXYZ now has a dimension-scoped override that allocates 24 vertical RenderChunk rows for DarkBlades dimensions while leaving other dimensions at vanilla values.
+- RenderGlobal's vertical render-chunk adjacency bound is changed to use the active world's actual build height.
+- ChunkCache block and light access paths are redirected to World/Chunk tall-aware hooks, and their fixed 256 bound is replaced by a dimension-scoped build-height query.
+- Chunk.isEmptyBetween is redirected to the tall capability so the stock section compiler does not incorrectly skip sections above Y=255.
+- This is an experimental patch based on the 1.12.2 stable_39 source/API surface. It has not been compiled or run. Exact Forge 14.23.5.2859 method matching, GL lifecycle, visibility traversal, and performance remain unverified.
