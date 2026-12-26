@@ -21,6 +21,8 @@ The transformer resolves method names and descriptors through Forge's FMLDeobfus
 - Chunk.getHeightValue, Chunk.getLowestHeight and Chunk.getPrecipitationHeight: read the capability height map and compute precipitation against the actual tall block column.
 - Chunk.getLightFor, Chunk.getLightSubtracted, Chunk.canSeeSky, Chunk.getTopFilledSegment and Chunk.isEmptyBetween: read logical tall light, section occupancy and the tall height map.
 - Chunk constructor: expands its entity-section index from 16 to 24 and initializes the additional lists in registered tall dimensions, allowing entity storage/query loops to use the extra vertical range.
+- WorldServer.updateBlocks random-tick iteration: supplies the capability's 24 ExtendedBlockStorage sections to the vanilla random-tick loop without changing Chunk.getBlockStorageArray globally.
+- Chunk.checkLight, enqueueRelightChecks and recheckGaps: bypass the legacy 16-section relight bookkeeping; tall relight scheduling is owned by TallLightingEvents.
 - ChunkCache block/light reads: allow all 24 sections to be compiled by the stock RenderChunk section compiler.
 - ViewFrustum: allocates and indexes 24 vertical RenderChunk rows in tall dimensions.
 - RenderGlobal.getRenderChunkOffset: uses the active world's vertical build height instead of a fixed 256 ceiling.
@@ -44,6 +46,7 @@ This bridge is not a playable 384-high implementation by itself. Still required:
 4. TileEntity lifecycle, ticking, lookup, save/load and packet synchronization.
 5. Tall-aware precipitation, spawn selection, scheduled block ticks, structure bounds and every remaining fixed-height query.
 6. Runtime verification in both integrated and dedicated-server sessions.
+7. Verify random-tick distribution across all 24 sections and confirm vanilla relight bookkeeping is fully bypassed in tall dimensions.
 7. Stress-test revision gaps, snapshot/delta ordering, and chunk-watch races under rapid block changes.
 
 Do not remove the experimental status until those items pass the acceptance checklist.
