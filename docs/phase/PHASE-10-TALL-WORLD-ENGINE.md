@@ -1,0 +1,68 @@
+# Phase 10 — DarkBlades Tall World Engine
+
+Status: foundation started; runtime engine not implemented.
+
+## Target contract
+
+- Minecraft 1.12.2 / Forge 14.23.5.2861 / Java 8 / Gradle 5.6.4.
+- DarkBlades dimensions 71, 72 and 73: Y=0..383; 24 sections.
+- Overworld and unrelated dimensions remain vanilla-height.
+- CubicChunks remains mandatory until all acceptance gates pass.
+
+## Subphases and exit gates
+
+### 10.1 — Research and architecture
+- [x] Inspect repository build, entry point, dimension registration, provider, generator, metadata and current CubicChunks integration.
+- [x] Verify key 1.12.2 Chunk, ExtendedBlockStorage, World, WorldProvider, ViewFrustum and Forge chunk-data/coremod API surfaces against 1.12.2 documentation.
+- [x] Record architecture, storage, network, rendering and lighting contracts.
+- [ ] Inspect exact Forge 14.23.5.2861 bytecode and descriptors for every proposed patch before implementing a transformer.
+
+### 10.2 — Coordinate and dimension foundation
+- [x] Add canonical 0..384-exclusive constants and checked Y/section conversions.
+- [x] Add explicit dimension policy for IDs 71–73.
+- [ ] Add runtime configuration and dimension capability/handshake.
+- [ ] Add tests for coordinate boundaries and section mapping.
+
+### 10.3 — Chunk storage and lifecycle
+- [ ] Implement 24-section storage adapter with palette/state and light arrays.
+- [ ] Integrate get/set block, height map, TileEntity, biome and dirty lifecycle.
+- [ ] Implement chunk provider and generation primer.
+- [ ] Preserve all vanilla dimension behavior.
+
+### 10.4 — Persistence
+- [ ] Finalize versioned codec, checksums, bounded decode and atomic replacement.
+- [ ] Integrate save/load without mutating Overworld NBT.
+- [ ] Test restart and corrupted/unknown versions.
+
+### 10.5 — World API and gameplay
+- [ ] Audit World/WorldServer bounds, collision, spawn, precipitation, scheduled ticks and dimension travel.
+- [ ] Update DarkBlades generators to generate throughout the vertical volume where designed.
+
+### 10.6 — Lighting
+- [ ] Implement sky/block light arrays and incremental propagation.
+- [ ] Test vertical and cross-chunk boundaries.
+
+### 10.7 — Network
+- [ ] Implement protocol handshake and custom section/chunk synchronization.
+- [ ] Validate malformed packet rejection and server authority.
+
+### 10.8 — Client rendering
+- [ ] Implement 24-section frustum/render indexing and TileEntity bounds.
+- [ ] Verify vertical movement, culling and performance.
+
+### 10.9 — Realm rollout
+- [ ] Enable one test dimension first, then all three.
+- [ ] Test portal travel, save/reload and mixed vanilla/tall dimension sessions.
+
+### 10.10 — Remove CubicChunks
+- [ ] Only after runtime acceptance: remove required-after metadata and mcmod.info dependency.
+- [ ] Update README and installation/integration docs.
+- [ ] Verify no API imports or runtime references remain.
+
+## Current repository facts
+
+DarkDimensions registers IDs 71–73. DarkDimensionProvider still extends WorldProviderSurface. DarkRealmWorldGenerator is a legacy IWorldGenerator and uses World.getHeight to find a surface; it is not a volume generator. CubicChunks is required in @Mod and mcmod.info, while build.gradle has no explicit CubicChunks dependency declaration.
+
+## Validation policy
+
+No build or runtime test has been run for this foundation package. Do not describe the project as supporting 384-block worlds until the end-to-end gates above pass. Consolidated validation is deferred until the first substantial storage/lifecycle implementation package is complete.
