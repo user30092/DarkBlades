@@ -215,7 +215,7 @@ public final class NetworkHandler {
                         if (!world.isBlockLoaded(center)
                             || player.getDistanceSq(center.getX() + 0.5D, player.posY,
                                 center.getZ() + 0.5D) > 256.0D * 256.0D) return;
-                        Chunk chunk = world.getChunkFromChunkCoords(message.chunkX, message.chunkZ);
+                        Chunk chunk = world.getChunkProvider().getLoadedChunk(message.chunkX, message.chunkZ);
                         TallChunkData data = chunk.getCapability(
                             com.darkworld.world.tall.TallChunkCapability.CAPABILITY, null);
                         if (data != null) sendTallChunk(player, chunk, data);
