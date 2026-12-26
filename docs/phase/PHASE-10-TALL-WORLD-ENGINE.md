@@ -212,3 +212,10 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Removed `TallWorldTransformer.java`; `DarkBladesLoadingPlugin#getASMTransformerClass` now returns an empty array. All current vanilla hooks are registered through `darkblades.mixins.json`.
 - Active Mixin classes are listed in `docs/architecture/TALL-WORLD-CUBICCHUNKS-REFERENCE.md`.
 - Mixin runtime packaging and annotation-processor/refmap generation remain unverified. No Gradle build, client/server launch or GitHub Actions run was performed.
+
+
+### 10.18 — random-tick sentinel correctness
+- Audited Forge 1.12.2 WorldServer.updateBlocks: its section loop checks against Chunk.NULL_BLOCK_STORAGE and then calls needsRandomTick(), so null slots are not safe.
+- Added a stable 24-entry iteration view to TallChunkStorage. Empty slots contain Chunk.NULL_BLOCK_STORAGE; allocated slots point to their actual section. Creation, replacement, explicit section installation and clearing keep the view synchronized.
+- Added TallChunkStorageTickViewTest for empty, allocated and cleared slots.
+- Tests remain unexecuted pending the agreed consolidated validation pass.
