@@ -110,7 +110,7 @@ public final class TallWorldHooks {
                 lowest = Math.min(lowest, data.getHeightMap().getHeight(x, z));
             }
         }
-        return lowest == TallWorldConstants.MAX_Y_EXCLUSIVE ? 0 : lowest;
+        return lowest;
     }
 
     public static BlockPos getPrecipitationHeight(Chunk chunk, BlockPos column) {
@@ -173,12 +173,12 @@ public final class TallWorldHooks {
     }
 
     public static int getLightFor(World world, EnumSkyBlock type, BlockPos pos) {
-        if (!isTall(world) || pos == null || !contains(pos.getY())) return -1;
+        if (!isTall(world) || pos == null || !contains(pos.getY()) || !world.isBlockLoaded(pos)) return -1;
         return getChunkLightFor(world.getChunkFromBlockCoords(pos), type, pos);
     }
 
     public static int getCombinedLight(World world, BlockPos pos, int minimumBlockLight) {
-        if (!isTall(world) || pos == null || !contains(pos.getY())) return -1;
+        if (!isTall(world) || pos == null || !contains(pos.getY()) || !world.isBlockLoaded(pos)) return -1;
         Chunk chunk = world.getChunkFromBlockCoords(pos);
         TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
         if (data == null) throw missingCapability(chunk);
@@ -241,7 +241,7 @@ public final class TallWorldHooks {
     }
 
     public static int getLightForExt(World world, EnumSkyBlock type, BlockPos pos) {
-        if (!isTall(world) || pos == null || !contains(pos.getY())) return -1;
+        if (!isTall(world) || pos == null || !contains(pos.getY()) || !world.isBlockLoaded(pos)) return -1;
         if (world.getBlockState(pos).useNeighborBrightness()) {
             int value = getLightFor(world, type, pos.offset(EnumFacing.DOWN));
             for (EnumFacing facing : EnumFacing.values()) {
