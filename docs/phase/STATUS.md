@@ -202,3 +202,5 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - Added original 16×16 pixel-art icons and model bindings for 10 core materials/consumables and five weapons. Automated tests now assert each model points to its bundled DarkBlades PNG.
 
 - Added original pixel-art icons for all five weapons and all four Dark Alloy armor pieces, plus custom 64×32 armor layer textures. Added original 16×16 block textures for Ashen Ore, Frost Crystal Ore, Gloom Ore and Dark Forge; model bindings and automated resource checks are included.
+
+- Replaced vanilla tree trunks/leaves, fallen timber and generated undergrowth with original Rootbound Log, Rootbound Leaves and Rootbound Sprout blocks; Rootbound Leaves now decay after trunk removal. Only snow layers remain in the vegetation generator as a vanilla environmental layer.
