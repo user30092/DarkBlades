@@ -1,7 +1,7 @@
 package com.darkworld.item;
 
+import com.darkworld.core.DarkCreativeTabs;
 import com.darkworld.core.PlayerData;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.MobEffects;
 import net.minecraft.item.Item;
@@ -16,7 +16,7 @@ import net.minecraft.world.World;
 public final class ItemWardCharm extends Item {
     private static final float MANA_COST = 25.0F;
     private static final int COOLDOWN_TICKS = 200;
-    public ItemWardCharm() { setMaxStackSize(1); setCreativeTab(CreativeTabs.BREWING); }
+    public ItemWardCharm() { setMaxStackSize(1); setCreativeTab(DarkCreativeTabs.CONTENT); }
     @Override public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
         ItemStack held = player.getHeldItem(hand);
         if (!player.hasCapability(PlayerData.CAPABILITY, null))
