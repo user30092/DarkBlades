@@ -60,3 +60,9 @@
 - Check road continuity, marsh crossing placement, save/reload and chunk-border behavior.
 - Profile biome queries and total generation cost on a representative world.
 - Review final visual quality of generated structures and vegetation.
+
+
+### Authored regional surface palette
+- All seven Overworld regions and three realms now use DarkBlades blocks for biome top/filler states.
+- Regional transition blending, ground-cover patches and Forgotten Plains roads use DarkBlades soil/stone/masonry blocks instead of vanilla dirt, grass, gravel or clay.
+- Vanilla tree trunks/leaves and some settlement/bridge materials remain temporary and are tracked in the vanilla dependency audit.
