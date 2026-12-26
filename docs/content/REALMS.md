@@ -16,6 +16,7 @@
 - Realm feature generation is restricted to the owning chunk. It adds Abyss monolith clusters, Ashen Bastion remnants and Forgotten Kingdom courts, plus deposits of Gloom Ore, Ashen Ore and Frost Crystal Ore.
 - Initial creature ecology is registered: Ashlings appear in the Abyss and Ashen Limit; Scavengers appear in the Forgotten Kingdom.
 - Realm biomes and gateway names have English and Russian localization.
+- Survival recipes are available: Corrupted Stone + Gloom Shard for the Abyss gate; Ashstone Bricks + Ashen Core for the Ashen gate; Ancient Stone Bricks + Ancient Seal for the Forgotten gate.
 - Dimension IDs are fixed to keep world save-folder identities stable. If another mod already occupies one of these IDs, DarkBlades currently stops with an explicit error. Do not silently remap IDs in an existing world.
 
 ## Current terrain baseline
@@ -24,7 +25,7 @@ The first pass uses Minecraft's surface chunk generator with a realm-specific si
 
 ## Access and progression status
 
-Gateway blocks currently have no survival recipe and are available through the creative inventory. Natural portal complexes, activation requirements, quest unlocks, return-gate placement and the progression connecting the three realms are not implemented yet. These must be designed as part of the next Phase 09 implementation batch rather than treated as complete.
+Gateway blocks can be crafted and are also available through the creative inventory. Right-clicking a gateway enters its realm; using that same gateway block in the realm returns the player to the Overworld. Natural portal complexes, quest unlocks, realm-to-realm progression and automatic return-gate placement are not implemented yet. The gate recipes are an initial access path, not the final story progression.
 
 ## Acceptance checklist
 
