@@ -233,3 +233,10 @@ tile.dark.rootbound_log.name=Корневой ствол
 tile.dark.rootbound_leaves.name=Корневая листва
 
 tile.dark.rootbound_sprout.name=Корневой побег
+
+item.dark.rootbound_fiber.name=Корневое волокно
+item.dark.rootbound_shaft.name=Корневой стержень
+item.dark.rootbound_pickaxe.name=Корневая кирка
+item.dark.rootbound_axe.name=Корневой топор
+item.dark.rootbound_shovel.name=Корневая лопата
+tile.dark.rootbound_planks.name=Корневые доски
