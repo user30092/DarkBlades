@@ -10,13 +10,13 @@ Last updated: 2026-12-26
 | 03 — Environment | Code package implemented; validation pending | Persistent regional weather, client sync, fog/ash/snowstorm, thermal exposure, corruption, reversible effects, warnings and cleansing tonic. |
 | 04 — Combat & Progression | In progress | Stamina-gated weapons, recovery, guard, parry, dodge and attribute effects; consolidated validation and balance remain. |
 | 05 — Creatures & Bosses | In progress | Scavenger, Ashling and Marsh Vermin with regional spawns and telegraphed AI; temporary zombie renderers remain. |
-| 06 — Items, Crafting & Magic | In progress | Core consumables, ward charm, weapons and recipes; expanded item progression remains. |
+| 06 — Items, Crafting & Magic | In progress | Core consumables, ward charm, regional ore materials, Dark Alloy and Darkforge Blade progression; forge workstation and expanded item progression remain. |
 | 07 — NPCs, Factions & Story | Foundation implemented; validation pending | Persistent NPC roles, Steve model, barter, five factions and first persistent quest. |
 | 08 — Presentation | In progress | HUD, Chronicle quest/faction journal, character attribute screen; art, animation and audio remain. |
 | 09 — World Expansion | In progress | Hamlet survivors, Ancient Seal relic loot, Oathbreaker progression and Trial Grounds exploration arena; dimensions and active endgame encounters remain. |
 | 10 — Optimization & Release | Not started | — |
 
-Implementation is batched by phase. Consolidated validation follows completion of planned phase coding.
+Implementation is batched by phase. Consolidated validation follows completion of planned phase coding.\n- Regional ore materials now have a crafting sink: Dark Alloy and the Darkforge Blade. The blade uses iron-tier base stats with a higher stamina cost and guard profile than the basic rusted sword.
 
 - Phase 08 attribute allocation and server-side validation are implemented; runtime validation pending.
 - Strength, Agility and Vitality have bounded gameplay effects; Intellect and Willpower affect mana and corruption exposure.
