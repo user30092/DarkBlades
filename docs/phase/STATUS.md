@@ -65,3 +65,11 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Added checked chunk-local/world X/Z conversion through `TallChunkPos`, validated section restoration, and section occupancy-mask generation.
 - The payload is still not attached to vanilla `Chunk` or AnvilChunkLoader. No playable 384-block world, world-level block access, TileEntity lifecycle, cross-chunk lighting, custom packet transport or client rendering is claimed.
 - No build or runtime tests have been run. The whole Phase 10 storage/lifecycle package still requires consolidated compilation, round-trip, corruption, dedicated-server and client/server validation.
+
+
+### Phase 10.3 — first Forge compilation pass (2026-12-26)
+- Ran the repository GitHub Actions Gradle 5.6.4 / Java 8 build.
+- The build reached `compileJava` and reported 16 errors in existing item, block and legacy world-generation sources outside `com.darkworld.world.tall`.
+- No compiler diagnostics referenced the new `world.tall` classes in this pass. This is useful initial evidence, but it is not a successful build or a substitute for dedicated tests.
+- The build remains red; the remaining repository-wide compatibility errors must be resolved before claiming a successful mod build. The tall-world implementation remains detached from vanilla Chunk and is not playable yet.
+
