@@ -129,6 +129,9 @@ public final class TallWorldHooks {
         World world = chunk.getWorld();
         IBlockState previous = data.getBlockState(pos.getX() & 15, pos.getY(), pos.getZ() & 15);
         boolean changed = !previous.equals(state);
+        // Match vanilla Chunk.setBlockState: a no-op returns null so
+        // World.setBlockState does not emit change notifications or report a write.
+        if (!changed) return null;
         boolean oldHasTileEntity = previous.getBlock().hasTileEntity(previous);
         boolean newHasTileEntity = state.getBlock().hasTileEntity(state);
         boolean replacingTileEntityBlock = previous.getBlock() != state.getBlock();
