@@ -2,6 +2,7 @@ package com.darkworld.client;
 
 import com.darkworld.core.DarkFaction;
 import com.darkworld.core.DarkFactionStanding;
+import com.darkworld.core.DarkFactionRelations;
 import com.darkworld.core.PlayerData;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
@@ -39,7 +40,7 @@ public final class DarkJournalScreen extends GuiScreen {
             y += 14;
             for (DarkFaction faction : DarkFaction.values()) {
                 int reputation = data.getFactionReputation(faction);
-                DarkFactionStanding standing = faction.getStanding(reputation);
+                DarkFactionStanding standing = DarkFactionRelations.getEffectiveStanding(data, faction);
                 String label = I18n.format("faction.dark." + faction.getKey()) + ": " + reputation
                         + " — " + I18n.format("faction.standing." + standing.getKey());
                 drawString(fontRenderer, label, left, y, colorForStanding(standing));
