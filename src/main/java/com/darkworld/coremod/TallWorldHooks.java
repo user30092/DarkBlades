@@ -184,18 +184,18 @@ public final class TallWorldHooks {
     public static int canSeeSky(World world, BlockPos pos) {
         if (!isTall(world) || pos == null) return -1;
         if (!contains(pos.getY())) return 0;
-        Chunk chunk = world.getChunkFromBlockCoords(pos);
+        Chunk chunk = world.getChunkProvider().provideChunk(pos.getX() >> 4, pos.getZ() >> 4);
         return getChunkLightFor(chunk, EnumSkyBlock.SKY, pos) >= 15 ? 1 : 0;
     }
 
     public static int getLightFor(World world, EnumSkyBlock type, BlockPos pos) {
         if (!isTall(world) || pos == null || !contains(pos.getY()) || !world.isBlockLoaded(pos)) return -1;
-        return getChunkLightFor(world.getChunkFromBlockCoords(pos), type, pos);
+        return getChunkLightFor(world.getChunkProvider().provideChunk(pos.getX() >> 4, pos.getZ() >> 4), type, pos);
     }
 
     public static int getCombinedLight(World world, BlockPos pos, int minimumBlockLight) {
         if (!isTall(world) || pos == null || !contains(pos.getY()) || !world.isBlockLoaded(pos)) return -1;
-        Chunk chunk = world.getChunkFromBlockCoords(pos);
+        Chunk chunk = world.getChunkProvider().provideChunk(pos.getX() >> 4, pos.getZ() >> 4);
         TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
         if (data == null) throw missingCapability(chunk);
         int sky = Math.max(0, getLightForExt(world, EnumSkyBlock.SKY, pos));
@@ -291,7 +291,7 @@ public final class TallWorldHooks {
 
     private static int getLightValue(World world, BlockPos pos, int skySubtraction) {
         if (!contains(pos.getY())) return 0;
-        Chunk chunk = world.getChunkFromBlockCoords(pos);
+        Chunk chunk = world.getChunkProvider().provideChunk(pos.getX() >> 4, pos.getZ() >> 4);
         TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
         if (data == null) throw missingCapability(chunk);
         int x = pos.getX() & 15, z = pos.getZ() & 15;
