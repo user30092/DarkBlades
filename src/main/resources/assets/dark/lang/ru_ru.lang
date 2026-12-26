@@ -121,3 +121,7 @@ faction.standing.friendly=Дружелюбие
 faction.standing.allied=Союз
 message.dark.faction.hostile=Эта фракция не желает иметь с вами дела. Восстановите репутацию, прежде чем возвращаться.
 message.dark.npc.trade_cost=Для обмена требуется: %1$s × %2$s.
+
+message.dark.donation.accepted=Фракция «%1$s» принимает ваше подношение. Репутация повышена на %2$s.
+message.dark.donation.already_given=Сегодня вы уже делали подношение этой фракции.
+message.dark.donation.max_reputation=Ваши отношения с этой фракцией уже достигли предела.
