@@ -23,7 +23,7 @@ public final class TallWorldAccess {
 
     public static TallChunkData getChunkData(World world, int blockX, int blockZ) {
         requireWorld(world);
-        Chunk chunk = world.getChunkFromBlockCoords(new BlockPos(blockX, 0, blockZ));
+        Chunk chunk = world.getChunk(blockX >> 4, blockZ >> 4);
         TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
         if (data == null) {
             throw new IllegalStateException("Tall chunk capability is missing at "
