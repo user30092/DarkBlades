@@ -95,7 +95,8 @@ public final class TallWorldHooks {
                 }
             }
 
-            if (!world.isRemote) chunk.markDirty();
+            // TallChunkData's capability dirty listener marks the owning
+            // chunk on the server. Avoid issuing a duplicate dirty notification.
             TallLightingEvents.scheduleWithNeighbors(world, chunk.x, chunk.z);
             NetworkHandler.sendTallBlockUpdate(world, pos, state, data.getRevision());
         }
