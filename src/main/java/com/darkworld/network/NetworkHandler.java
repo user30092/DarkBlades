@@ -27,11 +27,18 @@ import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.UUID;
 
 public final class NetworkHandler {
     private static final String[] QUEST_IDS = { "last_rations", "tempered_edge", "ashen_remnants", "void_pilgrimage", "oath_of_stone" };
     private static final SimpleNetworkWrapper CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel(DarkBlades.MODID);
     private static boolean registered;
+    private static final Map<UUID, Long> TALL_RESYNC_LAST_REQUEST = new HashMap<UUID, Long>();
+    private static final long TALL_RESYNC_COOLDOWN_TICKS = 5L;
+    private static final long TALL_RESYNC_ENTRY_TTL_TICKS = 1200L;
 
     private NetworkHandler() { }
 
@@ -205,7 +212,9 @@ public final class NetworkHandler {
                 player.getServerWorld().addScheduledTask(new Runnable() {
                     @Override public void run() {
                         World world = player.getServerWorld();
-                        if (world == null || world.provider.getDimension() != message.dimension
+                        if (world == null || !player.isEntityAlive()
+                            || message.knownRevision < 0L
+                            || world.provider.getDimension() != message.dimension
                             || !TallWorldRegistry.isTallDimension(message.dimension)
                             || message.chunkX < -1875000 || message.chunkX > 1875000
                             || message.chunkZ < -1875000 || message.chunkZ > 1875000) return;
@@ -215,7 +224,29 @@ public final class NetworkHandler {
                         if (!world.isBlockLoaded(center)
                             || player.getDistanceSq(center.getX() + 0.5D, player.posY,
                                 center.getZ() + 0.5D) > 256.0D * 256.0D) return;
+
+                        // A broken or hostile client must not turn a revision gap
+                        // into an unbounded stream of full 24-section chunk snapshots.
+                        long now = world.getTotalWorldTime();
+                        UUID playerId = player.getUniqueID();
+                        Long previousRequest = TALL_RESYNC_LAST_REQUEST.get(playerId);
+                        if (previousRequest != null && now >= previousRequest.longValue()
+                            && now - previousRequest.longValue() < TALL_RESYNC_COOLDOWN_TICKS) return;
+                        TALL_RESYNC_LAST_REQUEST.put(playerId, now);
+                        if (TALL_RESYNC_LAST_REQUEST.size() > 256) {
+                            Iterator<Map.Entry<UUID, Long>> iterator =
+                                TALL_RESYNC_LAST_REQUEST.entrySet().iterator();
+                            while (iterator.hasNext()) {
+                                Map.Entry<UUID, Long> entry = iterator.next();
+                                if (now < entry.getValue().longValue()
+                                    || now - entry.getValue().longValue() > TALL_RESYNC_ENTRY_TTL_TICKS) {
+                                    iterator.remove();
+                                }
+                            }
+                        }
+
                         Chunk chunk = world.getChunkProvider().getLoadedChunk(message.chunkX, message.chunkZ);
+                        if (chunk == null) return;
                         TallChunkData data = chunk.getCapability(
                             com.darkworld.world.tall.TallChunkCapability.CAPABILITY, null);
                         if (data != null) sendTallChunk(player, chunk, data);
