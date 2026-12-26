@@ -13,7 +13,7 @@ Last updated: 2026-12-26
 | 06 — Items, Crafting & Magic | In progress | Core consumables, ward charm, regional ore materials, Dark Alloy, Darkforge Blade, complete four-piece Dark Alloy armor set and the first Dark Forge workstation. The Dark Forge repairs DarkBlades weapons and Dark Alloy armor for one Dark Alloy (up to 25% durability restored); broader upgrades and heat-based forging remain. |
 | 07 — NPCs, Factions & Story | Expanded foundation implemented; validation pending | Persistent NPC roles, Steve model, barter, five factions, five persistent profession quests (including two multi-stage faction chains), five reputation tiers, reputation-gated trade pricing, daily anti-farming faction offerings, two faction rivalries with derived diplomatic pressure, reputation-aware dialogue, native client narrator integration and a synchronized Chronicle journal. Faction-vs-faction relations, schedules and full dialogue graphs remain. |
 | 08 — Presentation | In progress | HUD, Chronicle quest/faction journal, character attribute screen; art, animation and audio remain. |
-| 09 — World Expansion | In progress | Hamlet survivors, Ancient Seal relic loot, Oathbreaker progression and Trial Grounds exploration arena; dimensions and active endgame encounters remain. |
+| 09 — World Expansion | In progress | Hamlet survivors, Ancient Seal relic loot, Oathbreaker progression, Trial Grounds, and the first registered pass of three custom realms with functional gateway blocks, safe teleporter, realm biomes and chunk-local features. Unique terrain generators, portal progression, realm structures/creatures and endgame encounters remain. |
 | 10 — Optimization & Release | Not started | — |
 
 Implementation is batched by phase. Consolidated validation follows completion of planned phase coding.
@@ -31,6 +31,8 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Quest state supports 0..3 while preserving state 2 as completion for the original three one-stage quests. The two new chain states are synchronized and displayed separately in the Chronicle.
 
 - Phase 07 diplomacy now applies rival pressure to effective NPC standing without mutating saved reputation: Order of Ash/Cult of the Void and Cult of the Void/Ancient Guardians are rivals. Friendly/Allied rivals reduce standing; hostile rivals provide limited relief.
+
+- Phase 09 dimension foundation: registered the Abyss (ID 71), Ashen Limit (ID 72) and Forgotten Kingdom (ID 73), with custom surface providers, single-biome providers, fog colors, functional gateway blocks, safe arrival placement, realm-specific chunk features and ore deposits. Gate blocks are currently creative-only; custom terrain noise, portal recipes/unlock conditions, generated gateways, realm mobs/bosses and full realm structures remain planned.
 
 
 ### Latest implementation — NPC dialogue foundation
