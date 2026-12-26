@@ -20,6 +20,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(World.class)
 public abstract class TallWorldHeightMixin {
+    @Inject(method = "isValid(Lnet/minecraft/util/math/BlockPos;)Z",
+        at = @At("HEAD"), cancellable = true, require = 1)
+    private void darkblades$extendValidBlockPositions(BlockPos pos,
+        CallbackInfoReturnable<Boolean> callback) {
+        int result = TallWorldHooks.isValidBlockPosition((World) (Object) this, pos);
+        if (result >= 0) callback.setReturnValue(result != 0);
+    }
+
     @Inject(
         method = "isOutsideBuildHeight(Lnet/minecraft/util/math/BlockPos;)Z",
         at = @At("HEAD"),
