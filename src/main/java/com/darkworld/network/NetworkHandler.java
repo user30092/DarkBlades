@@ -43,6 +43,7 @@ public final class NetworkHandler {
         CHANNEL.registerMessage(DialogueChoiceMessage.Handler.class, DialogueChoiceMessage.class, 5, Side.SERVER);
         CHANNEL.registerMessage(TallChunkSyncHandler.class, TallChunkSyncMessage.class, 6, Side.CLIENT);
         CHANNEL.registerMessage(TallBlockUpdateHandler.class, TallBlockUpdateMessage.class, 7, Side.CLIENT);
+        CHANNEL.registerMessage(TallChunkResyncRequestHandler.class, TallChunkResyncRequestMessage.class, 8, Side.SERVER);
         registered = true;
     }
 
@@ -53,7 +54,9 @@ public final class NetworkHandler {
         CHANNEL.sendTo(new TallChunkSyncMessage(data.getDimensionId(), chunk.x, chunk.z, payload), player);
     }
 
-    public static void sendTallBlockUpdate(World world, BlockPos pos, net.minecraft.block.state.IBlockState state) {
+    public static void sendTallBlockUpdate(World world, BlockPos pos,
+                                           net.minecraft.block.state.IBlockState state,
+                                           long revision) {
         if (world == null || world.isRemote || pos == null || state == null
             || !TallWorldRegistry.isTallDimension(world.provider.getDimension())) return;
         NBTTagCompound stateTag = NBTUtil.writeBlockState(new NBTTagCompound(), state);
@@ -61,7 +64,13 @@ public final class NetworkHandler {
             world.provider.getDimension(), pos.getX() + 0.5D, pos.getY() + 0.5D,
             pos.getZ() + 0.5D, 256.0D);
         CHANNEL.sendToAllAround(new TallBlockUpdateMessage(world.provider.getDimension(),
-            pos.getX(), pos.getY(), pos.getZ(), stateTag), target);
+            pos.getX(), pos.getY(), pos.getZ(), revision, stateTag), target);
+    }
+
+    public static void requestTallChunkResync(int dimension, int chunkX, int chunkZ, long knownRevision) {
+        if (!TallWorldRegistry.isTallDimension(dimension)) return;
+        CHANNEL.sendToServer(new TallChunkResyncRequestMessage(
+            dimension, chunkX, chunkZ, Math.max(0L, knownRevision)));
     }
 
     public static void sendPlayerData(EntityPlayerMP player, PlayerData data) {
@@ -118,19 +127,24 @@ public final class NetworkHandler {
 
     public static final class TallBlockUpdateMessage implements IMessage {
         private int dimension, x, y, z;
+        private long revision;
         private NBTTagCompound state;
         public TallBlockUpdateMessage() { }
-        public TallBlockUpdateMessage(int dimension, int x, int y, int z, NBTTagCompound state) {
+        public TallBlockUpdateMessage(int dimension, int x, int y, int z,
+                                      long revision, NBTTagCompound state) {
             this.dimension = dimension; this.x = x; this.y = y; this.z = z;
+            this.revision = revision;
             this.state = state == null ? new NBTTagCompound() : state;
         }
         @Override public void fromBytes(ByteBuf buf) {
             dimension = buf.readInt(); x = buf.readInt(); y = buf.readInt(); z = buf.readInt();
+            revision = buf.readLong();
             state = ByteBufUtils.readTag(buf);
             if (state == null) state = new NBTTagCompound();
         }
         @Override public void toBytes(ByteBuf buf) {
             buf.writeInt(dimension); buf.writeInt(x); buf.writeInt(y); buf.writeInt(z);
+            buf.writeLong(revision);
             ByteBufUtils.writeTag(buf, state);
         }
     }
@@ -139,7 +153,55 @@ public final class NetworkHandler {
         @Override public IMessage onMessage(final TallBlockUpdateMessage message, MessageContext context) {
             if (context.side == Side.CLIENT) {
                 DarkBlades.PROXY.handleTallBlockUpdate(message.dimension, message.x,
-                    message.y, message.z, message.state);
+                    message.y, message.z, message.revision, message.state);
+            }
+            return null;
+        }
+    }
+
+    public static final class TallChunkResyncRequestMessage implements IMessage {
+        private int dimension, chunkX, chunkZ;
+        private long knownRevision;
+        public TallChunkResyncRequestMessage() { }
+        public TallChunkResyncRequestMessage(int dimension, int chunkX, int chunkZ, long knownRevision) {
+            this.dimension = dimension; this.chunkX = chunkX; this.chunkZ = chunkZ;
+            this.knownRevision = knownRevision;
+        }
+        @Override public void fromBytes(ByteBuf buf) {
+            dimension = buf.readInt(); chunkX = buf.readInt(); chunkZ = buf.readInt();
+            knownRevision = buf.readLong();
+        }
+        @Override public void toBytes(ByteBuf buf) {
+            buf.writeInt(dimension); buf.writeInt(chunkX); buf.writeInt(chunkZ);
+            buf.writeLong(knownRevision);
+        }
+    }
+
+    public static final class TallChunkResyncRequestHandler
+            implements IMessageHandler<TallChunkResyncRequestMessage, IMessage> {
+        @Override public IMessage onMessage(final TallChunkResyncRequestMessage message,
+                                            final MessageContext context) {
+            if (context.side == Side.SERVER) {
+                final EntityPlayerMP player = context.getServerHandler().player;
+                player.getServerWorld().addScheduledTask(new Runnable() {
+                    @Override public void run() {
+                        World world = player.getServerWorld();
+                        if (world == null || world.provider.getDimension() != message.dimension
+                            || !TallWorldRegistry.isTallDimension(message.dimension)
+                            || message.chunkX < -1875000 || message.chunkX > 1875000
+                            || message.chunkZ < -1875000 || message.chunkZ > 1875000) return;
+                        int y = Math.max(0, Math.min(383, (int) player.posY));
+                        BlockPos center = new BlockPos((message.chunkX << 4) + 8, y,
+                            (message.chunkZ << 4) + 8);
+                        if (!world.isBlockLoaded(center)
+                            || player.getDistanceSq(center.getX() + 0.5D, player.posY,
+                                center.getZ() + 0.5D) > 256.0D * 256.0D) return;
+                        Chunk chunk = world.getChunkFromChunkCoords(message.chunkX, message.chunkZ);
+                        TallChunkData data = chunk.getCapability(
+                            com.darkworld.world.tall.TallChunkCapability.CAPABILITY, null);
+                        if (data != null) sendTallChunk(player, chunk, data);
+                    }
+                });
             }
             return null;
         }
