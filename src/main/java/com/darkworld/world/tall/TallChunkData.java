@@ -178,10 +178,13 @@ public final class TallChunkData {
         // without updating it. Validate its format/range above, then repair any
         // stale column values from the decoded sections instead of crashing the
         // entire world while loading an otherwise valid chunk.
+        boolean repairedHeightMap = false;
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
-                decodedHeightMap.setHeight(x, z,
-                    validatedStorage.recalculateColumnHeight(x, z));
+                int storedHeight = decodedHeightMap.getHeight(x, z);
+                int calculatedHeight = validatedStorage.recalculateColumnHeight(x, z);
+                if (storedHeight != calculatedHeight) repairedHeightMap = true;
+                decodedHeightMap.setHeight(x, z, calculatedHeight);
             }
         }
 
@@ -191,6 +194,7 @@ public final class TallChunkData {
                 heightMap.setHeight(x, z, decodedHeightMap.getHeight(x, z));
             }
         }
-        dirty = false;
+        dirty = repairedHeightMap;
+        if (repairedHeightMap && dirtyListener != null) dirtyListener.run();
     }
 }
