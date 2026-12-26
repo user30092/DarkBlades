@@ -5,6 +5,8 @@ import com.darkworld.core.DarkFaction;
 import com.darkworld.core.DarkFactionStanding;
 import com.darkworld.core.PlayerData;
 import com.darkworld.item.DarkWeaponItems;
+import com.darkworld.network.NetworkHandler;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityAIWatchClosest;
@@ -53,6 +55,7 @@ public class EntitySettlementNPC extends EntityCreature {
     @Override
     public boolean processInteract(EntityPlayer player, EnumHand hand) {
         if (world.isRemote) return true;
+        if (player.isSneaking() && tryDonate(player, hand)) return true;
         if (player.isSneaking()) {
             switch (profession) {
                 case TRADER:
@@ -75,6 +78,46 @@ public class EntitySettlementNPC extends EntityCreature {
         }
         if (!tryTrade(player)) {
             player.sendMessage(new TextComponentTranslation("message.dark.npc.trade_hint." + profession.getKey()));
+        }
+        return true;
+    }
+
+
+    /**
+     * Sneak-use while holding a profession-specific offering makes a donation.
+     * Each faction accepts one offering per in-game day; this is also a controlled
+     * way to recover from hostile standing without allowing unlimited reputation farming.
+     */
+    private boolean tryDonate(EntityPlayer player, EnumHand hand) {
+        Item offering;
+        DarkFaction faction = factionForProfession();
+        int reputationGain;
+        switch (profession) {
+            case TRADER: offering = Items.BREAD; reputationGain = 2; break;
+            case BLACKSMITH: offering = DarkItems.DARK_ALLOY; reputationGain = 3; break;
+            case ASH_KEEPER: offering = DarkItems.CLEANSING_TONIC; reputationGain = 2; break;
+            default: return false;
+        }
+        ItemStack held = player.getHeldItem(hand);
+        if (held.isEmpty() || held.getItem() != offering) return false;
+        PlayerData data = getPlayerData(player);
+        if (data == null) return true;
+        if (data.getFactionReputation(faction) >= 100) {
+            player.sendMessage(new TextComponentTranslation("message.dark.donation.max_reputation"));
+            return true;
+        }
+        if (!data.tryRecordFactionDonation(faction, world.getTotalWorldTime() / 24000L)) {
+            player.sendMessage(new TextComponentTranslation("message.dark.donation.already_given"));
+            return true;
+        }
+        held.shrink(1);
+        if (held.isEmpty()) player.setHeldItem(hand, ItemStack.EMPTY);
+        data.addFactionReputation(faction, reputationGain);
+        player.inventoryContainer.detectAndSendChanges();
+        player.sendMessage(new TextComponentTranslation("message.dark.donation.accepted",
+                new TextComponentTranslation("faction.dark." + faction.getKey()), reputationGain));
+        if (player instanceof EntityPlayerMP) {
+            NetworkHandler.sendPlayerData((EntityPlayerMP) player, data);
         }
         return true;
     }
