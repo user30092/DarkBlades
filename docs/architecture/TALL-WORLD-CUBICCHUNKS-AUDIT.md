@@ -83,12 +83,21 @@ The current source is the custom ASM LaunchWrapper transformer set, not the Spon
 
 The source has a World height hook and a Chunk BlockPos write hook, but there is no runtime evidence in the repository that both hooks apply in the actual client and dedicated-server processes during player placement.
 
-Required next diagnostic pass:
-1. Add temporary, dimension-gated counters/logging at the World height hook and Chunk BlockPos write hook, recording dimension, Y, side (client/server), and whether the capability was found. Avoid per-tick logging.
-2. Add a test/diagnostic for the actual method overload invoked by the placement path. Inspect both `Chunk.getBlockState(BlockPos)` / `setBlockState(BlockPos,...)` and the integer-coordinate overloads used by vanilla/mod callers.
-3. Inspect the decompiled 1.12.2 `World.setBlockState`, `ItemBlock.onItemUse`, and server packet handler for any additional hard-coded build-height gate.
-4. Run a client and dedicated-server test in each registered tall dimension at Y=255, 256, 300 and 383. Record hook counters and server log output.
-5. Only then change the interception. Do not replace the loaded-chunk semantics or add another broad bytecode patch without evidence.
+Diagnostic instrumentation has now been added in commit `462ed39c5c186b896373b13bc151d02f041d628958cf89358abb9ea87b696b8e`:
+- `World.isOutsideBuildHeight`, `World.isValid`, and `Chunk.setBlockState` each emit at most one `[TallWorldTrace]` line per client/server side, only for Y >= 256 in registered tall dimensions.
+- The Chunk line includes whether the capability is attached. This avoids per-block log spam while identifying how far the placement path gets.
+
+Interpretation:
+- World height/valid lines but no Chunk write line: inspect the interaction call path and the exact Chunk overload reached.
+- Chunk write line with `capability=false`: inspect capability attachment and dimension identity.
+- Client write line without a corresponding server write line: inspect the placement packet/server validation path.
+- Client and server write lines with `capability=true` but refusal persists: inspect the post-Chunk World notification path and any independent interaction/packet guard.
+
+Remaining diagnostic pass:
+1. Add a test/diagnostic for the actual method overload invoked by the placement path. Inspect both `Chunk.getBlockState(BlockPos)` / `setBlockState(BlockPos,...)` and the integer-coordinate overloads used by vanilla/mod callers.
+2. Inspect the decompiled 1.12.2 `World.setBlockState`, `ItemBlock.onItemUse`, and server packet handler for any additional hard-coded build-height gate.
+3. Run a client and dedicated-server test in each registered tall dimension at Y=255, 256, 300 and 383. Record the one-shot hook lines and server log output.
+4. Only then change the interception. Do not replace the loaded-chunk semantics or add another broad bytecode patch without evidence.
 
 ### Finding C — Chunk BlockPos HEAD replacement needs side-effect parity (confirmed design risk)
 
