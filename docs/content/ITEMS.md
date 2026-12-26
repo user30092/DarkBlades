@@ -14,6 +14,11 @@
 | dark:frost_crystal | 16 | DarkBlades | Региональный материал для сплава и заданий. |
 | dark:gloom_shard | 16 | DarkBlades | Региональный материал для сплава и заданий. |
 | dark:dark_alloy | 16 | DarkBlades | Тёмный сплав из трёх региональных компонентов. |
+| dark:rootbound_fiber | 64 | DarkBlades | Волокно из корневой листвы; материал для древков и ремонта стартовых инструментов. |
+| dark:rootbound_shaft | 64 | DarkBlades | Стартовое древко для инструментов. |
+
+## Стартовые инструменты
+См. [Rootbound Tools](TOOLS.md): кирка, топор и лопата первого уровня.
 
 ## Оружие
 Оружие регистрируется отдельно в DarkWeaponItems; см. [Оружие](WEAPONS.md).
