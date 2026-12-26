@@ -2,6 +2,7 @@ package com.darkworld.world.gen;
 
 import java.util.Random;
 import com.darkworld.block.DarkBlocks;
+import com.darkworld.entity.EntityTrialWarden;
 import com.darkworld.world.biome.DarkBiomes;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
@@ -15,7 +16,7 @@ import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraftforge.fml.common.IWorldGenerator;
 
-/** Rare trial arena with weathered masonry and a corruption-marked altar. */
+/** Rare trial arena with weathered masonry, a corruption-marked altar and its guardian. */
 public final class DarkTrialGroundWorldGenerator implements IWorldGenerator {
     private static final ResourceLocation LOOT = new ResourceLocation("dark", "chests/trial");
     private static final IBlockState FLOOR = DarkBlocks.DARKSTONE_BRICKS.getDefaultState();
@@ -35,6 +36,7 @@ public final class DarkTrialGroundWorldGenerator implements IWorldGenerator {
         int y = sample.getY();
         if (y < 4 || y > world.getActualHeight() - 10 || !validSite(world, x, z, y, biome)) return;
         build(world, random, x, y, z);
+        spawnGuardian(world, random, x, y, z);
     }
 
     private static boolean validSite(World world, int x, int z, int y, Biome biome) {
@@ -73,5 +75,12 @@ public final class DarkTrialGroundWorldGenerator implements IWorldGenerator {
         world.setBlockState(chest, Blocks.CHEST.getDefaultState(), 2);
         TileEntity tile = world.getTileEntity(chest);
         if (tile instanceof TileEntityChest) ((TileEntityChest) tile).setLootTable(LOOT, random.nextLong());
+    }
+
+    /** The guardian is part of the generated encounter, not a random biome spawn. */
+    private static void spawnGuardian(World world, Random random, int x, int y, int z) {
+        EntityTrialWarden guardian = new EntityTrialWarden(world);
+        guardian.setLocationAndAngles(x + 2.5D, y, z + 5.5D, random.nextFloat() * 360.0F, 0.0F);
+        world.spawnEntity(guardian);
     }
 }
