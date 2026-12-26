@@ -13,7 +13,7 @@ Last updated: 2026-12-26
 | 06 — Items, Crafting & Magic | In progress | Core consumables, ward charm, regional ore materials, Dark Alloy, Darkforge Blade, complete four-piece Dark Alloy armor set and the first Dark Forge workstation. The Dark Forge repairs DarkBlades weapons and Dark Alloy armor for one Dark Alloy (up to 25% durability restored); broader upgrades and heat-based forging remain. |
 | 07 — NPCs, Factions & Story | Expanded foundation implemented; validation pending | Persistent NPC roles, Steve model, barter, five factions, five persistent profession quests (including two multi-stage faction chains), five reputation tiers, reputation-gated trade pricing, daily anti-farming faction offerings, two faction rivalries with derived diplomatic pressure, reputation-aware dialogue, native client narrator integration and a synchronized Chronicle journal. Faction-vs-faction relations, schedules and full dialogue graphs remain. |
 | 08 — Presentation | In progress | HUD, Chronicle quest/faction journal, character attribute screen; art, animation and audio remain. |
-| 09 — World Expansion | In progress | Three custom realms (IDs 71–73), functional gateway blocks and survival recipes, safe return-capable teleporter, realm biomes, chunk-local landmarks/deposits, initial Ashling/Scavenger ecology, realm-specific weather and corruption exposure. **CubicChunks has been removed as a runtime dependency by user decision**; the native Tall World engine is the sole target, with Y=0..383 still experimental. Existing terrain remains a 2D surface pipeline, so cube-native terrain/cave/structure generation above Y=255 is still required. |
+| 09 — World Expansion | In progress; Tall World paused | Three custom realms (IDs 71–73), functional gateway blocks and survival recipes, safe return-capable teleporter, realm biomes, chunk-local landmarks/deposits, initial Ashling/Scavenger ecology, realm-specific weather and corruption exposure. **Tall World Engine development is paused by user direction**; CubicChunks remains removed as a runtime dependency. Continue realm content and ordinary-height gameplay without expanding Tall World. |
 | 10 — Optimization & Release | Not started | — |
 
 Implementation is batched by phase. Consolidated validation follows completion of planned phase coding.
@@ -24,7 +24,7 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Phase 08 attribute allocation and server-side validation are implemented; runtime validation pending.
 - Strength, Agility and Vitality have bounded gameplay effects; Intellect and Willpower affect mana and corruption exposure.
 - Generated hamlets can contain one persistent profession NPC.
-- Added the persistent Settlement Atlas: generated hamlets receive deterministic names, server-side proximity discovery charts nearby known settlements, saved discovery survives reloads, and the M-key atlas displays discovered markers and coordinates. Vanilla/third-party village indexing and live runtime validation remain outstanding.
+- Added the persistent Settlement Atlas: generated hamlets and vanilla villages known to `VillageCollection` receive stable region-aware names; server-side proximity discovery charts nearby known settlements, saved discovery survives reloads, and the M-key atlas displays discovered markers and coordinates. Unsupported third-party village systems still need explicit adapters; live runtime validation remains outstanding.
 - Ancient Seal is available as rare chest loot; Oathbreaker is craftable only after finding a seal.
 - Trial Grounds are generated from a dedicated deterministic placement slot; the chest has its own balanced loot table. No boss encounter is claimed yet.
 - Phase 07 profession offerings are implemented: Bread to the Survivor (+2), Dark Alloy to the Blacksmith (+3), Cleansing Tonic to the Ash Keeper (+2); each faction accepts one offering per player per in-game day, persisted in PlayerData data version 6.
@@ -161,3 +161,9 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - Defeat rewards one Ancient Seal and 2–4 Dark Alloy, connecting the encounter to existing Oathbreaker progression.
 - Added an immutable combat-profile class and unit tests for the phase threshold and tuning invariants.
 - The current renderer uses the vanilla iron-golem model/texture as a temporary stone guardian silhouette; its vanilla entity-specific animation hook is bypassed safely. Dedicated boss art, animation/audio and in-game validation remain outstanding.
+
+
+### Development focus adjustment (2026-12-26)
+- Per user direction, pause all further Tall World Engine implementation and debugging for now.
+- Continue work on the rest of DarkBlades: world content, settlements, NPCs, factions, quests, creatures, presentation and progression.
+- Do not interpret the pause as a removal of the native engine code; preserve the current branch and documentation for later resumption.
