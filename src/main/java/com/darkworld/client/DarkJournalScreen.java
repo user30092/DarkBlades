@@ -1,6 +1,7 @@
 package com.darkworld.client;
 
 import com.darkworld.core.DarkFaction;
+import com.darkworld.core.DarkFactionStanding;
 import com.darkworld.core.PlayerData;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
@@ -35,14 +36,27 @@ public final class DarkJournalScreen extends GuiScreen {
                     left, y, 0xFFFFFF);
             y += 14;
             for (DarkFaction faction : DarkFaction.values()) {
-                drawString(fontRenderer, I18n.format("faction.dark." + faction.getKey()) + ": "
-                        + data.getFactionReputation(faction), left, y, 0xDDDDDD);
+                int reputation = data.getFactionReputation(faction);
+                DarkFactionStanding standing = faction.getStanding(reputation);
+                String label = I18n.format("faction.dark." + faction.getKey()) + ": " + reputation
+                        + " — " + I18n.format("faction.standing." + standing.getKey());
+                drawString(fontRenderer, label, left, y, colorForStanding(standing));
                 y += 12;
             }
         }
         drawCenteredString(fontRenderer, I18n.format("gui.dark.journal.close"),
                 width / 2, top + 220, 0xAAAAAA);
         super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    private int colorForStanding(DarkFactionStanding standing) {
+        switch (standing) {
+            case HOSTILE: return 0xCC5555;
+            case UNFRIENDLY: return 0xCC9955;
+            case FRIENDLY: return 0x88CC88;
+            case ALLIED: return 0x55DDDD;
+            default: return 0xDDDDDD;
+        }
     }
 
     @Override protected void keyTyped(char typedChar, int keyCode) throws IOException {
