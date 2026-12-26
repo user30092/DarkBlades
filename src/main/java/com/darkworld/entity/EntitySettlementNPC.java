@@ -53,10 +53,22 @@ public class EntitySettlementNPC extends EntityCreature {
     public boolean processInteract(EntityPlayer player, EnumHand hand) {
         if (world.isRemote) return true;
         if (player.isSneaking()) {
-            if (profession == SettlementProfession.ASH_KEEPER) {
-                handleAshenRemnants(player);
-            } else {
-                player.sendMessage(new TextComponentTranslation("message.dark.npc." + profession.getKey()));
+            switch (profession) {
+                case TRADER:
+                    handleQuest(player, "last_rations", Items.ROTTEN_FLESH, 8,
+                            Items.BREAD, 4, DarkFaction.LAST_HUMANS);
+                    break;
+                case BLACKSMITH:
+                    handleQuest(player, "tempered_edge", Items.IRON_INGOT, 6,
+                            DarkItems.DARK_ALLOY, 2, DarkFaction.BLACKSMITHS);
+                    break;
+                case ASH_KEEPER:
+                    handleQuest(player, "ashen_remnants", DarkItems.ASHEN_CORE, 3,
+                            DarkItems.WARD_CHARM, 1, DarkFaction.ASHEN_ORDER);
+                    break;
+                default:
+                    player.sendMessage(new TextComponentTranslation("message.dark.npc." + profession.getKey()));
+                    break;
             }
             return true;
         }
@@ -86,10 +98,7 @@ public class EntitySettlementNPC extends EntityCreature {
                              Item reward, int rewardCount, String messageKey) {
         if (!hasItems(player, payment, paymentCount)) return false;
         removeItems(player, payment, paymentCount);
-        ItemStack result = new ItemStack(reward, rewardCount);
-        if (!player.inventory.addItemStackToInventory(result)) {
-            player.dropItem(result, false);
-        }
+        giveItem(player, new ItemStack(reward, rewardCount));
         player.inventoryContainer.detectAndSendChanges();
         player.sendMessage(new TextComponentTranslation(messageKey));
         if (player.hasCapability(PlayerData.CAPABILITY, null)) {
@@ -102,30 +111,41 @@ public class EntitySettlementNPC extends EntityCreature {
         return true;
     }
 
-    private void handleAshenRemnants(EntityPlayer player) {
+    /**
+     * Shared, server-only quest transaction. The state is committed before the reward is
+     * delivered, preventing repeat claims if the player immediately interacts again.
+     */
+    private void handleQuest(EntityPlayer player, String questId, Item objective, int objectiveCount,
+                             Item rewardItem, int rewardCount, DarkFaction faction) {
         if (!player.hasCapability(PlayerData.CAPABILITY, null)) return;
         PlayerData data = player.getCapability(PlayerData.CAPABILITY, null);
-        int state = data.getQuestState("ashen_remnants");
+        int state = data.getQuestState(questId);
         if (state == 0) {
-            data.setQuestState("ashen_remnants", 1);
-            player.sendMessage(new TextComponentTranslation("message.dark.quest.ashen_remnants.accepted"));
+            data.setQuestState(questId, 1);
+            player.sendMessage(new TextComponentTranslation("message.dark.quest." + questId + ".accepted"));
             return;
         }
         if (state == 2) {
-            player.sendMessage(new TextComponentTranslation("message.dark.quest.ashen_remnants.completed"));
+            player.sendMessage(new TextComponentTranslation("message.dark.quest." + questId + ".completed"));
             return;
         }
-        if (!hasItems(player, DarkItems.ASHEN_CORE, 3)) {
-            player.sendMessage(new TextComponentTranslation("message.dark.quest.ashen_remnants.progress"));
+        if (!hasItems(player, objective, objectiveCount)) {
+            player.sendMessage(new TextComponentTranslation("message.dark.quest." + questId + ".progress"));
             return;
         }
-        removeItems(player, DarkItems.ASHEN_CORE, 3);
-        data.setQuestState("ashen_remnants", 2);
-        ItemStack reward = new ItemStack(DarkItems.WARD_CHARM, 1);
-        if (!player.inventory.addItemStackToInventory(reward)) player.dropItem(reward, false);
-        data.addFactionReputation(DarkFaction.ASHEN_ORDER, 8);
+
+        removeItems(player, objective, objectiveCount);
+        data.setQuestState(questId, 2);
+        giveItem(player, new ItemStack(rewardItem, rewardCount));
+        data.addFactionReputation(faction, 8);
         player.inventoryContainer.detectAndSendChanges();
-        player.sendMessage(new TextComponentTranslation("message.dark.quest.ashen_remnants.reward"));
+        player.sendMessage(new TextComponentTranslation("message.dark.quest." + questId + ".reward"));
+        player.sendMessage(new TextComponentTranslation("message.dark.faction.reputation_gain",
+                new TextComponentTranslation("faction.dark." + faction.getKey()), 8));
+    }
+
+    private void giveItem(EntityPlayer player, ItemStack stack) {
+        if (!player.inventory.addItemStackToInventory(stack)) player.dropItem(stack, false);
     }
 
     private DarkFaction factionForProfession() {
