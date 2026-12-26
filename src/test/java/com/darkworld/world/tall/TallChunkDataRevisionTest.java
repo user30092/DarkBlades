@@ -35,8 +35,10 @@ public class TallChunkDataRevisionTest {
 
     @Test public void clientPredictionDoesNotAdvanceAuthoritativeRevision() {
         TallChunkData data = new TallChunkData(DarkDimensions.ABYSS_ID, true);
+        data.markClean();
         data.setPredictedBlockState(1, 300, 1, Blocks.STONE.getDefaultState());
         assertEquals(0L, data.getRevision());
+        assertFalse("Client prediction must not mark persistent chunk data dirty", data.isDirty());
         assertEquals(Blocks.STONE.getDefaultState(), data.getBlockState(1, 300, 1));
 
         // The server confirms the predicted state. The state is unchanged,
