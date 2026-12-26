@@ -2,7 +2,7 @@
 
 **Current development version: 0.1.2** — see [CHANGELOG.md](CHANGELOG.md).
 
-Dark fantasy sandbox/RPG total conversion for **Minecraft Java 1.12.2**.
+Standalone dark-fantasy block-world RPG built on **Minecraft Java 1.12.2** as a technical runtime. DarkBlades owns its world, content, progression, factions, creatures, and game identity; the standard Minecraft player inventory GUI, hotbar, and core voxel mechanics are intentionally retained. See [Game Identity](docs/architecture/GAME-IDENTITY.md).
 
 ## Target toolchain
 
