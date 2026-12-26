@@ -18,6 +18,7 @@ import com.darkworld.world.dimension.DarkDimensions;
 import com.darkworld.world.tall.TallChunkCapability;
 import com.darkworld.world.tall.TallChunkCapabilityEvents;
 import com.darkworld.world.tall.TallLightingEvents;
+import com.darkworld.world.settlement.SettlementDiscoveryEvents;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.fml.common.Mod;
@@ -42,6 +43,7 @@ public final class DarkBlades {
         TallChunkCapability.register();
         MinecraftForge.EVENT_BUS.register(new TallChunkCapabilityEvents());
         MinecraftForge.EVENT_BUS.register(new TallLightingEvents());
+        MinecraftForge.EVENT_BUS.register(new SettlementDiscoveryEvents());
         CapabilityManager.INSTANCE.register(PlayerData.class, new PlayerData.Storage(), PlayerData::new);
         NetworkHandler.register();
         MinecraftForge.EVENT_BUS.register(new PlayerDataEvents());
