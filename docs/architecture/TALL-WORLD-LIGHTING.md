@@ -1,6 +1,10 @@
 # Tall World Lighting
 
-Status: lighting design; no tall-light propagation implementation exists yet.
+Status: section-local block-light/skylight storage access implemented; propagation and world integration are not implemented.
+
+## Implemented storage access
+
+`TallChunkStorage` reads and writes the 0..15 block-light and skylight values through each section's `ExtendedBlockStorage` arrays. A dimension without skylight reports zero and rejects nonzero skylight writes. Section slots are retained even when block-empty so light-only data is not discarded. These methods do not calculate light, propagate changes, initialize skylight columns or notify neighboring chunks.
 
 ## Required data
 
