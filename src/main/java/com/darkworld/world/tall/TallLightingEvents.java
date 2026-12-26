@@ -12,13 +12,18 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.WorldTickEvent;
 
 /**
- * Main-thread relight scheduler. A single chunk rebuild is processed at the
- * end of each world tick to avoid doing a full 384-high flood during chunk IO.
+ * Coalescing scheduler with a strict per-world-tick work budget. Each chunk
+ * rebuild persists its cursor and light queues between ticks.
  */
 public final class TallLightingEvents {
-    private static final int MAX_CHUNKS_PER_WORLD_TICK = 1;
+    private static final int MAX_LIGHT_OPERATIONS_PER_TICK = 4096;
     private static final Map<World, LinkedHashSet<Long>> PENDING =
         new WeakHashMap<World, LinkedHashSet<Long>>();
+    private static final Map<World, TallLightingEngine.RelightJob> ACTIVE =
+        new WeakHashMap<World, TallLightingEngine.RelightJob>();
+    private static final Map<World, Long> ACTIVE_KEY = new WeakHashMap<World, Long>();
+
+    private TallLightingEvents() { }
 
     public static void schedule(World world, int chunkX, int chunkZ) {
         if (world == null || !TallWorldAccess.supports(world)) return;
@@ -49,24 +54,35 @@ public final class TallLightingEvents {
 
     @SubscribeEvent
     public void onWorldTick(WorldTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !TallWorldAccess.supports(event.world)) return;
-        LinkedHashSet<Long> queue = PENDING.get(event.world);
-        if (queue == null || queue.isEmpty()) return;
+        World world = event.world;
+        if (event.phase != TickEvent.Phase.END || !TallWorldAccess.supports(world)) return;
 
-        int processed = 0;
-        while (processed < MAX_CHUNKS_PER_WORLD_TICK && !queue.isEmpty()) {
+        TallLightingEngine.RelightJob job = ACTIVE.get(world);
+        if (job == null) {
+            LinkedHashSet<Long> queue = PENDING.get(world);
+            if (queue == null || queue.isEmpty()) return;
             long key = queue.iterator().next();
             queue.remove(key);
             int chunkX = (int) (key >> 32);
             int chunkZ = (int) key;
             BlockPos check = new BlockPos(chunkX << 4, 0, chunkZ << 4);
-            if (event.world.isBlockLoaded(check)) {
-                Chunk chunk = event.world.getChunkFromChunkCoords(chunkX, chunkZ);
-                TallLightingEngine.relight(event.world, chunk);
+            if (!world.isBlockLoaded(check)) {
+                if (queue.isEmpty()) PENDING.remove(world);
+                return;
             }
-            processed++;
+            Chunk chunk = world.getChunkFromChunkCoords(chunkX, chunkZ);
+            job = TallLightingEngine.createJob(world, chunk);
+            if (job == null) return;
+            ACTIVE.put(world, job);
+            ACTIVE_KEY.put(world, key);
         }
-        if (queue.isEmpty()) PENDING.remove(event.world);
+
+        if (job.step(MAX_LIGHT_OPERATIONS_PER_TICK)) {
+            ACTIVE.remove(world);
+            ACTIVE_KEY.remove(world);
+            LinkedHashSet<Long> queue = PENDING.get(world);
+            if (queue != null && queue.isEmpty()) PENDING.remove(world);
+        }
     }
 
     private static long pack(int chunkX, int chunkZ) {
