@@ -25,6 +25,7 @@
 - Vanilla chest loot entries have been replaced with DarkBlades materials, relics, food, and equipment. The remaining loot tables should be re-audited whenever new structures are added.
 - Vanilla item textures used by authored item models (e.g. stone sword, nether star, iron ingot).
 - Armor material currently uses the vanilla iron armor texture suffix and vanilla equip sound.
+- Weapon tiers previously reused vanilla wood/stone/iron/diamond ToolMaterial values; these have now been replaced by five authored DarkBlades ToolMaterial tiers. ItemSword remains only as the underlying combat/item mechanic.
 - Some world palette and generator routines still use vanilla dirt, grass, stone, clay, packed ice, gravel, logs, planks, leaves, and water as terrain/utility building blocks. Replace these only when an authored equivalent exists and generation/save compatibility is understood.
 
 ## Completed isolation changes
