@@ -190,3 +190,11 @@ message.dark.dialogue.insight.ash_keeper=Вы понимаете предупр�
 
 message.dark.dialogue.insight.void_acolyte=Вы узнаёте в символах посвящённого предупреждающую систему: самые древние знаки указывают прочь от мест, где Покров истончён.
 message.dark.dialogue.insight.ancient_sentinel=Вы расшифровываете фрагмент клятвы стража. Древние хранители ценили сдержанность и память выше слепого повиновения.
+
+# Измерения и врата
+biome.dark.abyssal_reach=Бездонье
+biome.dark.ashen_limit=Пепельный предел
+biome.dark.forgotten_kingdom=Забытое царство
+tile.dark.abyss_gate.name=Врата в Бездонье
+tile.dark.ashen_gate.name=Врата Пепельного предела
+tile.dark.forgotten_gate.name=Врата в Забытое царство
