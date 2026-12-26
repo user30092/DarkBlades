@@ -37,3 +37,5 @@
 - Rootbound Planks, Fiber and Shafts form the first authored material chain.
 - Rootbound Pickaxe, Axe and Shovel use a custom `DARK_ROOTBOUND` tool material (harvest level 1, 160 durability, 2.5 efficiency, repairable with Rootbound Fiber).
 - All six starter recipes use DarkBlades-only ingredients; the standard crafting grid remains unchanged.
+
+- Ashen Pickaxe/Axe/Shovel form the second authored tool tier (harvest level 2) and unlock Frost Crystal/Gloom Ore after the player mines Ashen Ore with Rootbound tools.
