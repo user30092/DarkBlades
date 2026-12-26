@@ -15,6 +15,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LabelNode;
+import org.objectweb.asm.Type;
 
 /** Dimension-scoped 1.12.2 World/Chunk access transformer. */
 public final class TallWorldTransformer implements IClassTransformer {
@@ -114,7 +115,7 @@ public final class TallWorldTransformer implements IClassTransformer {
             owner.replace('.', '/'), method.name, method.desc);
     }
     private static String mapDesc(String desc) {
-        return FMLDeobfuscatingRemapper.INSTANCE.mapDesc(desc);
+        return FMLDeobfuscatingRemapper.INSTANCE.mapMethodDesc(desc);
     }
 
     private static void injectObjectOverride(MethodNode method, int[] args,
@@ -140,8 +141,11 @@ public final class TallWorldTransformer implements IClassTransformer {
         code.add(new VarInsnNode(Opcodes.ALOAD, 0));
         for (int i = 0; i < args.length; i++) {
             int local = args[i] + 1;
-            code.add(new VarInsnNode(args[i] == 1 && descriptor.endsWith(";I)I")
-                ? Opcodes.ILOAD : Opcodes.ALOAD, local));
+            Type[] hookArguments = Type.getArgumentTypes(descriptor);
+            int sort = hookArguments[i + 1].getSort();
+            int opcode = (sort == Type.INT || sort == Type.BOOLEAN || sort == Type.BYTE
+                || sort == Type.CHAR || sort == Type.SHORT) ? Opcodes.ILOAD : Opcodes.ALOAD;
+            code.add(new VarInsnNode(opcode, local));
         }
         code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, hook, descriptor, false));
         code.add(new InsnNode(Opcodes.DUP));
