@@ -69,6 +69,7 @@ public final class TallWorldTransformer implements IClassTransformer {
         requireMethod(node, owner, "getCombinedLight", "(L" + POS + ";I)I");
         requireMethod(node, owner, "getActualHeight", "()I");
         requireMethod(node, owner, "isAreaLoaded", "(IIIIIIZ)Z");
+        requireMethod(node, owner, "setBlockState", "(L" + POS + ";L" + STATE + ";I)Z");
         boolean changed = false;
         for (MethodNode method : node.methods) {
             String mapped = mapName(owner, method);
@@ -108,6 +109,11 @@ public final class TallWorldTransformer implements IClassTransformer {
             } else if ("getActualHeight".equals(mapped) && desc.equals("()I")) {
                 injectIntOverride(method, new int[] {}, "getActualHeight",
                     "(Lnet/minecraft/world/World;)I");
+                changed = true;
+            } else if ("setBlockState".equals(mapped)
+                && desc.equals("(L" + POS + ";L" + STATE + ";I)Z")) {
+                injectIntOverride(method, new int[] {0, 1, 2}, "rejectTileEntityPlacement",
+                    "(Lnet/minecraft/world/World;L" + POS + ";L" + STATE + ";I)I");
                 changed = true;
             } else if ("isAreaLoaded".equals(mapped) && desc.equals("(IIIIIIZ)Z")) {
                 if (!expandAreaLoadedHeight(method)) {
@@ -179,10 +185,82 @@ public final class TallWorldTransformer implements IClassTransformer {
                 changed = true;
             }
         }
+        changed |= patchChunkEntityLists(node, owner);
         if (!changed) throw new IllegalStateException("No Chunk methods were patched");
         return changed;
     }
 
+
+
+    private boolean patchChunkEntityLists(ClassNode node, String owner) {
+        String constructorDesc = "(L" + WORLD + ";II)V";
+        requireMethod(node, owner, "<init>", constructorDesc);
+        FieldNode worldField = findField(node, owner, "world");
+        FieldNode entityListsField = findField(node, owner, "entityLists");
+        if (worldField == null || entityListsField == null) {
+            throw new IllegalStateException("Chunk world/entityLists fields were not found");
+        }
+        boolean changed = false;
+        for (MethodNode method : node.methods) {
+            if (!"<init>".equals(method.name) || !constructorDesc.equals(mapDesc(method.desc))) continue;
+            for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (insn.getOpcode() != Opcodes.RETURN) continue;
+                InsnList code = new InsnList();
+                LabelNode vanilla = new LabelNode();
+                LabelNode done = new LabelNode();
+                code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                code.add(new FieldInsnNode(Opcodes.GETFIELD, node.name, worldField.name, worldField.desc));
+                code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "getEntitySectionCount",
+                    "(Lnet/minecraft/world/World;)I", false));
+                code.add(new InsnNode(Opcodes.DUP));
+                code.add(new InsnNode(Opcodes.ICONST_M1));
+                code.add(new JumpInsnNode(Opcodes.IF_ICMPEQ, vanilla));
+                code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                code.add(new FieldInsnNode(Opcodes.GETFIELD, node.name,
+                    entityListsField.name, entityListsField.desc));
+                code.add(new IntInsnNode(Opcodes.BIPUSH, 24));
+                code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/util/Arrays", "copyOf",
+                    "([Ljava/lang/Object;I)[Ljava/lang/Object;", false));
+                code.add(new org.objectweb.asm.tree.TypeInsnNode(Opcodes.CHECKCAST,
+                    entityListsField.desc));
+                code.add(new FieldInsnNode(Opcodes.PUTFIELD, node.name,
+                    entityListsField.name, entityListsField.desc));
+                code.add(new IntInsnNode(Opcodes.BIPUSH, 16));
+                code.add(new VarInsnNode(Opcodes.ISTORE, 4));
+                LabelNode loop = new LabelNode();
+                LabelNode loopEnd = new LabelNode();
+                code.add(loop);
+                code.add(new VarInsnNode(Opcodes.ILOAD, 4));
+                code.add(new IntInsnNode(Opcodes.BIPUSH, 24));
+                code.add(new JumpInsnNode(Opcodes.IF_ICMPGE, loopEnd));
+                code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                code.add(new FieldInsnNode(Opcodes.GETFIELD, node.name,
+                    entityListsField.name, entityListsField.desc));
+                code.add(new VarInsnNode(Opcodes.ILOAD, 4));
+                code.add(new org.objectweb.asm.tree.TypeInsnNode(Opcodes.NEW,
+                    "net/minecraft/util/ClassInheritanceMultiMap"));
+                code.add(new InsnNode(Opcodes.DUP));
+                code.add(new org.objectweb.asm.tree.LdcInsnNode(Type.getType("Lnet/minecraft/entity/Entity;")));
+                code.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
+                    "net/minecraft/util/ClassInheritanceMultiMap", "<init>",
+                    "(Ljava/lang/Class;)V", false));
+                code.add(new InsnNode(Opcodes.AASTORE));
+                code.add(new org.objectweb.asm.tree.IincInsnNode(4, 1));
+                code.add(new JumpInsnNode(Opcodes.GOTO, loop));
+                code.add(loopEnd);
+                code.add(new JumpInsnNode(Opcodes.GOTO, done));
+                code.add(vanilla);
+                code.add(new InsnNode(Opcodes.POP));
+                code.add(done);
+                method.instructions.insertBefore(insn, code);
+                changed = true;
+                break;
+            }
+        }
+        if (!changed) throw new IllegalStateException("Chunk base constructor entity section expansion failed");
+        return true;
+    }
 
     private boolean patchViewFrustum(ClassNode node, String owner) {
         requireMethod(node, owner, "setCountChunksXYZ", "(I)V");
