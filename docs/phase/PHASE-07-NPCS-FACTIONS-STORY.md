@@ -95,3 +95,11 @@
 - Client snapshots are restricted to the current dimension, 4096-block radius and 256 nearest entries.
 - Current indexing scope is DarkBlades' generated hamlets; vanilla and third-party village structures are not yet indexed.
 - Automated NBT persistence, discovery filtering and snapshot-bound tests have been added. Live generation, discovery, restart and multiplayer behavior still require runtime validation.
+
+
+### Vanilla village atlas integration
+- The Settlement Atlas now imports village centers from Minecraft 1.12.2's existing `VillageCollection` on the server.
+- Indexing runs at most once per 100 world ticks per dimension/world instance, avoiding a full village-list scan on every player tick.
+- Annihilated villages are skipped. Existing DarkBlades hamlets and vanilla villages share the same persistent registry, discovery rules and M-key map.
+- Region-aware deterministic name pools distinguish ordinary vanilla villages from ash, frost, marsh and forest settlements.
+- Added regression coverage for deterministic naming and region-specific name pools. Dedicated runtime discovery/persistence tests remain outstanding.
