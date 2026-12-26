@@ -13,7 +13,7 @@ import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
  * authoritative block/light storage for registered tall dimensions. Vanilla
  * Chunk sections remain untouched for legacy serialization and non-tall code;
  * the Mixin bridge routes tall access, collision queries, rendering and ticking here.
- * TileEntity lifecycle remains a separate integration task.</p>
+ * Live TileEntity instances remain owned by vanilla Chunk/World maps; block mutations must pass through the coremod World/Chunk bridge.</p>
  */
 public final class TallChunkStorage {
     private final int dimensionId;
