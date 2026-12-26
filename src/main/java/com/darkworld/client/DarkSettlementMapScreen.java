@@ -1,0 +1,147 @@
+package com.darkworld.client;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.text.TextFormatting;
+
+/** Persistent atlas of discovered settlements, centered on the player's current position. */
+public final class DarkSettlementMapScreen extends GuiScreen {
+    private static final int MAP_SIZE = 190;
+    private static final double PIXELS_PER_BLOCK = 0.12D;
+    private final List<Marker> markers = new ArrayList<Marker>();
+    private int playerX;
+    private int playerZ;
+    private int dimension;
+    private boolean received;
+
+    @Override public void initGui() {
+        if (mc.player != null && mc.world != null) NetworkHandler.requestSettlementMap();
+    }
+
+    public void setMapData(NBTTagCompound payload) {
+        if (payload == null || !payload.hasKey("Settlements", 9)) return;
+        int incomingDimension = payload.getInteger("Dimension");
+        if (mc.world == null || mc.world.provider.getDimension() != incomingDimension) return;
+        playerX = payload.getInteger("PlayerX");
+        playerZ = payload.getInteger("PlayerZ");
+        dimension = incomingDimension;
+        markers.clear();
+        NBTTagList list = payload.getTagList("Settlements", 10);
+        for (int i = 0; i < list.tagCount() && markers.size() < 512; i++) {
+            NBTTagCompound tag = list.getCompoundTagAt(i);
+            String name = tag.getString("Name");
+            if (name.isEmpty() || name.length() > 48) continue;
+            markers.add(new Marker(tag.getInteger("X"), tag.getInteger("Z"),
+                name, tag.getString("Region")));
+        }
+        Collections.sort(markers, new Comparator<Marker>() {
+            @Override public int compare(Marker a, Marker b) {
+                long da = distanceSquared(a.x, a.z, playerX, playerZ);
+                long db = distanceSquared(b.x, b.z, playerX, playerZ);
+                return Long.compare(da, db);
+            }
+        });
+        received = true;
+    }
+
+    @Override public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        drawDefaultBackground();
+        int left = width / 2 - 155;
+        int top = height / 2 - 112;
+        drawCenteredString(fontRenderer, TextFormatting.GOLD + "АТЛАС ПОСЕЛЕНИЙ",
+            width / 2, top - 15, 0xFFFFFF);
+
+        int mapX = left;
+        int mapY = top;
+        drawRect(mapX - 2, mapY - 2, mapX + MAP_SIZE + 2, mapY + MAP_SIZE + 2, 0xFF211B18);
+        drawRect(mapX, mapY, mapX + MAP_SIZE, mapY + MAP_SIZE, 0xFF594936);
+        drawRect(mapX + 2, mapY + 2, mapX + MAP_SIZE - 2, mapY + MAP_SIZE - 2, 0xFF786344);
+
+        for (int i = 1; i < 4; i++) {
+            int offset = i * MAP_SIZE / 4;
+            drawRect(mapX + offset, mapY + 4, mapX + offset + 1, mapY + MAP_SIZE - 4, 0x557F725B);
+            drawRect(mapX + 4, mapY + offset, mapX + MAP_SIZE - 4, mapY + offset + 1, 0x557F725B);
+        }
+        drawRect(mapX + MAP_SIZE / 2, mapY + 5, mapX + MAP_SIZE / 2 + 1,
+            mapY + MAP_SIZE - 5, 0x887F725B);
+        drawRect(mapX + 5, mapY + MAP_SIZE / 2, mapX + MAP_SIZE - 5,
+            mapY + MAP_SIZE / 2 + 1, 0x887F725B);
+
+        int centerX = mapX + MAP_SIZE / 2;
+        int centerY = mapY + MAP_SIZE / 2;
+        for (Marker marker : markers) {
+            double dx = (marker.x - playerX) * PIXELS_PER_BLOCK;
+            double dz = (marker.z - playerZ) * PIXELS_PER_BLOCK;
+            int px = centerX + (int) Math.round(dx);
+            int py = centerY + (int) Math.round(dz);
+            if (px < mapX + 5 || px > mapX + MAP_SIZE - 5
+                || py < mapY + 5 || py > mapY + MAP_SIZE - 5) continue;
+            drawRect(px - 3, py - 3, px + 4, py + 4, 0xFF20150F);
+            drawRect(px - 2, py - 2, px + 3, py + 3, 0xFFE5C47A);
+        }
+        drawRect(centerX - 3, centerY - 3, centerX + 4, centerY + 4, 0xFFB52D24);
+        drawRect(centerX - 1, centerY - 1, centerX + 2, centerY + 2, 0xFFFFE6C0);
+
+        int listX = left + MAP_SIZE + 13;
+        int y = top + 2;
+        drawString(fontRenderer, TextFormatting.GOLD + "Известные места", listX, y, 0xFFFFFF);
+        y += 15;
+        if (!received) {
+            drawString(fontRenderer, TextFormatting.GRAY + "Загрузка атласа...", listX, y, 0xCCCCCC);
+        } else if (markers.isEmpty()) {
+            drawString(fontRenderer, "Пока нет", listX, y, 0xAAAAAA);
+            drawString(fontRenderer, "известных", listX, y + 11, 0xAAAAAA);
+            drawString(fontRenderer, "поселений.", listX, y + 22, 0xAAAAAA);
+        } else {
+            int shown = Math.min(10, markers.size());
+            for (int i = 0; i < shown; i++) {
+                Marker marker = markers.get(i);
+                drawString(fontRenderer, TextFormatting.YELLOW + marker.name,
+                    listX, y, 0xFFFFFF);
+                y += 11;
+                drawString(fontRenderer, TextFormatting.GRAY + marker.x + ", " + marker.z,
+                    listX + 3, y, 0xBBBBBB);
+                y += 14;
+            }
+            if (markers.size() > shown)
+                drawString(fontRenderer, "+" + (markers.size() - shown) + " ещё",
+                    listX, y, 0xAAAAAA);
+        }
+
+        drawString(fontRenderer, "Красный: вы", left, top + MAP_SIZE + 8, 0xDDDDDD);
+        drawString(fontRenderer, "Золотой: поселение", left + 78, top + MAP_SIZE + 8, 0xDDDDDD);
+        drawCenteredString(fontRenderer, TextFormatting.GRAY + "M / ESC — закрыть",
+            width / 2, top + MAP_SIZE + 25, 0xAAAAAA);
+        super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    private static long distanceSquared(int x1, int z1, int x2, int z2) {
+        long dx = (long) x1 - x2;
+        long dz = (long) z1 - z2;
+        return dx * dx + dz * dz;
+    }
+
+    @Override protected void keyTyped(char typedChar, int keyCode) throws IOException {
+        if (keyCode == 1 || keyCode == org.lwjgl.input.Keyboard.KEY_M) {
+            mc.displayGuiScreen(null);
+            return;
+        }
+        super.keyTyped(typedChar, keyCode);
+    }
+
+    @Override public boolean doesGuiPauseGame() { return false; }
+
+    private static final class Marker {
+        final int x, z;
+        final String name, region;
+        Marker(int x, int z, String name, String region) {
+            this.x = x; this.z = z; this.name = name; this.region = region;
+        }
+    }
+}
