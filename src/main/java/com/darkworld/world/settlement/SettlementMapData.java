@@ -51,9 +51,14 @@ public final class SettlementMapData extends WorldSavedData {
         markDirty();
     }
 
-    /** Discovers the settlement the player physically reaches and charts its known neighbors. */
+    /** Compatibility helper for callers that only need the discovery state. */
     public synchronized boolean discoverAt(World world, BlockPos playerPos) {
-        if (world == null || playerPos == null || world.isRemote) return false;
+        return discoverAtWithName(world, playerPos) != null;
+    }
+
+    /** Discovers the reached settlement, charts known neighbors and returns its name once. */
+    public synchronized String discoverAtWithName(World world, BlockPos playerPos) {
+        if (world == null || playerPos == null || world.isRemote) return null;
         int dimension = world.provider.getDimension();
         Settlement closest = null;
         double closestDistance = DISCOVERY_RADIUS_SQ;
@@ -67,7 +72,7 @@ public final class SettlementMapData extends WorldSavedData {
                 closest = settlement;
             }
         }
-        if (closest == null) return false;
+        if (closest == null) return null;
         boolean changed = false;
         for (Settlement settlement : settlements) {
             if (settlement.dimension != dimension || settlement.discovered) continue;
@@ -79,7 +84,7 @@ public final class SettlementMapData extends WorldSavedData {
             }
         }
         if (changed) markDirty();
-        return changed;
+        return changed ? closest.name : null;
     }
 
     public synchronized NBTTagCompound createClientSnapshot(int dimension, int playerX, int playerZ) {
