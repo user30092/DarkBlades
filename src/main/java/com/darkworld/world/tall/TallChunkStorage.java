@@ -4,7 +4,6 @@ import java.util.Arrays;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.block.material.Material;
-import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 
 /**
@@ -21,16 +20,11 @@ public final class TallChunkStorage {
     private final boolean hasSkyLight;
     private final ExtendedBlockStorage[] sections =
         new ExtendedBlockStorage[TallWorldConstants.SECTION_COUNT];
-    // WorldServer.updateBlocks expects unused slots to contain Chunk.NULL_BLOCK_STORAGE,
-    // not null. Keep this parallel, stable view synchronized without per-tick allocation.
-    private final ExtendedBlockStorage[] tickSections =
-        new ExtendedBlockStorage[TallWorldConstants.SECTION_COUNT];
 
     public TallChunkStorage(int dimensionId, boolean hasSkyLight) {
         TallWorldRegistry.requireTallDimension(dimensionId);
         this.dimensionId = dimensionId;
         this.hasSkyLight = hasSkyLight;
-        Arrays.fill(this.tickSections, Chunk.NULL_BLOCK_STORAGE);
     }
 
     public int getDimensionId() {
@@ -131,7 +125,6 @@ public final class TallChunkStorage {
         if (section == null) {
             section = new ExtendedBlockStorage(TallWorldHeight.sectionBaseY(index), hasSkyLight);
             sections[index] = section;
-            tickSections[index] = section;
         }
         return section;
     }
@@ -156,9 +149,6 @@ public final class TallChunkStorage {
             }
         }
         System.arraycopy(replacement, 0, sections, 0, sections.length);
-        for (int i = 0; i < sections.length; i++) {
-            tickSections[i] = sections[i] == null ? Chunk.NULL_BLOCK_STORAGE : sections[i];
-        }
     }
 
     public TallSectionMask createSectionMask() {
@@ -181,7 +171,6 @@ public final class TallChunkStorage {
                 + sectionIndex + ": " + section.getYLocation());
         }
         sections[sectionIndex] = section;
-        tickSections[sectionIndex] = section == null ? Chunk.NULL_BLOCK_STORAGE : section;
     }
 
     public ExtendedBlockStorage getSection(int sectionIndex) {
@@ -195,11 +184,12 @@ public final class TallChunkStorage {
     }
 
     /**
-     * Read-only iteration view for the server random-tick loop. Callers must
-     * never replace array slots; block mutations go through TallChunkData.
+     * Read-only iteration view for WorldServer.updateBlocks. In 1.12.2,
+     * Chunk.NULL_BLOCK_STORAGE is null, and vanilla explicitly skips null
+     * section entries. Returning the stable backing array avoids per-tick copies.
      */
     public ExtendedBlockStorage[] getSectionsForIteration() {
-        return tickSections;
+        return sections;
     }
 
     public boolean isSectionEmpty(int sectionIndex) {
@@ -220,7 +210,6 @@ public final class TallChunkStorage {
 
     public void clear() {
         Arrays.fill(sections, null);
-        Arrays.fill(tickSections, Chunk.NULL_BLOCK_STORAGE);
     }
 
     private static void requireHorizontal(int x, int z) {
