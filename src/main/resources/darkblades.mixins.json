@@ -7,7 +7,8 @@
   "mixins": [
     "world.TallWorldHeightMixin",
     "chunk.TallChunkStorageMixin",
-    "world.TallWorldServerTickMixin"
+    "world.TallWorldServerTickMixin",
+    "world.TallChunkCacheMixin"
   ],
   "client": [],
   "server": [],
