@@ -13,7 +13,7 @@ import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
  * <p>This adapter is owned by the DarkBlades Chunk capability and is the
  * authoritative block/light storage for registered tall dimensions. Vanilla
  * Chunk sections remain untouched for legacy serialization and non-tall code;
- * the coremod routes tall access, collision queries, rendering and ticking here.
+ * the Mixin bridge routes tall access, collision queries, rendering and ticking here.
  * TileEntity lifecycle remains a separate integration task.</p>
  */
 public final class TallChunkStorage {
