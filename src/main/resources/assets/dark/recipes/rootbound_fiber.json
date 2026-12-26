@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [{ "item": "dark:rootbound_leaves" }],
+  "result": { "item": "dark:rootbound_fiber", "count": 2 }
+}
