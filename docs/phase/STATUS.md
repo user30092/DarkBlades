@@ -119,3 +119,10 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Adapted TallChunkData's void writeToNBT contract at capability and network serialization boundaries.
 - Corrected EnumAction package and legacy translation-key calls to the 1.12 mapping names.
 - Validation run requested after these changes; no result is assumed until CI reports it.
+
+
+### Phase 10 — Tall World follow-up correction (2026-12-26)
+- Corrected tall IBlockAccess behavior: TileEntity lookup and strong-power queries no longer silently fail above Y=255; combined-light input is clamped.
+- Corrected top-boundary neighbor-brightness handling so Y=384 behaves as open sky only in skylight dimensions.
+- Updated Tall World storage/rendering documentation to distinguish implemented Mixin facade hooks from still-unverified vanilla runtime behavior.
+- GitHub Actions runs 602–604 passed `gradle --no-daemon clean build` after the source changes, including the unit-test task. Live client/server and actual Mixin injection behavior remain unverified.
