@@ -66,3 +66,5 @@ The first code package establishes a dedicated creative category and disables va
 - In-game fresh-world, settlement placement, NPC trade, item model, dedicated-server and multiplayer checks remain pending.
 
 - Added a client resource test that checks all 15 custom item models resolve to their own `dark:items/*` PNG files.
+
+- Added `ItemDarkArmor`, custom layer 1/2 textures, four original armor icons, and a Dark Alloy repair-material binding. Resource tests check all armor textures are bundled.
