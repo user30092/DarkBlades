@@ -23,7 +23,7 @@ public final class TallLightingEvents {
         new WeakHashMap<World, TallLightingEngine.RelightJob>();
     private static final Map<World, Long> ACTIVE_KEY = new WeakHashMap<World, Long>();
 
-    private TallLightingEvents() { }
+    public TallLightingEvents() { }
 
     public static void schedule(World world, int chunkX, int chunkZ) {
         if (world == null || !TallWorldAccess.supports(world)) return;
@@ -79,7 +79,16 @@ public final class TallLightingEvents {
 
         if (job.step(MAX_LIGHT_OPERATIONS_PER_TICK)) {
             ACTIVE.remove(world);
-            ACTIVE_KEY.remove(world);
+            Long key = ACTIVE_KEY.remove(world);
+            if (key != null) {
+                int chunkX = (int) (key.longValue() >> 32);
+                int chunkZ = (int) key.longValue();
+                int changed = job.getChangedBoundaryMask();
+                if ((changed & 1) != 0) schedule(world, chunkX - 1, chunkZ);
+                if ((changed & 2) != 0) schedule(world, chunkX + 1, chunkZ);
+                if ((changed & 4) != 0) schedule(world, chunkX, chunkZ - 1);
+                if ((changed & 8) != 0) schedule(world, chunkX, chunkZ + 1);
+            }
             LinkedHashSet<Long> queue = PENDING.get(world);
             if (queue != null && queue.isEmpty()) PENDING.remove(world);
         }
