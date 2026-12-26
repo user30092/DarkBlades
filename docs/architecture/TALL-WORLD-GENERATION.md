@@ -16,6 +16,8 @@ Status: first deterministic base-terrain pass implemented for the native 24-sect
 - Forgotten Kingdom uses ancient stone, ancient-stone brick filler and rootbound soil.
 - Bedrock anchors the bottom.
 - A 3D noise field carves underground cave pockets below the surface.
+- Seven deterministic ore veins per chunk target the realm's native host rock and use realm-specific depth bands.
+- Dimension-specific landmarks are generated directly in tall storage: Abyss monoliths, Ashen bastions and Forgotten Kingdom courts.
 - Direct skylight is seeded in open air columns above the surface. Cave and lateral light propagation are not implemented.
 - The 16×16 height map is set to the exclusive top Y for each column.
 - The chunk is marked dirty once after generation rather than once per block.
