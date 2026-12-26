@@ -124,6 +124,15 @@ public final class TallWorldTransformer implements IClassTransformer {
                 injectIntOverride(method, new int[] {0, 1}, "getHeightValue",
                     "(Lnet/minecraft/world/chunk/Chunk;II)I");
                 changed = true;
+            } else if ("getLowestHeight".equals(mapped) && desc.equals("()I")) {
+                injectIntOverride(method, new int[] {}, "getLowestHeight",
+                    "(Lnet/minecraft/world/chunk/Chunk;)I");
+                changed = true;
+            } else if ("getPrecipitationHeight".equals(mapped)
+                && desc.equals("(L" + POS + ";)L" + POS + ";")) {
+                injectObjectOverride(method, new int[] {0}, "getPrecipitationHeight",
+                    "(Lnet/minecraft/world/chunk/Chunk;L" + POS + ";)L" + POS + ";");
+                changed = true;
             } else if ("getLightSubtracted".equals(mapped) && desc.equals("(L" + POS + ";I)I")) {
                 injectIntOverride(method, new int[] {0, 1}, "getChunkLightSubtracted",
                     "(Lnet/minecraft/world/chunk/Chunk;L" + POS + ";I)I");
