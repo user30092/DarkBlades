@@ -114,4 +114,55 @@ jar {
             'MixinConfigs': 'darkblades.mixins.json'
         )
     }
+
+    // Forge 1.12.2's SpecialSource reobfuscator uses an older ASM reader.
+    // It cannot parse Java 9+ multi-release entries (the observed failure was
+    // class-file major 60). Strip those entries from the shaded archive before
+    // reobfJar, while explicitly rejecting any Java > 8 class in the base tree.
+    doLast {
+        File archive = archivePath.toFile()
+        File filtered = new File(archive.parentFile, archive.name + '.filtered')
+        java.util.zip.ZipFile input = new java.util.zip.ZipFile(archive)
+        java.util.zip.ZipOutputStream output = new java.util.zip.ZipOutputStream(
+                new java.io.BufferedOutputStream(new java.io.FileOutputStream(filtered)))
+        try {
+            input.entries().each { entry ->
+                String path = entry.name
+                if (path.startsWith('META-INF/versions/') ||
+                        path == 'module-info.class' ||
+                        path.endsWith('/module-info.class')) {
+                    return
+                }
+
+                byte[] bytes
+                if (entry.directory) {
+                    bytes = new byte[0]
+                } else {
+                    bytes = input.getInputStream(entry).bytes
+                }
+
+                if (path.endsWith('.class') && bytes.length >= 8) {
+                    int major = ((bytes[6] & 0xff) << 8) | (bytes[7] & 0xff)
+                    if (major > 52) {
+                        throw new GradleException(
+                                "Java 8 target violation in shaded JAR: ${path} has class-file major ${major}")
+                    }
+                }
+
+                java.util.zip.ZipEntry copy = new java.util.zip.ZipEntry(path)
+                if (entry.time >= 0) copy.time = entry.time
+                output.putNextEntry(copy)
+                if (!entry.directory) output.write(bytes)
+                output.closeEntry()
+            }
+        } finally {
+            output.close()
+            input.close()
+        }
+
+        java.nio.file.Files.move(
+                filtered.toPath(),
+                archive.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
 }
