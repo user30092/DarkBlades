@@ -1,10 +1,10 @@
 package com.darkworld.block;
 import com.darkworld.DarkBlades;
+import com.darkworld.core.DarkCreativeTabs;
 import com.darkworld.item.DarkItems;
 import com.darkworld.world.dimension.DarkDimensions;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraftforge.event.RegistryEvent;
@@ -22,9 +22,9 @@ public final class DarkBlocks {
  public static final Block ASHSTONE_BRICKS=make("ashstone_bricks",Material.ROCK,2F,10F),CRACKED_ASHSTONE_BRICKS=make("cracked_ashstone_bricks",Material.ROCK,1.8F,8F),DARKSTONE_BRICKS=make("darkstone_bricks",Material.ROCK,3.2F,18F),CRACKED_DARKSTONE_BRICKS=make("cracked_darkstone_bricks",Material.ROCK,2.8F,15F),FROSTSTONE_BRICKS=make("froststone_bricks",Material.ROCK,2.2F,10F),FROSTSTONE_TILES=make("froststone_tiles",Material.ROCK,2F,9F);
  public static final Block RUIN_BRICK=make("ruin_brick",Material.ROCK,2.2F,10F),RUIN_BRICK_CRACKED=make("ruin_brick_cracked",Material.ROCK,1.7F,8F),RUIN_BRICK_MOSSY=make("ruin_brick_mossy",Material.ROCK,2F,10F),ANCIENT_STONE=make("ancient_stone",Material.ROCK,2.5F,12F),ANCIENT_STONE_BRICKS=make("ancient_stone_bricks",Material.ROCK,2.8F,14F),CRACKED_ANCIENT_STONE=make("cracked_ancient_stone",Material.ROCK,2.2F,10F);
  private DarkBlocks(){}
- private static Block make(String n,Material m,float h,float r){return new Block(m).setRegistryName(DarkBlades.MODID,n).setTranslationKey(DarkBlades.MODID+"."+n).setHardness(h).setResistance(r).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);}
+ private static Block make(String n,Material m,float h,float r){return new Block(m).setRegistryName(DarkBlades.MODID,n).setTranslationKey(DarkBlades.MODID+"."+n).setHardness(h).setResistance(r).setCreativeTab(DarkCreativeTabs.CONTENT);}
  private static Block gate(String n,int dimension){return new BlockDarkGate(dimension).setRegistryName(DarkBlades.MODID,n).setTranslationKey(DarkBlades.MODID+"."+n);}
- private static Block ore(String n,Item drop,int tier,int xp1,int xp2,float h,float r){return new BlockDarkOre(drop,tier,xp1,xp2,h,r).setRegistryName(DarkBlades.MODID,n).setTranslationKey(DarkBlades.MODID+"."+n).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);}
+ private static Block ore(String n,Item drop,int tier,int xp1,int xp2,float h,float r){return new BlockDarkOre(drop,tier,xp1,xp2,h,r).setRegistryName(DarkBlades.MODID,n).setTranslationKey(DarkBlades.MODID+"."+n).setCreativeTab(DarkCreativeTabs.CONTENT);}
  private static ItemBlock ib(Block b){return (ItemBlock) new ItemBlock(b).setRegistryName(b.getRegistryName());}
  @SubscribeEvent public static void blocks(RegistryEvent.Register<Block> e){e.getRegistry().registerAll(DARK_FORGE,ABYSS_GATE,ASHEN_GATE,FORGOTTEN_GATE,DEAD_SOIL,MARSH_MUD,ROOTBOUND_SOIL,PEAT_BRICKS,MARSHSTONE,ASHSTONE,FROSTSTONE,DARKSTONE,CORRUPTED_STONE,ASHEN_ORE,FROST_CRYSTAL_ORE,GLOOM_ORE,ASHSTONE_BRICKS,CRACKED_ASHSTONE_BRICKS,DARKSTONE_BRICKS,CRACKED_DARKSTONE_BRICKS,FROSTSTONE_BRICKS,FROSTSTONE_TILES,RUIN_BRICK,RUIN_BRICK_CRACKED,RUIN_BRICK_MOSSY,ANCIENT_STONE,ANCIENT_STONE_BRICKS,CRACKED_ANCIENT_STONE);}
  @SubscribeEvent public static void items(RegistryEvent.Register<Item> e){e.getRegistry().registerAll(ib(DARK_FORGE),ib(ABYSS_GATE),ib(ASHEN_GATE),ib(FORGOTTEN_GATE),ib(DEAD_SOIL),ib(MARSH_MUD),ib(ROOTBOUND_SOIL),ib(PEAT_BRICKS),ib(MARSHSTONE),ib(ASHSTONE),ib(FROSTSTONE),ib(DARKSTONE),ib(CORRUPTED_STONE),ib(ASHEN_ORE),ib(FROST_CRYSTAL_ORE),ib(GLOOM_ORE),ib(ASHSTONE_BRICKS),ib(CRACKED_ASHSTONE_BRICKS),ib(DARKSTONE_BRICKS),ib(CRACKED_DARKSTONE_BRICKS),ib(FROSTSTONE_BRICKS),ib(FROSTSTONE_TILES),ib(RUIN_BRICK),ib(RUIN_BRICK_CRACKED),ib(RUIN_BRICK_MOSSY),ib(ANCIENT_STONE),ib(ANCIENT_STONE_BRICKS),ib(CRACKED_ANCIENT_STONE));}
