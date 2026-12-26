@@ -222,3 +222,4 @@ gui.dark.atlas.region.ancient_thicket=Ancient Thicket
 gui.dark.atlas.region.forgotten_region=Unknown region
 gui.dark.atlas.zoom=Zoom: %s%%
 gui.dark.atlas.controls=Scroll: zoom · Drag: pan · M / ESC: close
+message.dark.atlas.discovered=Discovered settlement: %s. Nearby known settlements have been added to your atlas.
