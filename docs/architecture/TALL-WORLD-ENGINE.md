@@ -9,7 +9,7 @@ Target: Minecraft 1.12.2, Forge 14.23.5.2861, Java 8, Gradle 5.6.4, ForgeGradle 
 - Vanilla Overworld and unrelated dimensions retain vanilla height and storage semantics.
 - Section index is (Y - minY) >> 4; local Y is (Y - minY) & 15.
 - Y=383 is valid; Y=384 is not.
-- CubicChunks remains a declared runtime dependency until the native replacement passes integrated client/server tests.
+- CubicChunks is not a runtime dependency; the native Tall World engine is the sole development target. The engine remains experimental until integrated client/server acceptance passes.
 
 ## Repository findings (main, inspected 2026-12-26)
 
@@ -18,8 +18,8 @@ Target: Minecraft 1.12.2, Forge 14.23.5.2861, Java 8, Gradle 5.6.4, ForgeGradle 
 - DarkDimensionProvider extends WorldProviderSurface and currently uses vanilla provider behavior.
 - DarkRealmWorldGenerator is an IWorldGenerator pass that samples a surface position using World.getHeight; it does not generate a volume across all 24 vertical sections.
 - DarkWorldGeneration registers legacy IWorldGenerator passes, not a cube-native terrain pipeline.
-- DarkBlades.java declares required-after:cubicchunks; mcmod.info lists cubicchunks in dependencies; README and docs/integrations/CUBICCHUNKS.md describe it as mandatory.
-- build.gradle itself does not declare a CubicChunks Maven dependency. The hard dependency currently comes from Forge metadata.
+- DarkBlades.java and mcmod.info no longer declare CubicChunks. README and the legacy integration guide identify the native engine as the sole target.
+- build.gradle has no CubicChunks Maven dependency. There are no intended runtime API imports.
 
 ## Vanilla/Forge constraints verified against 1.12.2 Javadocs
 
@@ -50,7 +50,7 @@ Forge 1.12.2 exposes IFMLLoadingPlugin with getASMTransformerClass(), optional s
 7. Rendering: render-section enumeration and frustum integration on client only.
 8. Generation: tall-aware primer and deterministic 3D terrain stages; legacy IWorldGenerator structures remain surface/population passes until migrated.
 9. Dimension rollout: enable one test dimension first, then all three after save/network/light/render coverage.
-10. Dependency retirement: remove CubicChunks metadata only after the above is implemented and tested.
+10. Dependency retirement: completed at the metadata level by user decision; native-engine completeness and runtime acceptance remain outstanding.
 
 ## Candidate vanilla touch points (verify bytecode before transforms)
 
@@ -73,7 +73,7 @@ This list is an investigation queue, not a claim that every class must be transf
 - Do not mutate dimension 0 or vanilla dimension saves.
 - Do not claim compatibility with arbitrary terrain, lighting, optimization or rendering mods until tested.
 - First runtime acceptance target is a dedicated test world in one DarkBlades dimension.
-- Until a complete client/server vertical path exists, keep the engine experimental and CubicChunks required.
+- Until a complete client/server vertical path exists, keep the native engine experimental; CubicChunks is not required or supported as a runtime dependency.
 
 ## Implementation stages
 
