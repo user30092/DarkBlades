@@ -3,6 +3,8 @@ package com.darkworld.client;
 import com.darkworld.core.CommonProxy;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import com.darkworld.core.PlayerData;
 import com.darkworld.network.NetworkHandler;
 import net.minecraft.client.Minecraft;
@@ -51,12 +53,16 @@ public final class ClientProxy extends CommonProxy {
                 if (chunk == null) return;
                 TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
                 if (data != null && payload != null
-                    && payload.hasKey(TallChunkData.ROOT_KEY, 10)) {
+                    && payload.hasKey(TallChunkData.ROOT_KEY, 10)
+                    && payload.hasKey("TallTileEntities", 9)) {
+                    NBTTagList tileEntityTags = payload.getTagList("TallTileEntities", 10);
+                    // Bound work before replacing the currently loaded TileEntity set.
+                    if (tileEntityTags.tagCount() > 65536) return;
                     NBTTagCompound root = payload.getCompoundTag(TallChunkData.ROOT_KEY);
                     long incomingRevision = root.hasKey("Revision", 4) ? root.getLong("Revision") : 0L;
                     if (incomingRevision < data.getRevision()) return;
                     data.readFromNBT(payload);
-                    restoreTallTileEntities(world, chunk, payload.getTagList("TallTileEntities", 10));
+                    restoreTallTileEntities(world, chunk, tileEntityTags);
                     TallLightingEvents.scheduleWithNeighbors(world, chunkX, chunkZ);
                     BlockPos from = new BlockPos(chunkX << 4, TallWorldConstants.MIN_Y, chunkZ << 4);
                     BlockPos to = new BlockPos((chunkX << 4) + 15,
@@ -94,12 +100,15 @@ public final class ClientProxy extends CommonProxy {
             chunk.getTileEntityMap().remove(tileEntity.getPos());
         }
 
+        Set<BlockPos> restoredPositions = new HashSet<BlockPos>();
         for (int i = 0; i < tags.tagCount(); i++) {
             NBTTagCompound tag = tags.getCompoundTagAt(i);
+            if (!tag.hasKey("x", 3) || !tag.hasKey("y", 3) || !tag.hasKey("z", 3)) continue;
             BlockPos pos = new BlockPos(tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"));
             if ((pos.getX() >> 4) != chunk.x || (pos.getZ() >> 4) != chunk.z
                 || pos.getY() < TallWorldConstants.MIN_Y
-                || pos.getY() >= TallWorldConstants.MAX_Y_EXCLUSIVE) continue;
+                || pos.getY() >= TallWorldConstants.MAX_Y_EXCLUSIVE
+                || !restoredPositions.add(pos)) continue;
 
             net.minecraft.block.state.IBlockState state = world.getBlockState(pos);
             if (!state.getBlock().hasTileEntity(state)) continue;
