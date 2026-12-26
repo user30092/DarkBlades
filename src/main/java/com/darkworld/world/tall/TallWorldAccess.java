@@ -6,6 +6,7 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.block.Block;
 import java.util.List;
 import net.minecraft.world.World;
+import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.chunk.Chunk;
 import com.darkworld.network.NetworkHandler;
 
@@ -29,6 +30,27 @@ public final class TallWorldAccess {
                 + (blockX >> 4) + "," + (blockZ >> 4));
         }
         return data;
+    }
+
+    /**
+     * Reads logical light for the native tall layer. The packed layout matches
+     * IBlockAccess#getCombinedLight: sky in bits 20..23, block in bits 4..7.
+     */
+    public static int getCombinedLight(World world, BlockPos pos, int minimumBlockLight) {
+        requirePosition(world, pos);
+        TallChunkData data = getChunkData(world, pos.getX(), pos.getZ());
+        int block = Math.max(minimumBlockLight,
+            data.getBlockLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15));
+        int sky = data.getSkyLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15);
+        return (sky << 20) | (block << 4);
+    }
+
+    public static int getLightFor(World world, EnumSkyBlock type, BlockPos pos) {
+        requirePosition(world, pos);
+        TallChunkData data = getChunkData(world, pos.getX(), pos.getZ());
+        return type == EnumSkyBlock.SKY
+            ? data.getSkyLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15)
+            : data.getBlockLight(pos.getX() & 15, pos.getY(), pos.getZ() & 15);
     }
 
     public static IBlockState getBlockState(World world, BlockPos pos) {
