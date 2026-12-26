@@ -6,7 +6,8 @@
   "refmap": "darkblades.refmap.json",
   "mixins": [
     "world.TallWorldHeightMixin",
-    "chunk.TallChunkStorageMixin"
+    "chunk.TallChunkStorageMixin",
+    "world.TallWorldServerTickMixin"
   ],
   "client": [],
   "server": [],
