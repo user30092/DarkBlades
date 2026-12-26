@@ -5,6 +5,7 @@ import com.darkworld.world.biome.DarkBiomes;
 import com.darkworld.block.DarkBlocks;
 import com.darkworld.entity.EntitySettlementNPC;
 import com.darkworld.entity.SettlementProfession;
+import com.darkworld.world.settlement.SettlementMapData;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.tileentity.TileEntity;
@@ -53,6 +54,9 @@ public final class DarkSettlementWorldGenerator implements IWorldGenerator {
    survivor.setPosition(x+3.5D,y,z+3.5D);
    world.spawnEntity(survivor);
   }
+  SettlementMapData map = SettlementMapData.get(world);
+  if (map != null) map.register(world, x + 6, z + 6,
+      biome.getRegistryName() == null ? "forgotten_region" : biome.getRegistryName().toString());
  }
 
  private static boolean validSite(World w,int x,int z,int y,Biome biome){
