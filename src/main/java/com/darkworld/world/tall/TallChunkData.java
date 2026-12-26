@@ -7,8 +7,8 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.block.material.Material;
 
 /**
- * Per-chunk metadata owned by the native tall-world pipeline.
- * This object is not yet attached to vanilla Chunk or the Anvil loader.
+ * Per-chunk tall data attached to Forge's Chunk capability lifecycle.
+ * This stores a parallel 24-section layer; it does not replace vanilla Chunk sections.
  */
 public final class TallChunkData {
     public static final String ROOT_KEY = "DarkBladesTall";
