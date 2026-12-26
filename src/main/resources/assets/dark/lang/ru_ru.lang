@@ -181,3 +181,9 @@ message.dark.dialogue.lore_repeat.trader=Выживший добавляет т�
 message.dark.dialogue.lore_repeat.blacksmith=Кузнец напоминает: Хороший клинок полезен лишь в руках того, кто знает, когда не нужно наносить удар.
 message.dark.dialogue.lore_repeat.ash_keeper=Хранитель пепла добавляет: Если шёпот станет громче, покиньте осквернённую землю и найдите обряд очищения.
 message.dark.dialogue.remembered=Разговор возвращается к подробности, которую вы уже обсуждали.
+
+gui.dark.dialogue.insight=Попытаться понять больше
+message.dark.dialogue.insight_repeat=Вы уже обдумывали эту подсказку.
+message.dark.dialogue.insight.trader=Вы замечаете на карте выжившего безопасный путь между разрушенными дозорными башнями. Метки старые, но нанесены намеренно.
+message.dark.dialogue.insight.blacksmith=Вы распознаёте необычную структуру сплава: его закаляли возле пепельных жерл, а не в обычной печи.
+message.dark.dialogue.insight.ash_keeper=Вы понимаете предупреждение хранителя: порча следует за неутихшим горем и собирается в местах повторяющегося насилия.
