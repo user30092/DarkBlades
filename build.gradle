@@ -98,7 +98,11 @@ jar {
             dependency.isDirectory() ? dependency : zipTree(dependency)
         }
     }
-    // Mixin's ModLauncher bridge is compiled for Java 16 and is irrelevant to 1.12.2, which uses LaunchWrapper.\n    // Keep the LaunchWrapper bootstrap/service implementation and omit only the newer ModLauncher adapter.\n    exclude 'org/spongepowered/asm/launch/MixinLaunchPlugin*.class'\n    exclude 'META-INF/services/cpw.mods.modlauncher.serviceapi.ILaunchPluginService'\n    exclude 'META-INF/versions/**', 'module-info.class'
+    // Mixin's ModLauncher bridge is compiled for Java 16 and is irrelevant to 1.12.2, which uses LaunchWrapper.
+    // Keep the LaunchWrapper bootstrap/service implementation and omit only the newer ModLauncher adapter.
+    exclude 'org/spongepowered/asm/launch/MixinLaunchPlugin*.class'
+    exclude 'META-INF/services/cpw.mods.modlauncher.serviceapi.ILaunchPluginService'
+    exclude 'META-INF/versions/**', 'module-info.class'
     exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
     exclude 'META-INF/MANIFEST.MF'
     manifest {
