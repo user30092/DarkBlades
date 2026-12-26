@@ -8,7 +8,11 @@ import org.spongepowered.asm.mixin.Mixins;
 @IFMLLoadingPlugin.Name("DarkBladesTallWorld")
 @IFMLLoadingPlugin.MCVersion("1.12.2")
 @IFMLLoadingPlugin.TransformerExclusions({
-    "com.darkworld.coremod.DarkBladesLoadingPlugin"
+    // Mixin's own classes must be loaded as an untransformed library.
+    // Transforming Mixin internals during early coremod bootstrap can break
+    // resolution of nested service classes such as MixinService.LogBuffer.
+    "org.spongepowered.asm.",
+    "com.darkworld.coremod."
 })
 @IFMLLoadingPlugin.SortingIndex(5000)
 public final class DarkBladesLoadingPlugin implements IFMLLoadingPlugin {
