@@ -19,7 +19,10 @@ The transformer resolves method names and descriptors through Forge's FMLDeobfus
 - World.getLight, World.getLight(BlockPos, boolean), World.getLightFor, World.getCombinedLight and World.canSeeSky: query the logical tall light arrays.
 - Chunk.getBlockState and Chunk.setBlockState: route Y=0..383 through the capability.
 - Chunk.getHeightValue: reads the capability height map.
-- Chunk.getLightFor, Chunk.getLightSubtracted, Chunk.canSeeSky and Chunk.getTopFilledSegment: read logical tall light and section occupancy.
+- Chunk.getLightFor, Chunk.getLightSubtracted, Chunk.canSeeSky, Chunk.getTopFilledSegment and Chunk.isEmptyBetween: read logical tall light, section occupancy and the tall height map.
+- ChunkCache block/light reads: allow all 24 sections to be compiled by the stock RenderChunk section compiler.
+- ViewFrustum: allocates and indexes 24 vertical RenderChunk rows in tall dimensions.
+- RenderGlobal.getRenderChunkOffset: uses the active world's vertical build height instead of a fixed 256 ceiling.
 
 The normal World.setBlockState body remains in control. This preserves its vanilla flag processing, neighbor notifications, observers, comparator updates and world event listener notifications. The Chunk.setBlockState hook stores the state in the tall capability and sends the custom server-to-client delta.
 
@@ -34,7 +37,7 @@ The normal World.setBlockState body remains in control. This preserves its vanil
 
 This bridge is not a playable 384-high implementation by itself. Still required:
 
-1. Client ViewFrustum / RenderGlobal / RenderChunk support for 24 vertical render sections.
+1. Runtime verification of the ViewFrustum / RenderGlobal / ChunkCache 24-section render path, including VBO and display-list chunk factories.
 2. Correct chunk packet and section-mask replacement for initial tall chunk delivery; the existing custom NBT snapshot remains separate from vanilla chunk packets.
 3. Entity collision enumeration and movement integration for tall blocks.
 4. TileEntity lifecycle, ticking, lookup, save/load and packet synchronization.
