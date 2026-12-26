@@ -1,10 +1,10 @@
 # Tall World Lighting
 
-Status: section-local block-light/skylight storage access implemented; propagation and world integration are not implemented.
+Status: section-local block-light/skylight storage and persistence implemented; propagation and world integration are not implemented.
 
 ## Implemented storage access
 
-`TallChunkStorage` reads and writes the 0..15 block-light and skylight values through each section's `ExtendedBlockStorage` arrays. A dimension without skylight reports zero and rejects nonzero skylight writes. Section slots are retained even when block-empty so light-only data is not discarded. These methods do not calculate light, propagate changes, initialize skylight columns or notify neighboring chunks.
+`TallChunkStorage` reads and writes the 0..15 block-light and skylight values through each section's `ExtendedBlockStorage` arrays. A dimension without skylight reports zero and rejects nonzero skylight writes. Section slots are retained even when block-empty so light-only data is not discarded. The codec persists each allocated section's nibble arrays. These methods do not calculate light, propagate changes, initialize skylight columns or notify neighboring chunks.
 
 ## Required data
 
