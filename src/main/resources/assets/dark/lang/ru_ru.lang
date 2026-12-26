@@ -113,3 +113,11 @@ gui.dark.quest.last_rations.complete=Последние припасы — вы�
 gui.dark.quest.tempered_edge.not_started=Закалённое лезвие — ещё не обнаружено
 gui.dark.quest.tempered_edge.active=Закалённое лезвие — принесите Кузнецу 6 железных слитков
 gui.dark.quest.tempered_edge.complete=Закалённое лезвие — выполнено
+
+faction.standing.hostile=Враждебность
+faction.standing.unfriendly=Неприязнь
+faction.standing.neutral=Нейтралитет
+faction.standing.friendly=Дружелюбие
+faction.standing.allied=Союз
+message.dark.faction.hostile=Эта фракция не желает иметь с вами дела. Восстановите репутацию, прежде чем возвращаться.
+message.dark.npc.trade_cost=Для обмена требуется: %1$s × %2$s.
