@@ -25,7 +25,7 @@ public abstract class DarkAsmClassTransformer implements DarkClassTransformer {
         ClassNode node = new ClassNode();
         new ClassReader(basicClass).accept(node, 0);
         if (!transformClass(node)) return basicClass;
-        ClassWriter writer = new ClassWriter(0);
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);
         return writer.toByteArray();
     }
