@@ -29,5 +29,5 @@ This creates the native terrain data only. It does not replace vanilla `Chunk` s
 1. Port biome strata, ores, caves, vegetation and structures to operate on `TallChunkData`.
 2. Implement custom lighting propagation and section-boundary queues.
 3. Build the client chunk mesh and vertical frustum integration using `TallBlockAccess`.
-4. Integrate high-Y collision and block queries into world/entity logic.
+4. Connect `TallWorldAccess.addCollisionBoxes` and tall block queries to World/Entity collision paths.
 5. Add protocol negotiation and revisioned section updates.
