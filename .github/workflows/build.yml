@@ -8,18 +8,13 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
-    name: Forge 1.12.2 ${{ matrix.forge }}
+  build-userdev3:
+    name: Forge 1.12.2 ${{ matrix.forge }} (UserDev3)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        # Representative early, middle and final Forge 1.12.2 patch builds.
-        # This is a compatibility sampling matrix, not a claim that every
-        # historical Forge build has been runtime-tested.
         forge:
-          - 14.23.5.2768
-          - 14.23.5.2847
           - 14.23.5.2859
     steps:
       - name: Download source archive
@@ -43,6 +38,41 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: DarkBlades-Forge-1.12.2-${{ matrix.forge }}-${{ github.sha }}
+          name: DarkBlades-Forge-1.12.2-${{ matrix.forge }}-UserDev3-${{ github.sha }}
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+  build-userdev2:
+    name: Forge 1.12.2 ${{ matrix.forge }} (UserDev2)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        forge:
+          - 14.23.5.2768
+          - 14.23.5.2847
+    steps:
+      - name: Download source archive
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE"
+          curl --fail --location --retry 3 \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" \
+            | tar -xz --strip-components=1
+      - name: Set up Java 8
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Set up Gradle 4.10.3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '4.10.3'
+      - name: Build mod and run tests with ForgeGradle 2.3
+        run: gradle --no-daemon -b build-legacy.gradle -Pforge_version=${{ matrix.forge }} clean build
+      - name: Upload mod artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DarkBlades-Forge-1.12.2-${{ matrix.forge }}-UserDev2-${{ github.sha }}
           path: build/libs/*.jar
           if-no-files-found: error
