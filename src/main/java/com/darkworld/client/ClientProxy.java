@@ -1,6 +1,7 @@
 package com.darkworld.client;
 
 import com.darkworld.core.CommonProxy;
+import java.util.List;
 import com.darkworld.core.PlayerData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
@@ -15,6 +16,14 @@ public final class ClientProxy extends CommonProxy {
         DarkEntityRenderers.register();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DarkHudOverlay());
         DarkClientInput.register();
+    }
+
+    @Override public void handleDialogueOpen(final int npcId, final String title, final String body, final List<String> choices) {
+        Minecraft.getMinecraft().addScheduledTask(new Runnable() {
+            @Override public void run() {
+                Minecraft.getMinecraft().displayGuiScreen(new DarkDialogueScreen(npcId, title, body, choices));
+            }
+        });
     }
 
     @Override public void handleWeatherSync(final int weatherOrdinal) {
