@@ -18,10 +18,9 @@ import net.minecraftforge.fml.common.IWorldGenerator;
 /**
  * Generates the native 0..383 terrain layer into DarkBlades' per-chunk storage.
  *
- * <p>This intentionally does not write into vanilla Chunk sections. It creates
- * the complete high-world terrain dataset for the custom renderer/access layer.
- * The vanilla terrain remains present until the later Chunk/renderer bridge
- * replaces the legacy 0..255 path.</p>
+ * <p>This writes the authoritative 0..383 dataset into the chunk capability.
+ * The World/Chunk bridge routes vanilla gameplay reads and writes into this
+ * storage; the client renderer uses 24 vertical render sections.</p>
  */
 public final class TallTerrainGenerator implements IWorldGenerator {
     private static final IBlockState BEDROCK = Blocks.BEDROCK.getDefaultState();
