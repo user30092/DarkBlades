@@ -10,12 +10,12 @@ import java.io.IOException;
 
 /** Read-only Chronicle screen backed by server-synchronized player data. */
 public final class DarkJournalScreen extends GuiScreen {
-    private static final String[] QUEST_IDS = { "last_rations", "tempered_edge", "ashen_remnants" };
+    private static final String[] QUEST_IDS = { "last_rations", "tempered_edge", "ashen_remnants", "void_pilgrimage", "oath_of_stone" };
 
     @Override public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
         int left = width / 2 - 145;
-        int top = height / 2 - 120;
+        int top = height / 2 - 145;
         drawCenteredString(fontRenderer, TextFormatting.DARK_RED + I18n.format("gui.dark.journal.title"),
                 width / 2, top, 0xFFFFFF);
         if (mc.player != null && mc.player.hasCapability(PlayerData.CAPABILITY, null)) {
@@ -26,10 +26,12 @@ public final class DarkJournalScreen extends GuiScreen {
             y += 14;
             for (String questId : QUEST_IDS) {
                 int state = data.getQuestState(questId);
-                String status = state == 0 ? "not_started" : state == 1 ? "active" : "complete";
+                boolean multiStage = "void_pilgrimage".equals(questId) || "oath_of_stone".equals(questId);
+                String status = state == 0 ? "not_started" : state == 1 ? "active"
+                        : multiStage && state == 2 ? "stage_two" : "complete";
                 drawString(fontRenderer, I18n.format("gui.dark.quest." + questId + "." + status),
-                        left, y, state == 2 ? 0x88CC88 : 0xDDDDDD);
-                y += 20;
+                        left, y, (multiStage ? state == 3 : state == 2) ? 0x88CC88 : 0xDDDDDD);
+                y += 17;
             }
             y += 5;
             drawString(fontRenderer, TextFormatting.GOLD + I18n.format("gui.dark.journal.factions"),
@@ -45,7 +47,7 @@ public final class DarkJournalScreen extends GuiScreen {
             }
         }
         drawCenteredString(fontRenderer, I18n.format("gui.dark.journal.close"),
-                width / 2, top + 220, 0xAAAAAA);
+                width / 2, top + 270, 0xAAAAAA);
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
