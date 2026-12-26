@@ -11,7 +11,7 @@ Last updated: 2026-12-26
 | 04 — Combat & Progression | In progress | Stamina-gated weapons, recovery, guard, parry, dodge and attribute effects; consolidated validation and balance remain. |
 | 05 — Creatures & Bosses | In progress | Scavenger, Ashling and Marsh Vermin with regional spawns and telegraphed AI; temporary zombie renderers remain. |
 | 06 — Items, Crafting & Magic | In progress | Core consumables, ward charm, regional ore materials, Dark Alloy, Darkforge Blade, complete four-piece Dark Alloy armor set and the first Dark Forge workstation. The Dark Forge repairs DarkBlades weapons and Dark Alloy armor for one Dark Alloy (up to 25% durability restored); broader upgrades and heat-based forging remain. |
-| 07 — NPCs, Factions & Story | Expanded foundation implemented; validation pending | Persistent NPC roles, Steve model, barter, five factions, three persistent profession quests and a synchronized Chronicle journal. Faction diplomacy, schedules and branching dialogue remain. |
+| 07 — NPCs, Factions & Story | Expanded foundation implemented; validation pending | Persistent NPC roles, Steve model, barter, five factions, three persistent profession quests, five reputation tiers, reputation-gated trade pricing and a synchronized Chronicle journal. Faction-vs-faction relations, schedules and branching dialogue remain. |
 | 08 — Presentation | In progress | HUD, Chronicle quest/faction journal, character attribute screen; art, animation and audio remain. |
 | 09 — World Expansion | In progress | Hamlet survivors, Ancient Seal relic loot, Oathbreaker progression and Trial Grounds exploration arena; dimensions and active endgame encounters remain. |
 | 10 — Optimization & Release | Not started | — |
@@ -20,6 +20,7 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Regional ore materials now have a crafting sink: Dark Alloy, Darkforge Blade and the four-piece Dark Alloy armor set. The Dark Forge provides the standard 3×3 crafting interface and a dedicated Dark Alloy repair action; heat-based forging and broader upgrade operations remain future work.
 - Phase 07 now contains three server-authoritative repeat-proof quests: Last Rations (8 Rotten Flesh for 4 Bread), Tempered Edge (6 Iron Ingots for 2 Dark Alloy), and Ashen Remnants (3 Ashen Cores for a Ward Charm). Each grants +8 standing with its associated faction.
 - Quest state is persisted in PlayerData and the complete three-quest snapshot is synchronized to the Chronicle journal.
+- Phase 07 diplomacy now maps reputation to five standing tiers. Hostile standing blocks profession trades and quest interactions; unfriendly standing raises barter costs; friendly/allied standing lowers costs.
 - Phase 08 attribute allocation and server-side validation are implemented; runtime validation pending.
 - Strength, Agility and Vitality have bounded gameplay effects; Intellect and Willpower affect mana and corruption exposure.
 - Generated hamlets can contain one persistent profession NPC.
