@@ -26,7 +26,9 @@ The Settlement Atlas is a persistent, server-authoritative record of DarkBlades-
 - Pressing **M** opens the non-pausing atlas and requests a snapshot from the server.
 - The server sends only discovered settlements in the player's current dimension.
 - Snapshots are limited to 256 nearest entries within 4096 blocks to keep network payloads and rendering bounded.
-- The client renders a schematic parchment map centered on the player's current X/Z, gold settlement markers, and a nearest-first name/coordinate list.
+- The client renders a schematic parchment map centered on the player's current X/Z, gold settlement markers, and a nearest-first name/region/coordinate list.
+- The map supports mouse-wheel zoom and left-button drag panning. Zoom is clamped to a bounded range, and panning changes only the client view center; it never changes discovery state or server data.
+- Atlas UI strings and known biome/settlement region labels are localized in English and Russian.
 - The client never decides discovery state and cannot submit arbitrary settlement coordinates.
 
 ## Current scope and follow-up
