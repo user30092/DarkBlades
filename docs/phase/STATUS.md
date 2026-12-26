@@ -106,3 +106,8 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Changed horizontal light borders enqueue only affected neighbors, allowing iterative convergence across loaded chunks.
 - Active jobs are cancelled on chunk unload; scheduler state is cleaned up on world unload.
 - Still not incremental removal/reseed: a rebuild temporarily clears old light. Vanilla light queries and rendering are not integrated. No runtime tests/build/Actions were run.
+
+
+### Phase 10.6 — tall-aware light query API (2026-12-26)
+- Added TallWorldAccess.getLightFor and getCombinedLight, plus TallBlockAccess.getLightFor for custom tall-aware systems.
+- These methods expose logical 384-high light values but do not redirect vanilla World or stock renderer queries.
