@@ -7,7 +7,7 @@ Status: capability persistence, initial tall terrain generation, custom snapshot
 - Minecraft 1.12.2 / Forge 14.23.5.2861 / Java 8 / Gradle 5.6.4.
 - DarkBlades dimensions 71, 72 and 73: Y=0..383; 24 sections.
 - Overworld and unrelated dimensions remain vanilla-height.
-- CubicChunks remains mandatory until all acceptance gates pass.
+- CubicChunks is not a dependency; all tall-world development targets the native engine. The engine remains experimental until acceptance gates pass.
 
 ## Subphases and exit gates
 
@@ -73,18 +73,19 @@ Status: capability persistence, initial tall terrain generation, custom snapshot
 - [ ] Enable one test dimension first, then all three.
 - [ ] Test portal travel, save/reload and mixed vanilla/tall dimension sessions.
 
-### 10.10 — Remove CubicChunks
-- [ ] Only after runtime acceptance: remove required-after metadata and mcmod.info dependency.
-- [ ] Update README and installation/integration docs.
-- [ ] Verify no API imports or runtime references remain.
+### 10.10 — CubicChunks retirement (metadata removal authorized by user)
+- [x] Remove required-after metadata and mcmod.info dependency.
+- [x] Update README and legacy integration documentation to native-engine-only direction.
+- [ ] Verify no CubicChunks API imports or runtime references remain.
+- [ ] Complete native engine integration and runtime acceptance; metadata removal does not imply a playable 384-high world.
 
 ## Current repository facts
 
-DarkDimensions registers IDs 71–73. DarkDimensionProvider still extends WorldProviderSurface. DarkRealmWorldGenerator is a legacy IWorldGenerator and uses World.getHeight to find a surface; it is not a volume generator. CubicChunks is required in @Mod and mcmod.info, while build.gradle has no explicit CubicChunks dependency declaration.
+DarkDimensions registers IDs 71–73. DarkDimensionProvider still extends WorldProviderSurface. DarkRealmWorldGenerator is a legacy IWorldGenerator and uses World.getHeight to find a surface; it is not a volume generator. CubicChunks is no longer declared in @Mod or mcmod.info; build.gradle has no CubicChunks dependency declaration.
 
 ## Validation policy
 
-Per user instruction, do not use GitHub Actions or run build/tests during this coding stage. Do not describe the project as supporting playable 384-block worlds until the end-to-end gates above pass. Consolidated debugging is explicitly deferred.
+The user has authorized removal of CubicChunks and selected the native engine as the sole target. Do not describe the project as supporting playable 384-block worlds until the end-to-end gates above pass.
 
 
 ### 10.6 — first logical light propagation package (2026-12-26)
