@@ -26,4 +26,12 @@ public final class TallChunkCapabilityEvents {
         event.addCapability(ID, new TallChunkCapability.Provider(
             dimensionId, world.provider.hasSkyLight(), chunk::markDirty));
     }
+
+    @SubscribeEvent
+    public void watchChunk(ChunkWatchEvent.Watch event) {
+        EntityPlayerMP player = event.getPlayer();
+        Chunk chunk = event.getChunk();
+        TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
+        if (data != null) NetworkHandler.sendTallChunk(player, chunk, data);
+    }
 }
