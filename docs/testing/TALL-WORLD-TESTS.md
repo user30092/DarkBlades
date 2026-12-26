@@ -42,7 +42,7 @@ The current coremod bridge is experimental and has **not** been built or launche
 - [ ] Place, select, break and replace ordinary blocks at Y=254, 255, 256, 257, 367, 368, 382 and 383.
 - [ ] Confirm Y=-1 and Y=384 are rejected without exceptions.
 - [ ] Test ray tracing, collision boxes, falling, swimming and entity movement across Y=255/256 and Y=367/368 boundaries.
-- [ ] Confirm TileEntity-bearing blocks are rejected cleanly in tall dimensions and remain usable in vanilla dimensions.
+- [ ] Place, replace, save, reload and remove TileEntity blocks at Y=255, 256 and 383; verify invalidation, tick registration and client/server NBT synchronization.
 
 ### Rendering, light and ticking
 - [ ] Confirm chunk sections 0–23 render, rebuild after a full chunk snapshot and rebuild after a completed relight job.
@@ -58,3 +58,16 @@ The current coremod bridge is experimental and has **not** been built or launche
 - [ ] Repeat with two clients and verify block changes are visible to both.
 
 No GitHub Actions, Gradle build, client launch or server launch has been run for this experimental package.
+
+
+## Mixin migration additions
+
+- [ ] Verify the embedded Mixin 0.8.5 runtime loads exactly once from the Forge coremod and darkblades.refmap.json is present in the built JAR.
+- [ ] Verify every required injection reports exactly one matching target in Forge 14.23.5.2859 on both client and dedicated server.
+- [ ] Verify ordinary dimensions retain their original 16-section Chunk entity array and 16-row ViewFrustum.
+- [ ] Verify dimensions 71–73 receive 24 entity sections and 24 vertical RenderChunk rows.
+- [ ] Exercise ChunkCache block/light reads at Y=255, 256 and 383.
+- [ ] Verify server random-tick selection in sections 0, 15, 16 and 23.
+- [ ] Verify TileEntity creation/removal does not duplicate entries in loadedTileEntityList and that unload/reload restores exactly one live instance.
+
+These checks have not been run. No GitHub Actions or local Gradle build was started during this implementation pass.
