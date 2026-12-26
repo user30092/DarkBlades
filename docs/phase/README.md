@@ -13,3 +13,4 @@ The project is implemented in cohesive phase-sized batches. Build/runtime valida
 - [Phase 08 — Presentation](PHASE-08-PRESENTATION.md)
 - [Phase 09 — World Expansion](PHASE-09-WORLD-EXPANSION.md)
 - [Phase 10 — Optimization & Release](PHASE-10-OPTIMIZATION-RELEASE.md)
+- [Phase 11 — Standalone Game Identity & Vanilla Decoupling](PHASE-11-VANILLA-DECOUPLING.md)
