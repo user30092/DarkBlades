@@ -83,3 +83,15 @@
 - PlayerData version 7 stores story flags. First-time lore and insight conversations are remembered per profession and receive follow-up responses on later visits.
 - Added English and Russian dialogue text and `docs/content/DIALOGUES.md`.
 - This is a profession-driven foundation, not yet a full arbitrary dialogue graph. Per-NPC memory, journal entries for discovered lore, branching quest endings and content-defined dialogue graphs remain planned.
+
+
+### Persistent settlement atlas — first implementation
+
+- Added a world-persistent settlement registry in overworld MapStorage, shared across dimensions.
+- DarkBlades hamlets are registered only after successful generation; each receives a deterministic name derived from world seed and center coordinates.
+- Server-side proximity discovery runs once per second. Reaching 96 blocks of an uncharted hamlet discovers it and charts already registered settlements within 768 blocks of that hamlet.
+- Discovered names and coordinates survive world reloads and are sent to the client only as a server-authored snapshot.
+- Press **M** to open the non-pausing parchment-style atlas. It shows the player position, discovered settlement markers and a nearest-first name/coordinate list.
+- Client snapshots are restricted to the current dimension, 4096-block radius and 256 nearest entries.
+- Current indexing scope is DarkBlades' generated hamlets; vanilla and third-party village structures are not yet indexed.
+- Automated NBT persistence, discovery filtering and snapshot-bound tests have been added. Live generation, discovery, restart and multiplayer behavior still require runtime validation.
