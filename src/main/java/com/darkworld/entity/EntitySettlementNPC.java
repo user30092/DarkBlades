@@ -18,6 +18,7 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.world.World;
@@ -26,6 +27,9 @@ import java.util.List;
 
 public class EntitySettlementNPC extends EntityCreature {
     private SettlementProfession profession = SettlementProfession.TRADER;
+    private BlockPos homePosition = BlockPos.ORIGIN;
+    private BlockPos workPosition = BlockPos.ORIGIN;
+    private boolean hasRoutinePositions;
 
     public EntitySettlementNPC(World world) {
         super(world);
@@ -35,6 +39,7 @@ public class EntitySettlementNPC extends EntityCreature {
 
     @Override
     protected void initEntityAI() {
+        tasks.addTask(4, new EntityAISettlementRoutine(this));
         tasks.addTask(5, new EntityAIWander(this, 0.65D));
         tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
         tasks.addTask(7, new EntityAILookIdle(this));
@@ -48,6 +53,17 @@ public class EntitySettlementNPC extends EntityCreature {
     }
 
     public SettlementProfession getProfession() { return profession; }
+
+    public void setRoutinePositions(BlockPos home, BlockPos work) {
+        if (home == null || work == null) return;
+        homePosition = home.toImmutable();
+        workPosition = work.toImmutable();
+        hasRoutinePositions = true;
+    }
+
+    public boolean hasRoutinePositions() { return hasRoutinePositions; }
+    public BlockPos getHomePosition() { return homePosition; }
+    public BlockPos getWorkPosition() { return workPosition; }
 
     /** Resolve the NPC's display name on the client, where language resources are available. */
     @Override
@@ -377,11 +393,27 @@ public class EntitySettlementNPC extends EntityCreature {
     public void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound compound) {
         super.readEntityFromNBT(compound);
         setProfession(SettlementProfession.byId(compound.getInteger("DarkProfession")));
+        if (compound.getBoolean("HasRoutine")
+                && compound.hasKey("HomeX", 3) && compound.hasKey("HomeY", 3) && compound.hasKey("HomeZ", 3)
+                && compound.hasKey("WorkX", 3) && compound.hasKey("WorkY", 3) && compound.hasKey("WorkZ", 3)) {
+            setRoutinePositions(
+                    new BlockPos(compound.getInteger("HomeX"), compound.getInteger("HomeY"), compound.getInteger("HomeZ")),
+                    new BlockPos(compound.getInteger("WorkX"), compound.getInteger("WorkY"), compound.getInteger("WorkZ")));
+        }
     }
 
     @Override
     public void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound compound) {
         super.writeEntityToNBT(compound);
         compound.setInteger("DarkProfession", profession.getId());
+        compound.setBoolean("HasRoutine", hasRoutinePositions);
+        if (hasRoutinePositions) {
+            compound.setInteger("HomeX", homePosition.getX());
+            compound.setInteger("HomeY", homePosition.getY());
+            compound.setInteger("HomeZ", homePosition.getZ());
+            compound.setInteger("WorkX", workPosition.getX());
+            compound.setInteger("WorkY", workPosition.getY());
+            compound.setInteger("WorkZ", workPosition.getZ());
+        }
     }
 }
