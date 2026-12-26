@@ -20,6 +20,7 @@ The transformer resolves method names and descriptors through Forge's FMLDeobfus
 - Chunk.getBlockState and Chunk.setBlockState: route Y=0..383 through the capability.
 - Chunk.getHeightValue, Chunk.getLowestHeight and Chunk.getPrecipitationHeight: read the capability height map and compute precipitation against the actual tall block column.
 - Chunk.getLightFor, Chunk.getLightSubtracted, Chunk.canSeeSky, Chunk.getTopFilledSegment and Chunk.isEmptyBetween: read logical tall light, section occupancy and the tall height map.
+- Chunk constructor: expands its entity-section index from 16 to 24 and initializes the additional lists in registered tall dimensions, allowing entity storage/query loops to use the extra vertical range.
 - ChunkCache block/light reads: allow all 24 sections to be compiled by the stock RenderChunk section compiler.
 - ViewFrustum: allocates and indexes 24 vertical RenderChunk rows in tall dimensions.
 - RenderGlobal.getRenderChunkOffset: uses the active world's vertical build height instead of a fixed 256 ceiling.
@@ -29,7 +30,7 @@ The normal World.setBlockState body remains in control. This preserves its vanil
 ## Fail-closed behavior
 
 - Missing tall capability in a registered tall dimension throws an explicit exception instead of silently falling through to a 16-section array.
-- TileEntity blocks are rejected until a real tall TileEntity lifecycle is implemented.
+- World.setBlockState rejects TileEntity placement in tall dimensions before reaching the 16-section vanilla TileEntity path. Direct low-level Chunk writes also reject them. A real tall TileEntity lifecycle is still required.
 - Invalid Y values are left to vanilla build-height handling.
 - Non-DarkBlades dimensions use untouched vanilla code.
 
