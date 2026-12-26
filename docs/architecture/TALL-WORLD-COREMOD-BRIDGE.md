@@ -18,7 +18,7 @@ The transformer resolves method names and descriptors through Forge's FMLDeobfus
 - World.checkLight and World.checkLightFor: enqueue the logical tall relight pipeline instead of using the fixed 16-section vanilla light engine.
 - World.getLight, World.getLight(BlockPos, boolean), World.getLightFor, World.getCombinedLight and World.canSeeSky: query the logical tall light arrays.
 - Chunk.getBlockState and Chunk.setBlockState: route Y=0..383 through the capability.
-- Chunk.getHeightValue: reads the capability height map.
+- Chunk.getHeightValue, Chunk.getLowestHeight and Chunk.getPrecipitationHeight: read the capability height map and compute precipitation against the actual tall block column.
 - Chunk.getLightFor, Chunk.getLightSubtracted, Chunk.canSeeSky, Chunk.getTopFilledSegment and Chunk.isEmptyBetween: read logical tall light, section occupancy and the tall height map.
 - ChunkCache block/light reads: allow all 24 sections to be compiled by the stock RenderChunk section compiler.
 - ViewFrustum: allocates and indexes 24 vertical RenderChunk rows in tall dimensions.
