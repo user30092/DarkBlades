@@ -1,28 +1,36 @@
 # Tall World Lighting
 
-Status: logical 24-section block-light/skylight storage, full-chunk rebuild propagation and deferred world-tick scheduling are implemented. Vanilla light-query integration and runtime validation remain outstanding.
+Status: the logical 24-section light store, budgeted per-tick rebuild solver, horizontal boundary reconciliation and scheduler lifecycle are implemented. Vanilla light-query integration, renderer integration and runtime validation remain outstanding.
 
-## Implemented engine
+## Solver
 
-TallLightingEngine rebuilds the two logical light channels for one loaded chunk:
+TallLightingEngine creates a resumable RelightJob for one loaded chunk. The job advances through explicit stages:
 
-- Clears stale block-light and skylight values across all 24 sections.
-- Computes direct skylight independently for each X/Z column, beginning at Y=383 and attenuating through the actual block opacity. Opaque blocks stop the direct beam.
-- Seeds block light from each block state's emission value.
-- Uses separate breadth-first queues for skylight and block light. Propagation crosses section boundaries (including Y=15/16, 255/256 and 367/368) and attenuates by the target block's opacity, with a minimum attenuation of one.
-- Uses already-loaded horizontal neighbors as boundary sources. It never requests an unloaded neighbor chunk.
-- Marks the owning chunk dirty after the complete rebuild.
+1. Clear stale logical block-light and skylight values.
+2. Recompute direct skylight top-down for every X/Z column, beginning at Y=383 and attenuating by the actual block opacity.
+3. Seed block light from each block state's emission.
+4. Import light from the four horizontal neighboring chunks, but only when those chunks are already loaded.
+5. Propagate skylight and block light with separate breadth-first queues through all 24 vertical sections.
 
-TallLightingEvents schedules chunk rebuilds on chunk load and processes at most one queued chunk per world tick. A block mutation through TallWorldAccess queues its own chunk and its four horizontal neighbors. The client also runs the scheduler so its logical light data can be reconciled after chunk snapshots and block deltas.
+Opaque blocks stop incoming propagation. Other blocks attenuate light by their opacity, with a minimum loss of one for lateral/indirect propagation. Emitting blocks still seed their own block-light value.
 
-## Scope and limitations
+## Tick budgeting and scheduling
 
-This is a full logical chunk rebuild, not yet a fine-grained incremental remove/reseed algorithm. Large or densely lit chunks can still make a tick expensive; the scheduler limits the number of chunks per tick but does not yet budget individual queue operations.
+TallLightingEvents retains the active job's cursor and propagation queues across world ticks. Each world receives a budget of 4096 voxel/queue operations per END tick; a queue node examines at most six adjacent cells. This bounds the solver's work per tick rather than rebuilding an entire chunk synchronously.
 
-The engine propagates within one chunk and imports light from loaded horizontal neighbors. It does not force-load missing chunks, and it does not yet run a reverse boundary reconciliation when a neighboring chunk's light changes later. Chunk load and mutation scheduling provide the first reconciliation pass, not a proof of globally converged light across arbitrary load orders.
+Jobs are coalesced by chunk coordinate. Chunk load, terrain generation, high-Y block mutation, and client snapshot/delta receipt enqueue relighting. An active job is cancelled if its chunk unloads; a later chunk-load event schedules a fresh pass. Pending and active scheduler state is cleared on world unload.
 
-The arrays are still stored in DarkBlades' capability-backed parallel chunk layer. Vanilla World.getLightFor, vanilla rendering, mob spawning and block updates do not automatically use this light data. No playable 384-high world is implied.
+At job start, the four horizontal border light planes are fingerprinted. At completion, changed borders enqueue only the corresponding neighbors. This lets light changes converge across loaded chunk boundaries without unconditional neighbor ping-pong. Unloaded chunks are never force-loaded by the solver.
+
+## Important limitations
+
+- The algorithm is still a budgeted full-chunk rebuild, not an incremental light-removal/reseed algorithm. It clears old light first, so a chunk can temporarily have incomplete light while the multi-tick job runs.
+- A chunk save during an unfinished rebuild may persist intermediate light arrays. Chunk load schedules a new rebuild, but there is no persisted job cursor.
+- Boundary reconciliation only proceeds through loaded chunks. A chunk that remains unloaded has no current light result until it is loaded.
+- The scheduler's budget counts voxel and queue-node operations; it does not yet adapt to wall-clock time or memory pressure.
+- Logical light values remain in DarkBlades' capability-backed parallel chunk layer. Vanilla World.getLightFor, vanilla chunk rendering, mob spawning and ordinary block queries do not automatically consume them.
+- No playable 384-high world is implied.
 
 ## Validation still required
 
-Test full-dark columns, open-sky columns, caves, overhangs, block-light sources, source removal, opacity changes, section transitions 15/16, 255/256, 367/368, chunk borders, save/reload and incremental relight after chunk arrival. Performance profiling is also required before enabling large-scale realm generation.
+Test direct skylight, opaque roofs, translucent blocks, caves, overhangs, block-light sources and removal, opacity changes, section transitions 15/16, 255/256 and 367/368, horizontal chunk borders, save/reload during an active job, chunk unload/reload, and convergence with different chunk-load orders. Profile tick time and queue memory before enabling large-scale realms.
