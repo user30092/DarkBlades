@@ -52,7 +52,7 @@ public final class DarkSettlementWorldGenerator implements IWorldGenerator {
    SettlementProfession[] professions=SettlementProfession.values();
    survivor.setProfession(professions[random.nextInt(professions.length)]);
    survivor.setPosition(x+3.5D,y,z+3.5D);
-   survivor.setRoutinePositions(new BlockPos(x+3,y,z+3), new BlockPos(x+6,y,z+6));
+   survivor.setRoutinePositions(new BlockPos(x+3,y,z+3), new BlockPos(x+7,y,z+6));
    world.spawnEntity(survivor);
   }
   SettlementMapData map = SettlementMapData.get(world);
