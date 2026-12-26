@@ -173,8 +173,7 @@ public final class TallLightingEngine {
             int opacity = opacity(pos);
             int previous = index % TallWorldConstants.HEIGHT == 0 ? 15
                 : storage.getSkyLight(x, y + 1, z);
-            int light = opacity >= 15 ? 0
-                : opacity == 0 ? previous : Math.max(0, previous - opacity);
+            int light = TallLightingMath.directSky(previous, opacity);
             if (light > 0) {
                 storage.setSkyLight(x, y, z, light);
                 if (light > 1) skyQueue.add(new LightNode(x, y, z, light));
@@ -239,9 +238,7 @@ public final class TallLightingEngine {
                 if (x < 0 || x > 15 || z < 0 || z > 15
                     || !TallWorldHeight.contains(y)) continue;
                 BlockPos target = new BlockPos(baseX + x, y, baseZ + z);
-                int loss = attenuation(target);
-                if (loss >= 15) continue;
-                int candidate = current - loss;
+                int candidate = TallLightingMath.propagate(current, opacity(target));
                 if (candidate <= 0) continue;
                 int previous = sky
                     ? storage.getSkyLight(x, y, z)
@@ -266,7 +263,7 @@ public final class TallLightingEngine {
 
         private int emission(BlockPos pos) {
             IBlockState state = access.getBlockState(pos);
-            return Math.max(0, Math.min(15, state.getLightValue(access, pos)));
+            return TallLightingMath.clampLight(state.getLightValue(access, pos));
         }
     }
 
