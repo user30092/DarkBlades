@@ -31,3 +31,9 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Quest state supports 0..3 while preserving state 2 as completion for the original three one-stage quests. The two new chain states are synchronized and displayed separately in the Chronicle.
 
 - Phase 07 diplomacy now applies rival pressure to effective NPC standing without mutating saved reputation: Order of Ash/Cult of the Void and Cult of the Void/Ancient Guardians are rivals. Friendly/Allied rivals reduce standing; hostile rivals provide limited relief.
+
+
+### Latest implementation — NPC dialogue foundation
+- Implemented localized dialogue GUI, server-authoritative choice handling, attribute-gated insight responses, profession lore, quest/trade options and persistent story memory flags.
+- PlayerData schema advanced to version 7; prior data versions continue to load through the existing migration path.
+- Added dialogue protocol and documentation. Build/runtime validation is intentionally deferred until the larger coding batch is complete.
