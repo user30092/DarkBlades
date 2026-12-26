@@ -1,6 +1,5 @@
 package com.darkworld.coremod.darkmixin;
 
-import com.darkworld.coremod.TallWorldHooks;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
@@ -14,7 +13,6 @@ public final class DarkWorldHeightTransformer extends DarkAsmClassTransformer {
 
     public DarkWorldHeightTransformer() {
         super("net.minecraft.world.World");
-        DarkMixinAudit.expect("World.getLight(BlockPos)", 1);
         DarkMixinAudit.expect("World.getLight(BlockPos,boolean)", 1);
         DarkMixinAudit.expect("World.canSeeSky(BlockPos)", 1);
         DarkMixinAudit.expect("World.getCombinedLight(BlockPos,int)", 1);
@@ -23,8 +21,6 @@ public final class DarkWorldHeightTransformer extends DarkAsmClassTransformer {
 
     @Override
     protected boolean transformClass(ClassNode node) {
-        inject(node, "(Lnet/minecraft/util/math/BlockPos;)I",
-            "getLight", "World.getLight(BlockPos)");
         inject(node, "(Lnet/minecraft/util/math/BlockPos;Z)I",
             "getLightWithNeighbors", "World.getLight(BlockPos,boolean)");
         inject(node, "(Lnet/minecraft/util/math/BlockPos;)Z",
