@@ -1,5 +1,6 @@
 package com.darkworld.block;
 
+import com.darkworld.core.DarkCreativeTabs;
 import com.darkworld.world.dimension.DarkRealmTeleporter;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -21,8 +22,7 @@ public final class BlockDarkGate extends Block {
         setHardness(4.0F);
         setResistance(20.0F);
         setHarvestLevel("pickaxe", 2);
-        setCreativeTab(net.minecraft.creativetab.CreativeTabs.DECORATIONS);
-        setCreativeTab(net.minecraft.creativetab.CreativeTabs.DECORATIONS);
+        setCreativeTab(DarkCreativeTabs.CONTENT);
     }
 
     @Override
