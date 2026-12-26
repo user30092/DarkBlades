@@ -101,3 +101,14 @@ Tall block writes no longer reject every TileEntity block. When a tall block cha
 - marks the chunk dirty so vanilla chunk serialization persists its TileEntity map alongside the TallChunkData capability.
 
 This reuses vanilla's 1.12.2 TileEntity storage and lifecycle instead of inventing a second map. It remains an initial bridge: high-Y NBT load ordering, chunk unload/reload, client update packets, ticking and renderer behaviour must be verified before calling TileEntity support complete.
+
+
+## Third migration pass: Chunk lifecycle and server ticking
+
+The Mixin migration now also owns:
+- Chunk construction: expands the vanilla entity-section index from 16 to 24 for registered tall dimensions.
+- Chunk relight lifecycle: suppresses vanilla 0..255 relight paths and queues the TallLightingEvents pipeline instead.
+- Chunk light-population hook: marks the tall chunk's logical light population and schedules the tall relight pipeline.
+- WorldServer random ticking: redirects the vanilla section-array lookup to TallChunkData's 24-section iteration view.
+
+The legacy ASM transformer no longer targets World, Chunk or WorldServer. It currently remains only for ChunkCache and client renderer integration (ViewFrustum and RenderGlobal). This reduces overlap and leaves the remaining client-side bytecode work isolated.
