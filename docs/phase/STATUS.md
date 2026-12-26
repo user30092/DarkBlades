@@ -196,3 +196,5 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - Rebuilt generated hamlet masonry and marsh bridge deck/rails from DarkBlades blocks; functional chest, torch and glass-pane blocks remain as technical interactions.
 - Added client item-model registration for Scavenger Meat and Field Ration.
 - Forge CI for the complete current code/resource package is running; do not treat it as passed until all three Forge matrix jobs complete successfully.
+
+- Validation completed for the Phase 11 source/resource package: GitHub Actions run [52010417080](https://github.com/user30092/DarkBlades/actions/runs/52010417080) passed all three Forge 1.12.2 matrix builds (14.23.5.2768, 14.23.5.2847, 14.23.5.2859), including `compileJava`, `testClasses`, and `test`. This confirms build/test compatibility, not in-game runtime behavior.
