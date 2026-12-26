@@ -4,6 +4,14 @@ import com.darkworld.core.CommonProxy;
 import java.util.List;
 import com.darkworld.core.PlayerData;
 import net.minecraft.client.Minecraft;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTUtil;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
+import com.darkworld.world.tall.TallChunkCapability;
+import com.darkworld.world.tall.TallChunkData;
+import com.darkworld.world.tall.TallWorldRegistry;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -16,6 +24,42 @@ public final class ClientProxy extends CommonProxy {
         DarkEntityRenderers.register();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DarkHudOverlay());
         DarkClientInput.register();
+    }
+
+
+    @Override public void handleTallChunkSync(final int dimension, final int chunkX,
+                                               final int chunkZ, final NBTTagCompound payload) {
+        Minecraft.getMinecraft().addScheduledTask(new Runnable() {
+            @Override public void run() {
+                World world = Minecraft.getMinecraft().world;
+                if (world == null || world.provider.getDimension() != dimension
+                    || !TallWorldRegistry.isTallDimension(dimension)) return;
+                Chunk chunk = world.getChunkFromChunkCoords(chunkX, chunkZ);
+                TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
+                if (data != null) data.readFromNBT(payload);
+            }
+        });
+    }
+
+    @Override public void handleTallBlockUpdate(final int dimension, final int x, final int y,
+                                                 final int z, final NBTTagCompound stateTag) {
+        Minecraft.getMinecraft().addScheduledTask(new Runnable() {
+            @Override public void run() {
+                World world = Minecraft.getMinecraft().world;
+                if (world == null || world.provider.getDimension() != dimension
+                    || !TallWorldRegistry.isTallDimension(dimension)
+                    || y < 0 || y >= 384) return;
+                net.minecraft.block.state.IBlockState state = NBTUtil.readBlockState(stateTag);
+                if (state == null) return;
+                BlockPos pos = new BlockPos(x, y, z);
+                Chunk chunk = world.getChunkFromChunkCoords(x >> 4, z >> 4);
+                TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
+                if (data == null) return;
+                net.minecraft.block.state.IBlockState old =
+                    data.setBlockState(x & 15, y, z & 15, state);
+                if (!old.equals(state)) world.notifyBlockUpdate(pos, old, state, 3);
+            }
+        });
     }
 
     @Override public void handleDialogueOpen(final int npcId, final String title, final String body, final List<String> choices) {
