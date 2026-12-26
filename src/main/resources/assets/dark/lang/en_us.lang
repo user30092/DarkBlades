@@ -187,3 +187,6 @@ message.dark.dialogue.insight_repeat=You have already considered this clue.
 message.dark.dialogue.insight.trader=You notice the survivor's map marks a safe route between the broken watchposts. The marks are old, but deliberate.
 message.dark.dialogue.insight.blacksmith=You recognize the alloy's unusual grain: it was tempered near ash vents, not in an ordinary furnace.
 message.dark.dialogue.insight.ash_keeper=You understand the keeper's warning: corruption follows unresolved grief and gathers around places of repeated violence.
+
+message.dark.dialogue.insight.void_acolyte=You recognize the acolyte's symbols as a warning system: the oldest marks point away from places where the Veil is thin.
+message.dark.dialogue.insight.ancient_sentinel=You decipher a fragment of the sentinel's oath. The old guardians valued restraint and remembrance above obedience.
