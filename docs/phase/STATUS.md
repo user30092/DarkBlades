@@ -15,10 +15,11 @@ Last updated: 2026-12-26
 | 08 — Presentation | In progress | HUD, Chronicle quest/faction journal, character attribute screen; art, animation and audio remain. |
 | 09 — World Expansion | In progress; Tall World paused | Three custom realms (IDs 71–73), functional gateway blocks and survival recipes, safe return-capable teleporter, realm biomes, chunk-local landmarks/deposits, initial Ashling/Scavenger ecology, realm-specific weather and corruption exposure. **Tall World Engine development is paused by user direction**; CubicChunks remains removed as a runtime dependency. Continue realm content and ordinary-height gameplay without expanding Tall World. |
 | 10 — Optimization & Release | Not started | — |
+| 11 — Standalone Game Identity & Vanilla Decoupling | In progress | Minecraft remains the technical runtime; standard inventory GUI/hotbar retained. Own creative catalogue, disabled vanilla map-feature structures, authored NPC food/material progression, core equipment recipes and chest loot are in place. Terrain palette, original art/audio and broader content audit remain. |
 
 Implementation is batched by phase. Consolidated validation follows completion of planned phase coding.
 - Regional ore materials now have a crafting sink: Dark Alloy, Darkforge Blade and the four-piece Dark Alloy armor set. The Dark Forge provides the standard 3×3 crafting interface and a dedicated Dark Alloy repair action; heat-based forging and broader upgrade operations remain future work.
-- Phase 07 now contains three server-authoritative repeat-proof quests: Last Rations (8 Rotten Flesh for 4 Bread), Tempered Edge (6 Iron Ingots for 2 Dark Alloy), and Ashen Remnants (3 Ashen Cores for a Ward Charm). Each grants +8 standing with its associated faction.
+- Phase 07 now contains three server-authoritative repeat-proof quests: Last Rations (8 Scavenger Meat for 4 Field Rations), Tempered Edge (6 Ashen Ore Chunks for 2 Dark Alloy), and Ashen Remnants (3 Ashen Cores for a Ward Charm). Each grants +8 standing with its associated faction.
 - Quest state is persisted in PlayerData and the complete three-quest snapshot is synchronized to the Chronicle journal.
 - Phase 07 diplomacy now maps reputation to five standing tiers. Hostile standing blocks profession trades and quest interactions; unfriendly standing raises barter costs; friendly/allied standing lowers costs.
 - Phase 08 attribute allocation and server-side validation are implemented; runtime validation pending.
@@ -27,7 +28,7 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Added the persistent Settlement Atlas: generated hamlets and vanilla villages known to `VillageCollection` receive stable region-aware names; server-side proximity discovery charts nearby known settlements, saved discovery survives reloads, and the M-key atlas displays discovered markers and coordinates. Unsupported third-party village systems still need explicit adapters; live runtime validation remains outstanding.
 - Ancient Seal is available as rare chest loot; Oathbreaker is craftable only after finding a seal.
 - Trial Grounds are generated from a dedicated deterministic placement slot; the chest has its own balanced loot table. No boss encounter is claimed yet.
-- Phase 07 profession offerings are implemented: Bread to the Survivor (+2), Dark Alloy to the Blacksmith (+3), Cleansing Tonic to the Ash Keeper (+2); each faction accepts one offering per player per in-game day, persisted in PlayerData data version 6.
+- Phase 07 profession offerings are implemented: Field Ration to the Survivor (+2), Dark Alloy to the Blacksmith (+3), Cleansing Tonic to the Ash Keeper (+2); each faction accepts one offering per player per in-game day, persisted in PlayerData data version 6.
 - Phase 07 now includes Void Acolyte and Ancient Sentinel professions. Their two-stage quests use Gloom Shards/Ashen Cores and Frost Crystals/Dark Alloy respectively; rewards are Cleansing Tonics and an Ancient Seal, with +12 faction reputation.
 - Quest state supports 0..3 while preserving state 2 as completion for the original three one-stage quests. The two new chain states are synchronized and displayed separately in the Chronicle.
 - Phase 07 diplomacy now applies rival pressure to effective NPC standing without mutating saved reputation: Order of Ash/Cult of the Void and Cult of the Void/Ancient Guardians are rivals. Friendly/Allied rivals reduce standing; hostile rivals provide limited relief.
@@ -171,3 +172,17 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - The Settlement Atlas UI now localizes its labels and region names and supports mouse-wheel zoom plus drag panning without changing server-authoritative discovery.
 
 - Generated hamlet residents now persist home/work anchors and follow a world-time schedule; schedule boundary tests are included. Live pathfinding validation remains pending.
+
+
+### Phase 11 — standalone game identity and vanilla decoupling (2026-12-27)
+- Product direction is now explicit: DarkBlades is a standalone dark-fantasy block-world RPG using Minecraft 1.12.2/Forge as its technical runtime. The standard Minecraft player inventory screen, hotbar, slots and item-stack mechanics are intentionally retained.
+- Added `docs/architecture/GAME-IDENTITY.md`, `docs/architecture/VANILLA-DEPENDENCY-AUDIT.md`, and `docs/phase/PHASE-11-VANILLA-DECOUPLING.md`. Phase 08 now explicitly forbids replacing the standard inventory screen.
+- Added the dedicated DarkBlades creative tab and moved existing authored blocks, items, stations, weapons, armor and consumables into it; English/Russian labels are present.
+- The DarkBlades world preset now creates the Overworld chunk generator with vanilla map features disabled. DarkBlades' own ordered world generators remain active. Base DarkBiome spawn lists are empty and receive only DarkBlades creature entries; runtime fresh-world verification remains pending.
+- Added Scavenger Meat and Field Ration as authored ItemFood items. Scavenger drops, Survivor trades/donations/Last Rations, and hamlet food loot now use these items.
+- Blacksmith contracts/trades now use Ashen Ore Chunks rather than vanilla iron ingots.
+- Current authored chest loot tables have been converted to DarkBlades items/materials/relics.
+- Core weapon, Dark Forge, Scavenger Knife and Cleansing Tonic recipes now use DarkBlades materials rather than vanilla sticks, iron, diamond, flint, furnace, ghast tear or golden carrot.
+- Replaced vanilla wood/stone/iron/diamond weapon material tiers with five authored DarkBlades ToolMaterial definitions. The ItemSword class remains as a mechanical base.
+- Still outstanding: full recipe/loot audit, remaining vanilla terrain palette and texture/audio dependencies, original food/item/armor textures, authored basic tools and ranged weapons, save migration policy, fresh-world/multiplayer/dedicated-server runtime validation.
+- Tall World Engine remains paused; no Phase 10 expansion was made in this package.
