@@ -9,7 +9,7 @@ import net.minecraft.item.ItemSword;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
-import net.minecraft.item.EnumAction;
+import net.minecraft.util.EnumAction;
 import net.minecraft.world.World;
 
 public final class ItemDarkWeapon extends ItemSword {
