@@ -24,7 +24,7 @@
 
 ## Presentation and remaining work
 
-- The current renderer deliberately reuses the temporary zombie silhouette and is not the final Warden art.
+- The current renderer uses the vanilla iron-golem model and stone texture as a temporary guardian silhouette. Its entity-dependent vanilla animation hook is bypassed because that hook assumes the rendered entity is a vanilla iron golem; the final Warden still needs its own model, texture and animation set.
 - A dedicated model, texture, animation set, sound set, arena-specific ambient audio and more varied boss attack patterns remain planned.
 - Automated tests cover the pure health-phase profile and its tuning invariants.
 - CI compilation and live in-game encounter validation are still required; no runtime behavior is claimed until tested in a real client/server world.
