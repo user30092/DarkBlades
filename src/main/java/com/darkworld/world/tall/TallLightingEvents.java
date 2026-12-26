@@ -86,6 +86,17 @@ public final class TallLightingEvents {
             ACTIVE_KEY.put(world, key);
         }
 
+        Long runningKey = ACTIVE_KEY.get(world);
+        if (runningKey != null) {
+            int runningX = (int) (runningKey.longValue() >> 32);
+            int runningZ = (int) runningKey.longValue();
+            if (!world.isBlockLoaded(new BlockPos(runningX << 4, 0, runningZ << 4))) {
+                ACTIVE.remove(world);
+                ACTIVE_KEY.remove(world);
+                return; // the next ChunkEvent.Load will enqueue a fresh rebuild
+            }
+        }
+
         if (job.step(MAX_LIGHT_OPERATIONS_PER_TICK)) {
             ACTIVE.remove(world);
             Long key = ACTIVE_KEY.remove(world);
