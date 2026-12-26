@@ -4,11 +4,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.CRC32;
+import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTUtil;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.chunk.NibbleArray;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 
@@ -90,7 +92,21 @@ public final class TallChunkSectionCodec {
 
         IBlockState[] palette = new IBlockState[paletteSize];
         for (int i = 0; i < paletteSize; i++) {
-            IBlockState state = NBTUtil.readBlockState(paletteTag.getCompoundTagAt(i));
+            NBTTagCompound stateTag = paletteTag.getCompoundTagAt(i);
+            if (!stateTag.hasKey("Name", 8)) {
+                throw new IllegalArgumentException("Palette entry " + i + " has no block registry name");
+            }
+            ResourceLocation blockName;
+            try {
+                blockName = new ResourceLocation(stateTag.getString("Name"));
+            } catch (RuntimeException invalidName) {
+                throw new IllegalArgumentException("Invalid block registry name in palette entry " + i,
+                    invalidName);
+            }
+            if (!Block.REGISTRY.containsKey(blockName)) {
+                throw new IllegalArgumentException("Missing block registry entry: " + blockName);
+            }
+            IBlockState state = NBTUtil.readBlockState(stateTag);
             if (state == null) {
                 throw new IllegalArgumentException("Unknown block state in palette entry " + i);
             }
