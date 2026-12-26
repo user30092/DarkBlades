@@ -13,6 +13,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /** Guards the standalone progression boundary for authored recipes and chest loot. */
@@ -41,6 +42,25 @@ public class DarkContentResourceTest {
             for (String item : ingredients) {
                 assertTrue("Vanilla ingredient in " + recipe + ": " + item, item.startsWith("dark:"));
             }
+        }
+    }
+
+    @Test
+    public void authoredItemModelsUseBundledDarkBladesTextures() throws Exception {
+        String[] items = {
+                "scavenger_meat", "field_ration", "ashen_core", "frost_crystal",
+                "gloom_shard", "dark_alloy", "ancient_seal", "ward_charm",
+                "cleansing_tonic", "ashen_ore_chunk", "scavenger_knife",
+                "rusted_sword", "heavy_cleaver", "darkforge_blade", "oathbreaker"
+        };
+        for (String item : items) {
+            JsonObject model = readJson("assets/dark/models/item/" + item + ".json");
+            String texture = model.getAsJsonObject("textures").get("layer0").getAsString();
+            assertEquals("Item model must use its own texture: " + item, "dark:items/" + item, texture);
+            InputStream png = DarkContentResourceTest.class.getClassLoader()
+                    .getResourceAsStream("assets/dark/textures/items/" + item + ".png");
+            assertNotNull("Missing original item texture: " + item, png);
+            png.close();
         }
     }
 
