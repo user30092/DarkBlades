@@ -24,6 +24,7 @@ import org.apache.logging.log4j.Logger;
 public final class TallWorldHooks {
     private static final Logger LOGGER = LogManager.getLogger("DarkBladesTallWorld");
     private static final AtomicBoolean[] HEIGHT_TRACE = traceFlags();
+    private static final AtomicBoolean[] WORLD_WRITE_TRACE = traceFlags();
     private static final AtomicBoolean[] VALID_TRACE = traceFlags();
     private static final AtomicBoolean[] WRITE_TRACE = traceFlags();
 
@@ -47,6 +48,13 @@ public final class TallWorldHooks {
                 hook, side == 0 ? "client" : "server",
                 world.provider.getDimension(), pos, detail);
         }
+    }
+
+    /** Logs the actual World.setBlockState entry, avoiding height-query traces consumed by reads. */
+    public static void traceWorldSetBlockState(World world, BlockPos pos,
+                                               IBlockState state, int flags) {
+        traceHighY("World.setBlockState", world, pos,
+            "state=" + state + " flags=" + flags, WORLD_WRITE_TRACE);
     }
 
     public static boolean isTall(World world) {
