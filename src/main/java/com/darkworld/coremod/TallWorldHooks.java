@@ -22,6 +22,16 @@ public final class TallWorldHooks {
             && TallWorldRegistry.isTallDimension(world.provider.getDimension());
     }
 
+    public static int rejectTileEntityPlacement(World world, BlockPos pos,
+                                                 IBlockState state, int flags) {
+        if (!isTall(world) || pos == null || state == null || !contains(pos.getY())) return -1;
+        return state.getBlock().hasTileEntity(state) ? 0 : -1;
+    }
+
+    public static int getEntitySectionCount(World world) {
+        return isTall(world) ? TallWorldConstants.SECTION_COUNT : -1;
+    }
+
     public static int isOutsideBuildHeight(World world, BlockPos pos) {
         if (!isTall(world) || pos == null) return -1;
         return isOutsideBuildHeight(pos.getY()) ? 1 : 0;
