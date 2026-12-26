@@ -3,6 +3,7 @@ package com.darkworld.world.tall;
 import java.util.Arrays;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 
 /**
@@ -60,8 +61,7 @@ public final class TallChunkStorage {
             if (state.getBlock() == Blocks.AIR) {
                 return Blocks.AIR.getDefaultState();
             }
-            section = new ExtendedBlockStorage(TallWorldHeight.sectionBaseY(index), hasSkyLight);
-            sections[index] = section;
+            section = getOrCreateSection(index);
         }
 
         IBlockState previous = section.get(x, localY, z);
@@ -69,6 +69,70 @@ public final class TallChunkStorage {
         // Keep allocated empty sections: their light arrays may still contain
         // data until the dedicated relighting pipeline has reconciled them.
         return previous;
+    }
+
+
+    public int getBlockLight(int x, int y, int z) {
+        requireHorizontal(x, z);
+        ExtendedBlockStorage section = sections[TallWorldHeight.sectionIndex(y)];
+        return section == null ? 0
+            : section.getBlockLight(x, TallWorldHeight.localY(y), z);
+    }
+
+    public void setBlockLight(int x, int y, int z, int value) {
+        requireHorizontal(x, z);
+        requireLightValue(value);
+        int index = TallWorldHeight.sectionIndex(y);
+        ExtendedBlockStorage section = getOrCreateSection(index);
+        section.setBlockLight(x, TallWorldHeight.localY(y), z, value);
+    }
+
+    public int getSkyLight(int x, int y, int z) {
+        requireHorizontal(x, z);
+        if (!hasSkyLight) return 0;
+        ExtendedBlockStorage section = sections[TallWorldHeight.sectionIndex(y)];
+        return section == null ? 0
+            : section.getSkyLight(x, TallWorldHeight.localY(y), z);
+    }
+
+    public void setSkyLight(int x, int y, int z, int value) {
+        requireHorizontal(x, z);
+        requireLightValue(value);
+        if (!hasSkyLight) {
+            if (value != 0) throw new IllegalStateException("This dimension has no skylight");
+            return;
+        }
+        int index = TallWorldHeight.sectionIndex(y);
+        ExtendedBlockStorage section = getOrCreateSection(index);
+        section.setSkyLight(x, TallWorldHeight.localY(y), z, value);
+    }
+
+    /**
+     * Recalculates one column's exclusive top Y from stored block states.
+     * This is a geometric top-of-non-air map, not a skylight propagation pass.
+     */
+    public int recalculateColumnHeight(int x, int z) {
+        requireHorizontal(x, z);
+        for (int y = TallWorldConstants.MAX_Y_EXCLUSIVE - 1;
+             y >= TallWorldConstants.MIN_Y; y--) {
+            if (getBlockState(x, y, z).getMaterial() != Material.AIR) return y + 1;
+        }
+        return TallWorldConstants.MIN_Y;
+    }
+
+    private ExtendedBlockStorage getOrCreateSection(int index) {
+        ExtendedBlockStorage section = sections[index];
+        if (section == null) {
+            section = new ExtendedBlockStorage(TallWorldHeight.sectionBaseY(index), hasSkyLight);
+            sections[index] = section;
+        }
+        return section;
+    }
+
+    private static void requireLightValue(int value) {
+        if (value < 0 || value > 15) {
+            throw new IllegalArgumentException("Light value must be in [0, 15]: " + value);
+        }
     }
 
     public ExtendedBlockStorage getSection(int sectionIndex) {
