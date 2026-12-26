@@ -165,3 +165,14 @@ gui.dark.quest.oath_of_stone.complete=Oath of Stone — completed
 
 faction.relation.rival=Rival
 faction.relation.neutral=No formal rivalry
+
+gui.dark.dialogue.ask=Ask about this place
+gui.dark.dialogue.quest=Discuss an undertaking
+gui.dark.dialogue.trade=Trade
+gui.dark.dialogue.leave=End conversation
+message.dark.dialogue.body.trader=The survivor keeps a wary eye on the road. Every supply matters, and trust is earned through deeds.
+message.dark.dialogue.body.blacksmith=The blacksmith examines your equipment. The forge is cold, but the craft is not forgotten.
+message.dark.dialogue.body.ash_keeper=The ash keeper studies the signs of corruption and remembers rites older than the settlements.
+message.dark.dialogue.lore.trader=The survivor says: The roads are not safe. Ruined hamlets often hide supplies, but something still wanders there.
+message.dark.dialogue.lore.blacksmith=The blacksmith says: Dark Alloy holds an edge against the things beyond the walls. Do not waste it.
+message.dark.dialogue.lore.ash_keeper=The ash keeper says: Corruption gathers where old grief is left undisturbed. Cleansing is possible, but never free.
