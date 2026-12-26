@@ -12,13 +12,8 @@ import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraftforge.fml.common.IWorldGenerator;
 
-/** Seeded, chunk-contained surface patches for regional ground variation. */
+/** Seeded, chunk-contained surface patches made from the authored regional palette. */
 public final class DarkGroundCoverWorldGenerator implements IWorldGenerator {
-    private static final IBlockState PODZOL = Blocks.DIRT.getStateFromMeta(2);
-    private static final IBlockState COARSE_DIRT = Blocks.DIRT.getStateFromMeta(1);
-    private static final IBlockState MYCELIUM = Blocks.MYCELIUM.getDefaultState();
-    private static final IBlockState GRAVEL = Blocks.GRAVEL.getDefaultState();
-    private static final IBlockState CLAY = Blocks.CLAY.getDefaultState();
     private static final IBlockState SNOW = Blocks.SNOW_LAYER.getDefaultState();
 
     @Override
@@ -44,9 +39,8 @@ public final class DarkGroundCoverWorldGenerator implements IWorldGenerator {
                     BlockPos ground = surface.down();
                     if (!isNaturalSurface(world.getBlockState(ground))) continue;
                     if (patch == SNOW) {
-                        if (world.isAirBlock(surface) && Blocks.SNOW_LAYER.canPlaceBlockAt(world, surface)) {
+                        if (world.isAirBlock(surface) && Blocks.SNOW_LAYER.canPlaceBlockAt(world, surface))
                             world.setBlockState(surface, SNOW, 2);
-                        }
                     } else {
                         world.setBlockState(ground, patch, 2);
                     }
@@ -56,24 +50,22 @@ public final class DarkGroundCoverWorldGenerator implements IWorldGenerator {
     }
 
     private static IBlockState materialFor(Biome biome, Random random) {
-        if (biome == DarkBiomes.DEAD_FOREST) return PODZOL;
-        if (biome == DarkBiomes.BLACK_MARSH) return CLAY;
-        if (biome == DarkBiomes.ASHEN_WASTES) return GRAVEL;
-        if (biome == DarkBiomes.FORGOTTEN_PLAINS) return COARSE_DIRT;
-        if (biome == DarkBiomes.CURSED_MOUNTAINS) return GRAVEL;
+        if (biome == DarkBiomes.DEAD_FOREST) return DarkBlocks.DEAD_SOIL.getDefaultState();
+        if (biome == DarkBiomes.BLACK_MARSH) return DarkBlocks.MARSH_MUD.getDefaultState();
+        if (biome == DarkBiomes.ASHEN_WASTES) return DarkBlocks.ASHSTONE.getDefaultState();
+        if (biome == DarkBiomes.FORGOTTEN_PLAINS) return DarkBlocks.ROOTBOUND_SOIL.getDefaultState();
+        if (biome == DarkBiomes.CURSED_MOUNTAINS) return DarkBlocks.CORRUPTED_STONE.getDefaultState();
         if (biome == DarkBiomes.FROSTLANDS) return SNOW;
-        if (biome == DarkBiomes.ANCIENT_THICKET) {
+        if (biome == DarkBiomes.ANCIENT_THICKET)
             return random.nextBoolean() ? DarkBlocks.ROOTBOUND_SOIL.getDefaultState()
-                    : (random.nextBoolean() ? PODZOL : MYCELIUM);
-        }
+                    : DarkBlocks.DEAD_SOIL.getDefaultState();
         return null;
     }
 
     private static boolean isNaturalSurface(IBlockState state) {
-        return state.getBlock() == Blocks.GRASS || state.getBlock() == Blocks.DIRT
-                || state.getBlock() == Blocks.MYCELIUM || state.getBlock() == DarkBlocks.DEAD_SOIL
-                || state.getBlock() == DarkBlocks.MARSH_MUD || state.getBlock() == DarkBlocks.ROOTBOUND_SOIL
-                || state.getBlock() == DarkBlocks.ASHSTONE || state.getBlock() == DarkBlocks.DARKSTONE
-                || state.getBlock() == DarkBlocks.FROSTSTONE;
+        return state.getBlock() == DarkBlocks.DEAD_SOIL || state.getBlock() == DarkBlocks.MARSH_MUD
+                || state.getBlock() == DarkBlocks.ROOTBOUND_SOIL || state.getBlock() == DarkBlocks.ASHSTONE
+                || state.getBlock() == DarkBlocks.DARKSTONE || state.getBlock() == DarkBlocks.CORRUPTED_STONE
+                || state.getBlock() == DarkBlocks.FROSTSTONE || state.getBlock() == DarkBlocks.MARSHSTONE;
     }
 }
