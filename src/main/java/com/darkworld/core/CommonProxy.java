@@ -7,6 +7,7 @@ public class CommonProxy {
     public void preInit() { }
     public void init() { }
     public void handleWeatherSync(int weatherOrdinal) { }
+    public void handleSettlementMapSync(NBTTagCompound payload) { }
     public void handleTallChunkSync(int dimension, int chunkX, int chunkZ, NBTTagCompound payload) { }
     public void handleTallBlockUpdate(int dimension, int x, int y, int z,
                                        long revision, NBTTagCompound state, NBTTagCompound tileEntityData) { }
