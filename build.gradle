@@ -120,7 +120,7 @@ jar {
     // class-file major 60). Strip those entries from the shaded archive before
     // reobfJar, while explicitly rejecting any Java > 8 class in the base tree.
     doLast {
-        File archive = archivePath.toFile()
+        File archive = archivePath
         File filtered = new File(archive.parentFile, archive.name + '.filtered')
         java.util.zip.ZipFile input = new java.util.zip.ZipFile(archive)
         java.util.zip.ZipOutputStream output = new java.util.zip.ZipOutputStream(
