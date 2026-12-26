@@ -43,7 +43,7 @@
 - [x] Replace vanilla ingredients in core DarkBlades equipment/consumable recipes and current authored chest loot with DarkBlades resources.
 - [x] Audit all 23 current recipes and seven current chest loot tables for vanilla item dependencies; add automated regression tests.
 - [ ] Keep the audit current as new recipes and loot tables are introduced.
-- [ ] Add authored early-game gathering, food, processing, and tool progression.
+- [x] Add authored early-game gathering, food, processing, and two-tier tool progression (Rootbound → Ashen).
 - [ ] Audit mob drops and loot tables for vanilla progression dependencies.
 - [ ] Ensure the critical progression path can be completed without unrelated vanilla resources.
 
@@ -77,3 +77,5 @@ The first code package establishes a dedicated creative category and disables va
 - Forge CI run [52012374431](https://github.com/user30092/DarkBlades/actions/runs/52012374431) passed all three supported Forge builds after Rootbound tree and undergrowth integration.
 
 - The first complete starter tool loop is now implemented: Rootbound Log → Planks/Fiber → Shafts → Pickaxe/Axe/Shovel; the pickaxe harvest level is aligned to the first regional ore tier.
+
+- Ashen second-tier tools now bridge the resource progression: Rootbound Pickaxe mines Ashen Ore; Ashen Pickaxe mines Frost Crystal and Gloom Ore; all ingredients are DarkBlades resources.
