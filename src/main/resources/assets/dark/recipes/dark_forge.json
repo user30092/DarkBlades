@@ -1,1 +1,1 @@
-{"type":"minecraft:crafting_shaped","pattern":["IFI","CBC","III"],"key":{"I":{"item":"minecraft:iron_ingot"},"F":{"item":"dark:frost_crystal"},"C":{"item":"dark:darkstone"},"B":{"item":"minecraft:blast_furnace"}},"result":{"item":"dark:dark_forge"}}
+{"type":"minecraft:crafting_shaped","pattern":["IFI","CBC","III"],"key":{"I":{"item":"minecraft:iron_ingot"},"F":{"item":"dark:frost_crystal"},"C":{"item":"dark:darkstone"},"B":{"item":"minecraft:furnace"}},"result":{"item":"dark:dark_forge"}}
