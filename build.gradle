@@ -85,6 +85,33 @@ processResources {
 }
 
 jar {
+    doLast {
+        def archive = new java.util.zip.ZipFile(archivePath)
+        try {
+            archive.entries().each { entry ->
+                if (!entry.directory && entry.name.endsWith('.class')) {
+                    def stream = archive.getInputStream(entry)
+                    try {
+                        byte[] header = new byte[8]
+                        int offset = 0
+                        while (offset < header.length) {
+                            int count = stream.read(header, offset, header.length - offset)
+                            if (count < 0) break
+                            offset += count
+                        }
+                        if (offset == 8) {
+                            int major = ((header[6] & 0xff) << 8) | (header[7] & 0xff)
+                            if (major > 52) println "UNSUPPORTED_BYTECODE major=${major} entry=${entry.name}"
+                        }
+                    } finally {
+                        stream.close()
+                    }
+                }
+            }
+        } finally {
+            archive.close()
+        }
+    }
     // Mixin is embedded because Forge 1.12.2 does not guarantee a compatible
     // Mixin runtime for standalone DarkBlades installations.
     from {
