@@ -50,6 +50,21 @@ The current implementation therefore has explicit hooks for both the World build
 
 No single root cause is confirmed yet. Do not claim that the latest `isValidBlockPosition` adjustment fixes the reported placement failure until runtime instrumentation proves which path is reached.
 
+## Verified vanilla 1.12.2 placement call path
+
+The MCP 1.12.2 source was inspected directly (the matching vanilla source tree is `YouM02/mcp-1.12.2`, `master`):
+
+1. `ItemBlock.onItemUse` reads the clicked block, offsets the target when the clicked block is not replaceable, checks `EntityPlayer.canPlayerEdit`, then calls `World.func_190527_a` and finally `World.setBlockState(target, state, 11)`.
+2. `World.func_190527_a` checks collision, replaceability and `Block.canPlaceBlockOnSide`; it does not itself enforce the 0..255 build-height limit.
+3. `World.setBlockState` begins with `if (this.isOutsideBuildHeight(pos)) return false;`, then gets the Chunk and calls `chunk.setBlockState(pos,newState)`.
+4. `World.getBlockState` likewise checks `isOutsideBuildHeight` before obtaining the Chunk.
+5. Vanilla `Chunk.getBlockState(BlockPos)` delegates to the integer-coordinate overload, whose vanilla implementation reads the 16-element `storageArrays` array.
+6. Vanilla `Chunk.setBlockState(BlockPos,...)` also uses the 16-element array and indexes it with `y >> 4`.
+
+This confirms the critical runtime branch: for ordinary ItemBlock placement at Y >= 256, the first decisive vanilla gate is `World.isOutsideBuildHeight` inside `World.setBlockState`. If DarkBlades' HEAD hook returns `false` for the tall dimension, the call proceeds to `Chunk.setBlockState(BlockPos,...)`; the DarkBlades Chunk HEAD hook must then return the previous state from `TallChunkData` before vanilla touches `storageArrays[y >> 4]`.
+
+The one-shot trace added in `462ed39` covers both of these exact gates. A `World.isValid` trace alone is not proof of placement because the direct `World.setBlockState` path calls `isOutsideBuildHeight`, not `isValid`.
+
 ## What CubicChunks does differently
 
 ### World height and loaded-state handling
