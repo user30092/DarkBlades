@@ -61,62 +61,14 @@ public final class TallWorldTransformer implements IClassTransformer {
     }
 
     private boolean patchChunk(ClassNode node, String owner) {
-        requireMethod(node, owner, "getBlockState", "(L" + POS + ";)L" + STATE + ";");
-        requireMethod(node, owner, "setBlockState", "(L" + POS + ";L" + STATE + ";)L" + STATE + ";");
-        requireMethod(node, owner, "getHeightValue", "(II)I");
-        requireMethod(node, owner, "getLowestHeight", "()I");
-        requireMethod(node, owner, "getPrecipitationHeight", "(L" + POS + ";)L" + POS + ";");
-        requireMethod(node, owner, "getLightSubtracted", "(L" + POS + ";I)I");
-        requireMethod(node, owner, "canSeeSky", "(L" + POS + ";)Z");
-        requireMethod(node, owner, "getTopFilledSegment", "()I");
-        requireMethod(node, owner, "isEmptyBetween", "(II)Z");
         requireMethod(node, owner, "enqueueRelightChecks", "()V");
         requireMethod(node, owner, "checkLight", "()V");
         requireMethod(node, owner, "recheckGaps", "(Z)V");
-        requireMethod(node, owner, "getLightFor", "(L" + SKY + ";L" + POS + ";)I");
         boolean changed = false;
         for (MethodNode method : node.methods) {
             String mapped = mapName(owner, method);
             String desc = mapDesc(method.desc);
-            if ("getBlockState".equals(mapped) && desc.equals("(L" + POS + ";)L" + STATE + ";")) {
-                injectObjectOverride(method, new int[] {0}, "getBlockState",
-                    "(Lnet/minecraft/world/chunk/Chunk;L" + POS + ";)L" + STATE + ";");
-                changed = true;
-            } else if ("setBlockState".equals(mapped)
-                && desc.equals("(L" + POS + ";L" + STATE + ";)L" + STATE + ";")) {
-                injectObjectOverride(method, new int[] {0, 1}, "setBlockState",
-                    "(Lnet/minecraft/world/chunk/Chunk;L" + POS + ";L" + STATE + ";)L" + STATE + ";");
-                changed = true;
-            } else if ("getHeightValue".equals(mapped) && desc.equals("(II)I")) {
-                injectIntOverride(method, new int[] {0, 1}, "getHeightValue",
-                    "(Lnet/minecraft/world/chunk/Chunk;II)I");
-                changed = true;
-            } else if ("getLowestHeight".equals(mapped) && desc.equals("()I")) {
-                injectIntOverride(method, new int[] {}, "getLowestHeight",
-                    "(Lnet/minecraft/world/chunk/Chunk;)I");
-                changed = true;
-            } else if ("getPrecipitationHeight".equals(mapped)
-                && desc.equals("(L" + POS + ";)L" + POS + ";")) {
-                injectObjectOverride(method, new int[] {0}, "getPrecipitationHeight",
-                    "(Lnet/minecraft/world/chunk/Chunk;L" + POS + ";)L" + POS + ";");
-                changed = true;
-            } else if ("getLightSubtracted".equals(mapped) && desc.equals("(L" + POS + ";I)I")) {
-                injectIntOverride(method, new int[] {0, 1}, "getChunkLightSubtracted",
-                    "(Lnet/minecraft/world/chunk/Chunk;L" + POS + ";I)I");
-                changed = true;
-            } else if ("canSeeSky".equals(mapped) && desc.equals("(L" + POS + ";)Z")) {
-                injectIntOverride(method, new int[] {0}, "canChunkSeeSky",
-                    "(Lnet/minecraft/world/chunk/Chunk;L" + POS + ";)I");
-                changed = true;
-            } else if ("getTopFilledSegment".equals(mapped) && desc.equals("()I")) {
-                injectIntOverride(method, new int[] {}, "getTopFilledSegment",
-                    "(Lnet/minecraft/world/chunk/Chunk;)I");
-                changed = true;
-            } else if ("isEmptyBetween".equals(mapped) && desc.equals("(II)Z")) {
-                injectIntOverride(method, new int[] {0, 1}, "isEmptyBetween",
-                    "(Lnet/minecraft/world/chunk/Chunk;II)I");
-                changed = true;
-            } else if ("enqueueRelightChecks".equals(mapped) && desc.equals("()V")) {
+            if ("enqueueRelightChecks".equals(mapped) && desc.equals("()V")) {
                 injectVoidGuard(method, "skipVanillaRelightChecks");
                 changed = true;
             } else if ("checkLight".equals(mapped) && desc.equals("()V")) {
@@ -125,17 +77,12 @@ public final class TallWorldTransformer implements IClassTransformer {
             } else if ("recheckGaps".equals(mapped) && desc.equals("(Z)V")) {
                 injectVoidGuard(method, "skipVanillaRelightChecks");
                 changed = true;
-            } else if ("getLightFor".equals(mapped) && desc.equals("(L" + SKY + ";L" + POS + ";)I")) {
-                injectIntOverride(method, new int[] {0, 1}, "getChunkLightFor",
-                    "(Lnet/minecraft/world/chunk/Chunk;L" + SKY + ";L" + POS + ";)I");
-                changed = true;
             }
         }
         changed |= patchChunkEntityLists(node, owner);
         if (!changed) throw new IllegalStateException("No Chunk methods were patched");
         return changed;
     }
-
 
 
     private boolean patchChunkEntityLists(ClassNode node, String owner) {
