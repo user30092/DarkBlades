@@ -61,8 +61,11 @@ public final class TallWorldHooks {
     public static int isValidBlockPosition(World world, BlockPos pos) {
         if (!isTall(world)) return -1;
         if (pos == null || isOutsideBuildHeight(pos.getY())) return 0;
-        Chunk loaded = world.getChunkProvider().getLoadedChunk(pos.getX() >> 4, pos.getZ() >> 4);
-        return loaded == null ? 0 : 1;
+        // Preserve vanilla's chunk-loaded semantics without requiring the
+        // provider's internal loaded-chunk lookup to expose the same instance.
+        // World.isBlockLoaded checks the horizontal chunk state and does not
+        // impose the vanilla 0..255 vertical build-height limit.
+        return world.isBlockLoaded(pos) ? 1 : 0;
     }
 
     public static int isOutsideBuildHeight(World world, BlockPos pos) {
