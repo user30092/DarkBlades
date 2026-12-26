@@ -3,6 +3,7 @@ package com.darkworld.client;
 import com.darkworld.core.CommonProxy;
 import java.util.List;
 import com.darkworld.core.PlayerData;
+import com.darkworld.network.NetworkHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTUtil;
@@ -64,8 +65,13 @@ public final class ClientProxy extends CommonProxy {
                 Chunk chunk = world.getChunk(x >> 4, z >> 4);
                 TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
                 if (data == null) return;
+                if (revision <= data.getRevision()) return;
+                if (data.getRevision() == Long.MAX_VALUE || revision != data.getRevision() + 1L) {
+                    NetworkHandler.requestTallChunkResync(dimension, x >> 4, z >> 4, data.getRevision());
+                    return;
+                }
                 net.minecraft.block.state.IBlockState old =
-                    data.setBlockState(x & 15, y, z & 15, state);
+                    data.applyBlockState(x & 15, y, z & 15, state, revision);
                 if (!old.equals(state)) {
                     TallLightingEvents.scheduleWithNeighbors(world, x >> 4, z >> 4);
                     world.notifyBlockUpdate(pos, old, state, 3);
