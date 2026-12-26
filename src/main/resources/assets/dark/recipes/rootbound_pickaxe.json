@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["PPP", " S ", " S "],
+  "key": {
+    "P": { "item": "dark:rootbound_planks" },
+    "S": { "item": "dark:rootbound_shaft" }
+  },
+  "result": { "item": "dark:rootbound_pickaxe", "count": 1 }
+}
