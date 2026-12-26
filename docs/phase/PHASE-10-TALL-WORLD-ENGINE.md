@@ -53,9 +53,11 @@ Status: capability persistence, initial tall terrain generation, custom snapshot
 ### 10.6 — Lighting
 - [x] Add full logical-chunk skylight and block-light rebuilds across all 24 sections, with opacity-aware direct sky, emission seeding and breadth-first propagation.
 - [x] Add deferred relight scheduling on chunk load, terrain generation, chunk snapshot receipt and high-Y block mutation; import light from already-loaded horizontal neighbors without force-loading.
-- [ ] Replace full-chunk rebuilds with bounded incremental remove/reseed work queues and budget individual propagation operations per tick.
+- [x] Make full-chunk relighting resumable across ticks with a 4096-operation per-world-tick budget and cancellation on chunk/world unload.
+- [x] Reconcile changed horizontal light borders by scheduling only affected loaded neighbors.
+- [ ] Replace clear-and-rebuild with incremental light removal/reseed so old light is not temporarily cleared while a job runs.
 - [ ] Integrate logical light queries with vanilla World/Chunk and renderer paths.
-- [ ] Validate vertical and cross-chunk boundaries, source removal, save/reload and load-order convergence.
+- [ ] Validate vertical and cross-chunk boundaries, source removal, save/reload during active jobs and load-order convergence.
 
 ### 10.7 — Network
 - [x] Add full tall-chunk snapshot on ChunkWatchEvent and server-authoritative block-state delta packets.
@@ -92,3 +94,12 @@ Per user instruction, do not use GitHub Actions or run build/tests during this c
 - Added TallLightingEvents: chunk loads enqueue the chunk and loaded neighbors; at most one chunk rebuild is processed per world tick. Generation, tall block mutations and client snapshot/delta application also enqueue relighting.
 - This is not yet a fine-grained incremental solver. One chunk rebuild can still be expensive, and cross-chunk convergence under arbitrary load orders is not guaranteed. Vanilla light queries and rendering still use vanilla paths.
 - No build, tests or GitHub Actions were run, per the current coding instruction.
+
+
+### 10.6 — budgeted lighting and border convergence (2026-12-26)
+- Reworked TallLightingEngine into resumable RelightJob stages: clear, direct skylight, emission seeding, horizontal boundary import, skylight flood and block-light flood.
+- TallLightingEvents advances no more than 4096 voxel/queue operations per world END tick. Jobs retain their cursors and flood queues between ticks.
+- Full-opacity blocks now stop indirect propagation rather than allowing attenuated light to leak through opaque blocks.
+- The job fingerprints each horizontal border before rebuilding and schedules only neighbors whose final edge light changed. This provides iterative convergence through loaded chunks without unconditional ping-pong.
+- Active jobs are cancelled if their chunk unloads; all scheduler state is cleared when the world unloads.
+- Remaining: incremental light removal/reseed without clearing the whole chunk, persisted jobs, wall-clock adaptive budgets, vanilla light query and renderer integration, and runtime validation.
