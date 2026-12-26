@@ -15,7 +15,9 @@ The adapter is not yet attached to `net.minecraft.world.chunk.Chunk`. `TallChunk
 ## Additional implemented data structures
 
 - `TallHeightMap`: 256 unsigned-short-compatible entries storing exclusive top Y in the range 0..384, with strict versioned NBT validation.
-- `TallChunkData`: dimension-bound logical chunk owner, block/light access facade, height-map maintenance and dirty tracking. Its current NBT methods deliberately persist metadata and the height map only; block sections are not serialized yet.
+- `TallChunkData`: dimension-bound logical chunk owner, block/light access facade, height-map maintenance, dirty tracking and transactional section decode.
+- `TallChunkSectionCodec`: palette-encodes all 4096 block states using registry-name/property NBT, stores block/light arrays, and validates palette indices, registry entries, fixed array lengths and a CRC32 checksum.
+- `TallChunkData.writeToNBT/readFromNBT`: stores all allocated sections in a versioned `DarkBladesTall` compound. Decode builds temporary sections, rejects duplicates/corruption and checks the decoded height map against actual block contents before replacing live storage.
 - `TallChunkPos`: checked world/chunk-local X/Z conversion helper.
 - `TallChunkStorage`: block-light and skylight nibble access, geometric column-height rescanning, validated section restoration and occupancy-mask generation.
 
@@ -56,4 +58,4 @@ No automatic conversion is allowed for unknown CubicChunks or third-party chunk 
 
 ## Outstanding implementation
 
-Serializer, migration, atomic save strategy, TileEntity lifecycle bridge, entity persistence audit and corruption tests are not implemented. Forge ChunkDataEvent is only a supplementary integration hook, not the complete persistence mechanism.
+The logical section serializer is implemented, but attachment to vanilla Anvil chunk save/load, migration tooling, TileEntity lifecycle bridge, entity persistence audit and automated corruption/round-trip tests are not implemented. Forge ChunkDataEvent is only a supplementary integration hook, not the complete persistence mechanism.
