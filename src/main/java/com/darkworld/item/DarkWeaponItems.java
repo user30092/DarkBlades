@@ -25,7 +25,7 @@ public final class DarkWeaponItems {
                                          float cost, int recovery, float guard) {
         return (ItemDarkWeapon) new ItemDarkWeapon(material, cost, recovery, guard)
                 .setRegistryName(DarkBlades.MODID, name)
-                .setTranslationKey(DarkBlades.MODID + "." + name);
+                .setUnlocalizedName(DarkBlades.MODID + "." + name);
     }
 
     @SubscribeEvent
