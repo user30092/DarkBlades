@@ -113,3 +113,11 @@ gui.dark.quest.last_rations.complete=Last Rations — completed
 gui.dark.quest.tempered_edge.not_started=Tempered Edge — not yet discovered
 gui.dark.quest.tempered_edge.active=Tempered Edge — bring 6 Iron Ingots to the blacksmith
 gui.dark.quest.tempered_edge.complete=Tempered Edge — completed
+
+faction.standing.hostile=Hostile
+faction.standing.unfriendly=Unfriendly
+faction.standing.neutral=Neutral
+faction.standing.friendly=Friendly
+faction.standing.allied=Allied
+message.dark.faction.hostile=This faction wants nothing to do with you. Rebuild your reputation before returning.
+message.dark.npc.trade_cost=This trade requires %1$s × %2$s.
