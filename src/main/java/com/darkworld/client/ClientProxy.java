@@ -12,6 +12,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import com.darkworld.world.tall.TallChunkCapability;
 import com.darkworld.world.tall.TallChunkData;
+import com.darkworld.world.tall.TallWorldConstants;
 import com.darkworld.world.tall.TallWorldRegistry;
 import com.darkworld.world.tall.TallLightingEvents;
 import net.minecraft.entity.player.EntityPlayer;
