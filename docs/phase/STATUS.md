@@ -47,3 +47,11 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - CubicChunks remains mandatory in Forge metadata and mcmod.info. It has deliberately not been removed.
 - The new coordinate/registry classes are a foundation only. No replacement chunk storage, persistence codec, custom lighting, tall chunk network protocol, renderer transformation or runtime height support is claimed.
 - No build or runtime checks have been run for this package. Consolidated validation remains deferred until the first substantial storage/lifecycle implementation package is complete.
+
+
+### Phase 10.3 — first logical section-storage package (2026-12-26)
+- Added `TallChunkStorage`: a dimension-validated, 24-slot logical storage adapter backed by vanilla `ExtendedBlockStorage`.
+- Implemented lazy section allocation on first non-air write, block-state reads/writes, empty-section release, section access and defensive section-array copying.
+- The adapter enforces chunk-local X/Z in 0..15 and world Y in 0..383. It is intentionally not wired into vanilla `Chunk` yet.
+- Documented remaining lifecycle responsibilities: height map, TileEntity, dirty-state, entity persistence, light propagation and native save/load.
+- No build or runtime tests have been run; validation remains consolidated for the first complete storage/lifecycle package.
