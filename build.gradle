@@ -49,6 +49,7 @@ repositories {
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2861'
+    testImplementation 'junit:junit:4.13.2'
 }
 
 processResources {
