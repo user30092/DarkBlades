@@ -127,6 +127,26 @@ The custom write hook bypasses vanilla's internal Chunk implementation. Current 
 
 CubicChunks has dedicated changes for ChunkCache, client render sections, WorldServer entity/random ticking, entity vertical tracking, height maps, lighting, network and persistence. DarkBlades has corresponding custom components, but the existence of those components is not proof of end-to-end integration. Continue auditing each path against the upstream implementation rather than assuming a World/Chunk hook is enough.
 
+## Verification added to the test suite
+
+`DarkMixinTargetIntegrationTest` now has explicit assertions that:
+- the transformed `World.isOutsideBuildHeight(BlockPos)` body contains the `TallWorldHooks.isOutsideBuildHeight` call;
+- the transformed `Chunk.setBlockState(BlockPos,IBlockState)` body contains the `TallWorldHooks.setBlockState` call.
+
+These checks are stricter than the generic injected-hook linkage test: they ensure the two critical placement hooks are injected into the exact methods used by the vanilla call chain. They still do not replace a real client/server runtime test.
+
+## Forge build compatibility matrix
+
+Forge 1.12.2 artifacts use two incompatible development package formats:
+- ForgeGradle 3+ consumes UserDev3 (the current .2859 job).
+- ForgeGradle 2.3 consumes UserDev2 (older .2768 and .2847 jobs).
+
+This is a toolchain packaging distinction, not a change to the mod's runtime implementation. CI now has two build paths sharing the same `src/main` and `src/test` source:
+- `build.gradle` + Gradle 5.6.4 + ForgeGradle 3 for .2859;
+- `build-legacy.gradle` + Gradle 4.10.3 + ForgeGradle 2.3 for .2768/.2847.
+
+The split is intended to validate source compatibility across the representative Forge 1.12.2 range without asking one ForgeGradle generation to consume the other generation's incompatible UserDev package.
+
 ## Files reviewed
 
 DarkBlades:
