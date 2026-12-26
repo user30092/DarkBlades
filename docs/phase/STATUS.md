@@ -10,7 +10,7 @@ Last updated: 2026-12-26
 | 03 — Environment | Code package implemented; validation pending | Persistent regional weather, client sync, fog/ash/snowstorm, thermal exposure, corruption, reversible effects, warnings and cleansing tonic. |
 | 04 — Combat & Progression | In progress | Stamina-gated weapons, recovery, guard, parry, dodge and attribute effects; consolidated validation and balance remain. |
 | 05 — Creatures & Bosses | In progress | Scavenger, Ashling and Marsh Vermin with regional spawns and telegraphed AI; temporary zombie renderers remain. |
-| 06 — Items, Crafting & Magic | In progress | Core consumables, ward charm, regional ore materials, Dark Alloy, Darkforge Blade and the first Dark Forge workstation. Specialized forging, repair and upgrade operations remain. |
+| 06 — Items, Crafting & Magic | In progress | Core consumables, ward charm, regional ore materials, Dark Alloy, Darkforge Blade, complete four-piece Dark Alloy armor set and the first Dark Forge workstation. Specialized forging, repair and upgrade operations remain. |
 | 07 — NPCs, Factions & Story | Foundation implemented; validation pending | Persistent NPC roles, Steve model, barter, five factions and first persistent quest. |
 | 08 — Presentation | In progress | HUD, Chronicle quest/faction journal, character attribute screen; art, animation and audio remain. |
 | 09 — World Expansion | In progress | Hamlet survivors, Ancient Seal relic loot, Oathbreaker progression and Trial Grounds exploration arena; dimensions and active endgame encounters remain. |
