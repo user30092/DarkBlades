@@ -98,6 +98,8 @@ The current source is the custom ASM LaunchWrapper transformer set, not the Spon
 
 The source has a World height hook and a Chunk BlockPos write hook, but there is no runtime evidence in the repository that both hooks apply in the actual client and dedicated-server processes during player placement.
 
+The coremod transformer now also logs every successfully rewritten target class as `[DarkMixin] transformed <class>` (commit `a2118a5d1b82bede08f61d02321b18fba37cd50d7a7fce6e98d589b240c9ad6c`). This confirms that LaunchWrapper actually invoked the registered transformer on the World and Chunk classes; it is separate from the position-specific trace below.
+
 Diagnostic instrumentation has now been added in commit `462ed39c5c186b896373b13bc151d02f041d628958cf89358abb9ea87b696b8e`:
 - `World.isOutsideBuildHeight`, `World.isValid`, and `Chunk.setBlockState` each emit at most one `[TallWorldTrace]` line per client/server side, only for Y >= 256 in registered tall dimensions.
 - The Chunk line includes whether the capability is attached. This avoids per-block log spam while identifying how far the placement path gets.
