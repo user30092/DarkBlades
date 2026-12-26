@@ -244,3 +244,9 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Client full-chunk snapshot handling now validates chunk coordinates and checks that the target chunk is already loaded before accessing it.
 - Delayed snapshots no longer force-load chunks after a client unload, view-distance change or dimension transition.
 - Automated validation remains deferred until the current implementation batch is complete.
+
+
+### 10.22 — entity section constructor coverage (2026-12-26)
+- Expanded the Chunk entity-section array for both the (World, x, z) and (World, x, z, ChunkPrimer) constructors.
+- This covers generated and loaded chunks that bypass the convenience constructor; the shared helper is idempotent if the overloads delegate.
+- Entity tracking still requires live client/server validation.
