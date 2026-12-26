@@ -67,7 +67,7 @@ public class DarkContentResourceTest {
 
     @Test
     public void coreBlockModelsUseBundledDarkBladesTextures() throws Exception {
-        String[] blocks = {"ashen_ore", "frost_crystal_ore", "gloom_ore", "dark_forge"};
+        String[] blocks = {"ashen_ore", "frost_crystal_ore", "gloom_ore", "dark_forge", "rootbound_log", "rootbound_leaves"};
         for (String block : blocks) {
             JsonObject model = readJson("assets/dark/models/block/" + block + ".json");
             String texture = model.getAsJsonObject("textures").get("all").getAsString();
