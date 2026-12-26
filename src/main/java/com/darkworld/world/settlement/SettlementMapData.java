@@ -1,0 +1,168 @@
+package com.darkworld.world.settlement;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
+import net.minecraft.world.storage.MapStorage;
+import net.minecraft.world.storage.WorldSavedData;
+
+/** Persistent server-side registry and discovery state for generated settlements. */
+public final class SettlementMapData extends WorldSavedData {
+    public static final String DATA_NAME = "dark_settlement_map";
+    private static final int DATA_VERSION = 1;
+    private static final int MAX_SETTLEMENTS = 8192;
+    private static final double DISCOVERY_RADIUS_SQ = 96.0D * 96.0D;
+    private static final double NEIGHBOR_REVEAL_RADIUS_SQ = 768.0D * 768.0D;
+    private final List<Settlement> settlements = new ArrayList<Settlement>();
+
+    public SettlementMapData(String name) { super(name); }
+
+    public static SettlementMapData get(World world) {
+        if (world == null || world.isRemote || world.getMinecraftServer() == null) return null;
+        WorldServer overworld = world.getMinecraftServer().getWorld(0);
+        if (overworld == null) return null;
+        MapStorage storage = overworld.getPerWorldStorage();
+        SettlementMapData data = (SettlementMapData) storage.getOrLoadData(
+            SettlementMapData.class, DATA_NAME);
+        if (data == null) {
+            data = new SettlementMapData(DATA_NAME);
+            storage.setData(DATA_NAME, data);
+        }
+        return data;
+    }
+
+    /** Called only after a settlement has been successfully generated. */
+    public synchronized void register(World world, int centerX, int centerZ, String region) {
+        if (world == null || world.isRemote || settlements.size() >= MAX_SETTLEMENTS) return;
+        int dimension = world.provider.getDimension();
+        if (find(dimension, centerX, centerZ) != null) return;
+        long seed = world.getSeed() ^ (((long) centerX) * 341873128712L)
+            ^ (((long) centerZ) * 132897987541L) ^ 0x5DEECE66DL;
+        String name = createName(new Random(seed), region);
+        settlements.add(new Settlement(dimension, centerX, centerZ, name, region, false));
+        markDirty();
+    }
+
+    /** Discovers the settlement the player physically reaches and charts its known neighbors. */
+    public synchronized boolean discoverAt(World world, BlockPos playerPos) {
+        if (world == null || playerPos == null || world.isRemote) return false;
+        int dimension = world.provider.getDimension();
+        Settlement closest = null;
+        double closestDistance = DISCOVERY_RADIUS_SQ;
+        for (Settlement settlement : settlements) {
+            if (settlement.dimension != dimension || settlement.discovered) continue;
+            double dx = settlement.x - playerPos.getX();
+            double dz = settlement.z - playerPos.getZ();
+            double distance = dx * dx + dz * dz;
+            if (distance <= closestDistance) {
+                closestDistance = distance;
+                closest = settlement;
+            }
+        }
+        if (closest == null) return false;
+        boolean changed = false;
+        for (Settlement settlement : settlements) {
+            if (settlement.dimension != dimension || settlement.discovered) continue;
+            double dx = settlement.x - closest.x;
+            double dz = settlement.z - closest.z;
+            if (dx * dx + dz * dz <= NEIGHBOR_REVEAL_RADIUS_SQ) {
+                settlement.discovered = true;
+                changed = true;
+            }
+        }
+        if (changed) markDirty();
+        return changed;
+    }
+
+    public synchronized NBTTagCompound createClientSnapshot(int dimension, int playerX, int playerZ) {
+        NBTTagCompound root = new NBTTagCompound();
+        root.setInteger("Dimension", dimension);
+        root.setInteger("PlayerX", playerX);
+        root.setInteger("PlayerZ", playerZ);
+        NBTTagList list = new NBTTagList();
+        for (Settlement settlement : settlements) {
+            if (!settlement.discovered || settlement.dimension != dimension) continue;
+            NBTTagCompound tag = new NBTTagCompound();
+            tag.setInteger("X", settlement.x);
+            tag.setInteger("Z", settlement.z);
+            tag.setString("Name", settlement.name);
+            tag.setString("Region", settlement.region);
+            list.appendTag(tag);
+        }
+        root.setTag("Settlements", list);
+        return root;
+    }
+
+    public synchronized int getRegisteredCount() { return settlements.size(); }
+    public synchronized int getDiscoveredCount(int dimension) {
+        int count = 0;
+        for (Settlement settlement : settlements)
+            if (settlement.dimension == dimension && settlement.discovered) count++;
+        return count;
+    }
+
+    private Settlement find(int dimension, int x, int z) {
+        for (Settlement settlement : settlements)
+            if (settlement.dimension == dimension && settlement.x == x && settlement.z == z)
+                return settlement;
+        return null;
+    }
+
+    private static String createName(Random random, String region) {
+        String[] first = { "Ash", "Dusk", "Raven", "Hollow", "Thorn", "Grey", "Mourn", "Elder",
+            "Black", "Fallow", "Wyrd", "Cinder", "Gloam", "Briar", "Still", "Grim" };
+        String[] endings = { "ford", "watch", "hollow", "rest", "mere", "wick", "stead",
+            "fall", "haven", "ridge", "fen", "grave", "wood", "cross", "hearth", "reach" };
+        String name = first[random.nextInt(first.length)] + endings[random.nextInt(endings.length)];
+        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    }
+
+    private static final class Settlement {
+        final int dimension, x, z;
+        final String name, region;
+        boolean discovered;
+        Settlement(int dimension, int x, int z, String name, String region, boolean discovered) {
+            this.dimension = dimension; this.x = x; this.z = z;
+            this.name = name; this.region = region == null ? "unknown" : region;
+            this.discovered = discovered;
+        }
+    }
+
+    @Override public synchronized void readFromNBT(NBTTagCompound root) {
+        settlements.clear();
+        int version = root.getInteger("DataVersion");
+        if (version < 0 || version > DATA_VERSION) return;
+        NBTTagList list = root.getTagList("Settlements", 10);
+        for (int i = 0; i < list.tagCount() && settlements.size() < MAX_SETTLEMENTS; i++) {
+            NBTTagCompound tag = list.getCompoundTagAt(i);
+            if (!tag.hasKey("Dimension", 3) || !tag.hasKey("X", 3) || !tag.hasKey("Z", 3)
+                || !tag.hasKey("Name", 8)) continue;
+            String name = tag.getString("Name");
+            if (name.isEmpty() || name.length() > 48) continue;
+            settlements.add(new Settlement(tag.getInteger("Dimension"), tag.getInteger("X"),
+                tag.getInteger("Z"), name, tag.getString("Region"), tag.getBoolean("Discovered")));
+        }
+    }
+
+    @Override public synchronized NBTTagCompound writeToNBT(NBTTagCompound root) {
+        root.setInteger("DataVersion", DATA_VERSION);
+        NBTTagList list = new NBTTagList();
+        for (Settlement settlement : settlements) {
+            NBTTagCompound tag = new NBTTagCompound();
+            tag.setInteger("Dimension", settlement.dimension);
+            tag.setInteger("X", settlement.x);
+            tag.setInteger("Z", settlement.z);
+            tag.setString("Name", settlement.name);
+            tag.setString("Region", settlement.region);
+            tag.setBoolean("Discovered", settlement.discovered);
+            list.appendTag(tag);
+        }
+        root.setTag("Settlements", list);
+        return root;
+    }
+}
