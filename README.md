@@ -1,5 +1,7 @@
 # DarkBlades
 
+**Current development version: 0.1.1** — see [CHANGELOG.md](CHANGELOG.md).
+
 Dark fantasy sandbox/RPG total conversion for **Minecraft Java 1.12.2**.
 
 ## Target toolchain
