@@ -206,3 +206,5 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - Replaced vanilla tree trunks/leaves, fallen timber and generated undergrowth with original Rootbound Log, Rootbound Leaves and Rootbound Sprout blocks; Rootbound Leaves now decay after trunk removal. Only snow layers remain in the vegetation generator as a vanilla environmental layer.
 
 - The Rootbound ecology package passed all three Forge CI jobs in [run 52012374431](https://github.com/user30092/DarkBlades/actions/runs/52012374431): 14.23.5.2768, 14.23.5.2847 and 14.23.5.2859, including compile and tests. Runtime world generation/leaf decay still needs in-game verification.
+
+- Added the second authored gathering tier: Ashen Pickaxe/Axe/Shovel (harvest level 2, repairable with Ashen Ore Chunks), which unlocks Frost Crystal and Gloom Ore after Rootbound tools mine Ashen Ore. Original icons, recipes, EN/RU names and automated resource coverage are included.
