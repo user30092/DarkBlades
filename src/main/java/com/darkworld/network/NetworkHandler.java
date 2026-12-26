@@ -15,7 +15,8 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
-import io.netty.buffer.ByteBuf;\nimport java.util.List;
+import io.netty.buffer.ByteBuf;
+import java.util.List;
 
 public final class NetworkHandler {
     private static final String[] QUEST_IDS = { "last_rations", "tempered_edge", "ashen_remnants", "void_pilgrimage", "oath_of_stone" };
@@ -29,7 +30,9 @@ public final class NetworkHandler {
         CHANNEL.registerMessage(PlayerDataSyncHandler.class, PlayerDataSyncMessage.class, 0, Side.CLIENT);
         CHANNEL.registerMessage(WeatherSyncHandler.class, WeatherSyncMessage.class, 1, Side.CLIENT);
         CHANNEL.registerMessage(DodgeRequestHandler.class, DodgeRequestMessage.class, 2, Side.SERVER);
-        CHANNEL.registerMessage(AttributeUpgradeHandler.class, AttributeUpgradeMessage.class, 3, Side.SERVER);\n        CHANNEL.registerMessage(DialogueOpenMessage.Handler.class, DialogueOpenMessage.class, 4, Side.CLIENT);\n        CHANNEL.registerMessage(DialogueChoiceMessage.Handler.class, DialogueChoiceMessage.class, 5, Side.SERVER);
+        CHANNEL.registerMessage(AttributeUpgradeHandler.class, AttributeUpgradeMessage.class, 3, Side.SERVER);
+        CHANNEL.registerMessage(DialogueOpenMessage.Handler.class, DialogueOpenMessage.class, 4, Side.CLIENT);
+        CHANNEL.registerMessage(DialogueChoiceMessage.Handler.class, DialogueChoiceMessage.class, 5, Side.SERVER);
         registered = true;
     }
 
@@ -44,7 +47,12 @@ public final class NetworkHandler {
         CHANNEL.sendTo(new WeatherSyncMessage(weather.ordinal()), player);
     }
 
-    public static void sendDialogue(EntityPlayerMP player, int npcId, String title, String body, List<String> choices) {\n        if (player != null && choices != null) CHANNEL.sendTo(new DialogueOpenMessage(npcId, title, body, choices), player);\n    }\n    public static void sendDialogueChoice(int npcId, int choice) { CHANNEL.sendToServer(new DialogueChoiceMessage(npcId, choice)); }\n\n    public static void sendDodgeRequest() { CHANNEL.sendToServer(new DodgeRequestMessage()); }
+    public static void sendDialogue(EntityPlayerMP player, int npcId, String title, String body, List<String> choices) {
+        if (player != null && choices != null) CHANNEL.sendTo(new DialogueOpenMessage(npcId, title, body, choices), player);
+    }
+    public static void sendDialogueChoice(int npcId, int choice) { CHANNEL.sendToServer(new DialogueChoiceMessage(npcId, choice)); }
+
+    public static void sendDodgeRequest() { CHANNEL.sendToServer(new DodgeRequestMessage()); }
 
     public static void sendAttributeUpgrade(PlayerAttribute attribute) {
         if (attribute != null) CHANNEL.sendToServer(new AttributeUpgradeMessage(attribute.ordinal()));
