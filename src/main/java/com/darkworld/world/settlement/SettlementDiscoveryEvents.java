@@ -5,6 +5,9 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.init.SoundEvents;
+import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.village.Village;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -26,7 +29,14 @@ public final class SettlementDiscoveryEvents {
         SettlementMapData data = SettlementMapData.get(player.world);
         if (data == null) return;
 
-        data.discoverAt(player.world, player.getPosition());
+        String discoveredName = data.discoverAtWithName(player.world, player.getPosition());
+        if (discoveredName != null) {
+            TextComponentTranslation message = new TextComponentTranslation(
+                    "message.dark.atlas.discovered", discoveredName);
+            message.getStyle().setColor(TextFormatting.GOLD);
+            player.sendMessage(message);
+            player.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.65F, 1.0F);
+        }
         if (shouldIndexVanillaVillages(player.world)) {
             indexVanillaVillages(player.world, data);
         }
