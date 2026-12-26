@@ -15,6 +15,8 @@ import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LabelNode;
+import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.Type;
 
 /** Dimension-scoped 1.12.2 World/Chunk access transformer. */
@@ -25,17 +27,26 @@ public final class TallWorldTransformer implements IClassTransformer {
     private static final String STATE = "net.minecraft.block.state.IBlockState";
     private static final String SKY = "net.minecraft.world.EnumSkyBlock";
     private static final String HOOKS = "com/darkworld/coremod/TallWorldHooks";
+    private static final String VIEW_FRUSTUM = "net.minecraft.client.renderer.ViewFrustum";
+    private static final String RENDER_GLOBAL = "net.minecraft.client.renderer.RenderGlobal";
+    private static final String CHUNK_CACHE = "net.minecraft.world.ChunkCache";
 
     @Override public byte[] transform(String name, String transformedName, byte[] basicClass) {
-        if (basicClass == null || (!WORLD.equals(transformedName) && !CHUNK.equals(transformedName))) {
+        if (basicClass == null || (!WORLD.equals(transformedName) && !CHUNK.equals(transformedName)
+            && !VIEW_FRUSTUM.equals(transformedName) && !RENDER_GLOBAL.equals(transformedName)
+            && !CHUNK_CACHE.equals(transformedName))) {
             return basicClass;
         }
         try {
             ClassReader reader = new ClassReader(basicClass);
             ClassNode node = new ClassNode(Opcodes.ASM5);
             reader.accept(node, 0);
-            boolean changed = WORLD.equals(transformedName)
-                ? patchWorld(node, name) : patchChunk(node, name);
+            boolean changed;
+            if (WORLD.equals(transformedName)) changed = patchWorld(node, name);
+            else if (CHUNK.equals(transformedName)) changed = patchChunk(node, name);
+            else if (VIEW_FRUSTUM.equals(transformedName)) changed = patchViewFrustum(node, name);
+            else if (RENDER_GLOBAL.equals(transformedName)) changed = patchRenderGlobal(node, name);
+            else changed = patchChunkCache(node, name);
             if (!changed) return basicClass;
             ClassWriter writer = new ClassWriter(reader,
                 ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
@@ -125,6 +136,10 @@ public final class TallWorldTransformer implements IClassTransformer {
                 injectIntOverride(method, new int[] {}, "getTopFilledSegment",
                     "(Lnet/minecraft/world/chunk/Chunk;)I");
                 changed = true;
+            } else if ("isEmptyBetween".equals(mapped) && desc.equals("(II)Z")) {
+                injectIntOverride(method, new int[] {0, 1}, "isEmptyBetween",
+                    "(Lnet/minecraft/world/chunk/Chunk;II)I");
+                changed = true;
             } else if ("getLightFor".equals(mapped) && desc.equals("(L" + SKY + ";L" + POS + ";)I")) {
                 injectIntOverride(method, new int[] {0, 1}, "getChunkLightFor",
                     "(Lnet/minecraft/world/chunk/Chunk;L" + SKY + ";L" + POS + ";)I");
@@ -132,6 +147,144 @@ public final class TallWorldTransformer implements IClassTransformer {
             }
         }
         return changed;
+    }
+
+
+    private boolean patchViewFrustum(ClassNode node, String owner) {
+        FieldNode worldField = findField(node, owner, "world");
+        FieldNode countYField = findField(node, owner, "countChunksY");
+        if (worldField == null || countYField == null) return false;
+        boolean changed = false;
+        for (MethodNode method : node.methods) {
+            if (!"setCountChunksXYZ".equals(mapName(owner, method))
+                || !"(I)V".equals(mapDesc(method.desc))) continue;
+            for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (!(insn instanceof FieldInsnNode) || insn.getOpcode() != Opcodes.PUTFIELD) continue;
+                FieldInsnNode field = (FieldInsnNode) insn;
+                if (!"countChunksY".equals(FMLDeobfuscatingRemapper.INSTANCE.mapFieldName(
+                    owner.replace('.', '/'), field.name, field.desc))) continue;
+                InsnList code = new InsnList();
+                LabelNode fallback = new LabelNode();
+                LabelNode done = new LabelNode();
+                code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                code.add(new FieldInsnNode(Opcodes.GETFIELD, node.name, worldField.name, worldField.desc));
+                code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "getVerticalRenderSectionCount",
+                    "(Lnet/minecraft/world/World;)I", false));
+                code.add(new InsnNode(Opcodes.DUP));
+                code.add(new InsnNode(Opcodes.ICONST_M1));
+                code.add(new JumpInsnNode(Opcodes.IF_ICMPEQ, fallback));
+                code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                code.add(new InsnNode(Opcodes.SWAP));
+                code.add(new FieldInsnNode(Opcodes.PUTFIELD, node.name, countYField.name, countYField.desc));
+                code.add(new JumpInsnNode(Opcodes.GOTO, done));
+                code.add(fallback);
+                code.add(new InsnNode(Opcodes.POP));
+                code.add(done);
+                method.instructions.insert(insn, code);
+                changed = true;
+                break;
+            }
+        }
+        return changed;
+    }
+
+    private boolean patchRenderGlobal(ClassNode node, String owner) {
+        FieldNode worldField = findField(node, owner, "world");
+        if (worldField == null) return false;
+        boolean changed = false;
+        for (MethodNode method : node.methods) {
+            if (!"getRenderChunkOffset".equals(mapName(owner, method))) continue;
+            changed |= replaceHeightConstants(method, node.name, worldField);
+        }
+        return changed;
+    }
+
+    private boolean patchChunkCache(ClassNode node, String owner) {
+        FieldNode worldField = findField(node, owner, "world");
+        if (worldField == null) return false;
+        boolean changed = false;
+        for (MethodNode method : node.methods) {
+            String mapped = mapName(owner, method);
+            String desc = mapDesc(method.desc);
+            if ("getBlockState".equals(mapped) && desc.equals("(L" + POS + ";)L" + STATE + ";")) {
+                injectChunkCacheObjectOverride(method, node.name, worldField);
+                changed = true;
+                changed |= replaceHeightConstants(method, node.name, worldField);
+            } else if ("getLightForExt".equals(mapped)
+                && desc.equals("(L" + SKY + ";L" + POS + ";)I")) {
+                injectChunkCacheLightOverride(method, node.name, worldField, "getLightForExt");
+                changed = true;
+                changed |= replaceHeightConstants(method, node.name, worldField);
+            } else if ("getLightFor".equals(mapped)
+                && desc.equals("(L" + SKY + ";L" + POS + ";)I")) {
+                injectChunkCacheLightOverride(method, node.name, worldField, "getLightFor");
+                changed = true;
+                changed |= replaceHeightConstants(method, node.name, worldField);
+            }
+        }
+        return changed;
+    }
+
+    private static FieldNode findField(ClassNode node, String owner, String mappedName) {
+        for (FieldNode field : node.fields) {
+            if (mappedName.equals(FMLDeobfuscatingRemapper.INSTANCE.mapFieldName(
+                owner.replace('.', '/'), field.name, field.desc))) return field;
+        }
+        return null;
+    }
+
+    private static boolean replaceHeightConstants(MethodNode method, String owner, FieldNode worldField) {
+        boolean changed = false;
+        for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; ) {
+            AbstractInsnNode next = insn.getNext();
+            if (insn instanceof IntInsnNode && ((IntInsnNode) insn).operand == 256) {
+                InsnList replacement = new InsnList();
+                replacement.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                replacement.add(new FieldInsnNode(Opcodes.GETFIELD, owner, worldField.name, worldField.desc));
+                replacement.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "getVerticalBuildHeight",
+                    "(Lnet/minecraft/world/World;)I", false));
+                method.instructions.insertBefore(insn, replacement);
+                method.instructions.remove(insn);
+                changed = true;
+            }
+            insn = next;
+        }
+        return changed;
+    }
+
+    private static void injectChunkCacheObjectOverride(MethodNode method, String owner, FieldNode worldField) {
+        InsnList code = new InsnList();
+        LabelNode fallback = new LabelNode();
+        code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        code.add(new FieldInsnNode(Opcodes.GETFIELD, owner, worldField.name, worldField.desc));
+        code.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "getWorldBlockState",
+            "(Lnet/minecraft/world/World;L" + POS + ";)L" + STATE + ";", false));
+        code.add(new InsnNode(Opcodes.DUP));
+        code.add(new JumpInsnNode(Opcodes.IFNULL, fallback));
+        code.add(new InsnNode(Opcodes.ARETURN));
+        code.add(fallback);
+        code.add(new InsnNode(Opcodes.POP));
+        method.instructions.insert(code);
+    }
+
+    private static void injectChunkCacheLightOverride(MethodNode method, String owner,
+                                                      FieldNode worldField, String hook) {
+        InsnList code = new InsnList();
+        LabelNode fallback = new LabelNode();
+        code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        code.add(new FieldInsnNode(Opcodes.GETFIELD, owner, worldField.name, worldField.desc));
+        code.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        code.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, hook,
+            "(Lnet/minecraft/world/World;L" + SKY + ";L" + POS + ";)I", false));
+        code.add(new InsnNode(Opcodes.DUP));
+        code.add(new InsnNode(Opcodes.ICONST_M1));
+        code.add(new JumpInsnNode(Opcodes.IF_ICMPEQ, fallback));
+        code.add(new InsnNode(Opcodes.IRETURN));
+        code.add(fallback);
+        code.add(new InsnNode(Opcodes.POP));
+        method.instructions.insert(code);
     }
 
     private static String mapName(String owner, MethodNode method) {
