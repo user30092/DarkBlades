@@ -163,3 +163,11 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - WorldServer.updateBlocks now supplies a shallow copy of the tall capability's 24 ExtendedBlockStorage references to the vanilla random-tick iteration. The global Chunk.getBlockStorageArray API remains unchanged for vanilla serialization and packet code.
 - Chunk.checkLight marks terrain/light population complete and queues the tall relight pipeline. Chunk.enqueueRelightChecks and Chunk.recheckGaps are bypassed for tall dimensions to avoid the old 16-section light bookkeeping.
 - This remains experimental pending dedicated-server runtime tests and verification that all random-ticking blocks receive expected tick frequency.
+
+
+### 10.12 — upstream technical reference review (2026-12-26)
+- Reviewed OpenCubicChunks/CubicChunks branch `MC_1.12` at `f002581b58cbba7d27ad2d9f84e9bec6d353ceca`.
+- Recorded a selective reuse strategy in `docs/architecture/TALL-WORLD-CUBICCHUNKS-REFERENCE.md`.
+- Decision: keep DarkBlades' fixed 24-section TallChunkData representation and custom protocol; use upstream Mixin integration, TileEntity lifecycle, lighting, rendering, tick and persistence implementations as technical references. No CubicChunks runtime dependency and no unbounded cube/column architecture.
+- MIT provenance requirements and the separately licensed Forge-derived async I/O component are documented. No upstream source has been copied yet.
+- Next implementation priority: replace the current broad ASM rewrite approach with dimension-gated Mixin integrations and strict client/server injection tests. Build/runtime validation remains pending; GitHub Actions were not run.
