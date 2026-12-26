@@ -87,7 +87,7 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - Added client-thread handlers for snapshot and block-delta application.
 - Added `docs/architecture/TALL-WORLD-GENERATION.md` and updated storage/network/rendering/engine/phase documentation.
 - No GitHub Actions, build, or tests were run in this coding stage, as requested. Debugging and consolidated validation are deferred.
-- This is still a parallel capability-backed storage layer: vanilla Chunk's own 16-section array, `World.getBlockState`, entity collision integration, light propagation, TileEntity lifecycle and visible rendering are not yet tall-aware. CubicChunks remains required.
+- This is still a parallel capability-backed storage layer: vanilla Chunk's own 16-section array, `World.getBlockState`, entity collision integration, vanilla light integration, TileEntity lifecycle and visible rendering are not yet tall-aware. CubicChunks is not a dependency.
 
 
 ### Phase 10.6 — first logical light propagation package (2026-12-26)
