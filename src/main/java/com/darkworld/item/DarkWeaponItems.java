@@ -16,6 +16,8 @@ public final class DarkWeaponItems {
             weapon("heavy_cleaver", Item.ToolMaterial.IRON, 17.0F, 18, 0.42F);
     public static final ItemDarkWeapon OATHBREAKER =
             weapon("oathbreaker", Item.ToolMaterial.DIAMOND, 22.0F, 24, 0.38F);
+    public static final ItemDarkWeapon DARKFORGE_BLADE =
+            weapon("darkforge_blade", Item.ToolMaterial.IRON, 18.0F, 20, 0.50F);
 
     private DarkWeaponItems() { }
 
@@ -28,6 +30,6 @@ public final class DarkWeaponItems {
 
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
-        event.getRegistry().registerAll(SCAVENGER_KNIFE, RUSTED_SWORD, HEAVY_CLEAVER, OATHBREAKER);
+        event.getRegistry().registerAll(SCAVENGER_KNIFE, RUSTED_SWORD, HEAVY_CLEAVER, OATHBREAKER, DARKFORGE_BLADE);
     }
 }
