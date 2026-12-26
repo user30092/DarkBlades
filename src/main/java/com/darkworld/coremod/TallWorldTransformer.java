@@ -33,21 +33,19 @@ public final class TallWorldTransformer implements IClassTransformer {
     private static final String CHUNK_CACHE = "net/minecraft/world/ChunkCache";
 
     @Override public byte[] transform(String name, String transformedName, byte[] basicClass) {
-        boolean worldClass = WORLD.replace('/', '.').equals(transformedName);
         boolean chunkClass = CHUNK.replace('/', '.').equals(transformedName);
         boolean viewFrustumClass = VIEW_FRUSTUM.replace('/', '.').equals(transformedName);
         boolean renderGlobalClass = RENDER_GLOBAL.replace('/', '.').equals(transformedName);
         boolean chunkCacheClass = CHUNK_CACHE.replace('/', '.').equals(transformedName);
         boolean worldServerClass = WORLD_SERVER.replace('/', '.').equals(transformedName);
-        if (basicClass == null || (!worldClass && !chunkClass && !viewFrustumClass
+        if (basicClass == null || (!chunkClass && !viewFrustumClass
             && !renderGlobalClass && !chunkCacheClass && !worldServerClass)) return basicClass;
         try {
             ClassReader reader = new ClassReader(basicClass);
             ClassNode node = new ClassNode(Opcodes.ASM5);
             reader.accept(node, 0);
             boolean changed;
-            if (worldClass) changed = patchWorld(node, name);
-            else if (chunkClass) changed = patchChunk(node, name);
+            if (chunkClass) changed = patchChunk(node, name);
             else if (viewFrustumClass) changed = patchViewFrustum(node, name);
             else if (renderGlobalClass) changed = patchRenderGlobal(node, name);
             else if (chunkCacheClass) changed = patchChunkCache(node, name);
