@@ -27,7 +27,9 @@ public final class TallChunkCapability {
                 @Override
                 public NBTBase writeNBT(Capability<TallChunkData> capability,
                                         TallChunkData instance, EnumFacing side) {
-                    return instance.writeToNBT(new NBTTagCompound());
+                    NBTTagCompound tag = new NBTTagCompound();
+                    instance.writeToNBT(tag);
+                    return tag;
                 }
 
                 @Override
@@ -67,7 +69,9 @@ public final class TallChunkCapability {
 
         @Override
         public NBTTagCompound serializeNBT() {
-            return instance.writeToNBT(new NBTTagCompound());
+            NBTTagCompound tag = new NBTTagCompound();
+            instance.writeToNBT(tag);
+            return tag;
         }
 
         @Override
