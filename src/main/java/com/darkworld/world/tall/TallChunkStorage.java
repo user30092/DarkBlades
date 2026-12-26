@@ -135,6 +135,22 @@ public final class TallChunkStorage {
         }
     }
 
+    /** Atomically validates and replaces all logical section slots. */
+    public void replaceSections(ExtendedBlockStorage[] replacement) {
+        if (replacement == null || replacement.length != TallWorldConstants.SECTION_COUNT) {
+            throw new IllegalArgumentException("Expected exactly "
+                + TallWorldConstants.SECTION_COUNT + " section slots");
+        }
+        for (int i = 0; i < replacement.length; i++) {
+            ExtendedBlockStorage section = replacement[i];
+            if (section != null && section.getYLocation() != TallWorldHeight.sectionBaseY(i)) {
+                throw new IllegalArgumentException("Section " + i + " has invalid base Y "
+                    + section.getYLocation());
+            }
+        }
+        System.arraycopy(replacement, 0, sections, 0, sections.length);
+    }
+
     public TallSectionMask createSectionMask() {
         TallSectionMask mask = new TallSectionMask();
         for (int i = 0; i < sections.length; i++) {
