@@ -70,8 +70,111 @@ public final class TallTerrainGenerator implements IWorldGenerator {
             }
         }
 
+        Random featureRandom = new Random(seed ^ ((long) chunkX * 0x9E3779B97F4A7C15L)
+            ^ ((long) chunkZ * 0xC2B2AE3D27D4EB4FL));
+        generateOreVeins(data, featureRandom, dimension, rock.getBlock());
+        generateRealmLandmark(data, featureRandom, dimension);
+
         // One dirty notification per generated chunk rather than one per block.
         data.markDirty();
+    }
+
+
+    private static void generateOreVeins(TallChunkData data, Random random,
+                                         int dimension, net.minecraft.block.Block host) {
+        IBlockState ore = dimension == DarkDimensions.ABYSS_ID
+            ? DarkBlocks.GLOOM_ORE.getDefaultState()
+            : dimension == DarkDimensions.ASHEN_ID
+                ? DarkBlocks.ASHEN_ORE.getDefaultState()
+                : DarkBlocks.FROST_CRYSTAL_ORE.getDefaultState();
+        int minY = dimension == DarkDimensions.ABYSS_ID ? 10 : 14;
+        int maxY = dimension == DarkDimensions.FORGOTTEN_ID ? 150
+            : dimension == DarkDimensions.ASHEN_ID ? 118 : 96;
+        for (int vein = 0; vein < 7; vein++) {
+            int centerX = 1 + random.nextInt(14);
+            int centerZ = 1 + random.nextInt(14);
+            int centerY = minY + random.nextInt(maxY - minY);
+            int size = 3 + random.nextInt(6);
+            for (int step = 0; step < size; step++) {
+                int x = centerX + random.nextInt(3) - 1;
+                int y = centerY + random.nextInt(3) - 1;
+                int z = centerZ + random.nextInt(3) - 1;
+                if (x < 0 || x > 15 || z < 0 || z > 15
+                    || y < minY || y > maxY) continue;
+                if (data.getStorage().getBlockState(x, y, z).getBlock() == host) {
+                    data.getStorage().setBlockState(x, y, z, ore);
+                }
+            }
+        }
+    }
+
+    private static void generateRealmLandmark(TallChunkData data, Random random, int dimension) {
+        if (random.nextInt(100) >= (dimension == DarkDimensions.ABYSS_ID ? 34
+            : dimension == DarkDimensions.ASHEN_ID ? 28 : 24)) return;
+        int centerX = 5 + random.nextInt(6);
+        int centerZ = 5 + random.nextInt(6);
+        int groundY = data.getHeightMap().getHeight(centerX, centerZ) - 1;
+        if (groundY < 8 || groundY > TallWorldConstants.MAX_Y_EXCLUSIVE - 18) return;
+
+        if (dimension == DarkDimensions.ABYSS_ID) {
+            IBlockState pillar = DarkBlocks.DARKSTONE_BRICKS.getDefaultState();
+            int[][] corners = {{-2,-2},{-2,2},{2,-2},{2,2}};
+            for (int[] corner : corners) {
+                int height = 5 + random.nextInt(8);
+                for (int y = 1; y <= height; y++) {
+                    int x = centerX + corner[0], z = centerZ + corner[1];
+                    if (insideChunk(x, z)) data.getStorage().setBlockState(x, groundY + y, z, pillar);
+                }
+            }
+            data.getStorage().setBlockState(centerX, groundY + 1, centerZ,
+                DarkBlocks.GLOOM_ORE.getDefaultState());
+        } else if (dimension == DarkDimensions.ASHEN_ID) {
+            IBlockState brick = DarkBlocks.ASHSTONE_BRICKS.getDefaultState();
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+                if (dx * dx + dz * dz <= 12) {
+                    int x = centerX + dx, z = centerZ + dz;
+                    if (insideChunk(x, z)) data.getStorage().setBlockState(x, groundY, z, brick);
+                }
+            }
+            for (int side = -3; side <= 3; side++) {
+                int wallHeight = 2 + random.nextInt(4);
+                for (int y = 1; y <= wallHeight; y++) {
+                    setInChunk(data, centerX + side, groundY + y, centerZ - 3, brick);
+                    setInChunk(data, centerX + side, groundY + y, centerZ + 3, brick);
+                    if (Math.abs(side) == 3) {
+                        setInChunk(data, centerX - 3, groundY + y, centerZ + side, brick);
+                        setInChunk(data, centerX + 3, groundY + y, centerZ + side, brick);
+                    }
+                }
+            }
+        } else {
+            IBlockState brick = DarkBlocks.ANCIENT_STONE_BRICKS.getDefaultState();
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+                if (Math.abs(dx) + Math.abs(dz) <= 5) {
+                    setInChunk(data, centerX + dx, groundY, centerZ + dz, brick);
+                }
+            }
+            IBlockState pillar = DarkBlocks.ANCIENT_STONE.getDefaultState();
+            for (int dx : new int[]{-3, 3}) for (int dz : new int[]{-3, 3}) {
+                int height = 3 + random.nextInt(7);
+                for (int y = 1; y <= height; y++) {
+                    setInChunk(data, centerX + dx, groundY + y, centerZ + dz, pillar);
+                }
+                setInChunk(data, centerX + dx, groundY + height + 1, centerZ + dz,
+                    DarkBlocks.CRACKED_ANCIENT_STONE.getDefaultState());
+            }
+        }
+    }
+
+    private static boolean insideChunk(int x, int z) {
+        return x >= 0 && x < 16 && z >= 0 && z < 16;
+    }
+
+    private static void setInChunk(TallChunkData data, int x, int y, int z, IBlockState state) {
+        if (insideChunk(x, z) && y >= TallWorldConstants.MIN_Y
+            && y < TallWorldConstants.MAX_Y_EXCLUSIVE) {
+            data.getStorage().setBlockState(x, y, z, state);
+        }
     }
 
     private static int surfaceHeight(long seed, int dimension, int x, int z) {
