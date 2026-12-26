@@ -60,11 +60,14 @@ public final class NetworkHandler {
         if (world == null || world.isRemote || pos == null || state == null
             || !TallWorldRegistry.isTallDimension(world.provider.getDimension())) return;
         NBTTagCompound stateTag = NBTUtil.writeBlockState(new NBTTagCompound(), state);
+        net.minecraft.tileentity.TileEntity tileEntity = world.getTileEntity(pos);
+        NBTTagCompound tileEntityTag = tileEntity == null
+            ? new NBTTagCompound() : tileEntity.writeToNBT(new NBTTagCompound());
         NetworkRegistry.TargetPoint target = new NetworkRegistry.TargetPoint(
             world.provider.getDimension(), pos.getX() + 0.5D, pos.getY() + 0.5D,
             pos.getZ() + 0.5D, 256.0D);
         CHANNEL.sendToAllAround(new TallBlockUpdateMessage(world.provider.getDimension(),
-            pos.getX(), pos.getY(), pos.getZ(), revision, stateTag), target);
+            pos.getX(), pos.getY(), pos.getZ(), revision, stateTag, tileEntityTag), target);
     }
 
     public static void requestTallChunkResync(int dimension, int chunkX, int chunkZ, long knownRevision) {
@@ -129,23 +132,29 @@ public final class NetworkHandler {
         private int dimension, x, y, z;
         private long revision;
         private NBTTagCompound state;
+        private NBTTagCompound tileEntityData;
         public TallBlockUpdateMessage() { }
         public TallBlockUpdateMessage(int dimension, int x, int y, int z,
-                                      long revision, NBTTagCompound state) {
+                                      long revision, NBTTagCompound state,
+                                      NBTTagCompound tileEntityData) {
             this.dimension = dimension; this.x = x; this.y = y; this.z = z;
             this.revision = revision;
             this.state = state == null ? new NBTTagCompound() : state;
+            this.tileEntityData = tileEntityData == null ? new NBTTagCompound() : tileEntityData;
         }
         @Override public void fromBytes(ByteBuf buf) {
             dimension = buf.readInt(); x = buf.readInt(); y = buf.readInt(); z = buf.readInt();
             revision = buf.readLong();
             state = ByteBufUtils.readTag(buf);
             if (state == null) state = new NBTTagCompound();
+            tileEntityData = ByteBufUtils.readTag(buf);
+            if (tileEntityData == null) tileEntityData = new NBTTagCompound();
         }
         @Override public void toBytes(ByteBuf buf) {
             buf.writeInt(dimension); buf.writeInt(x); buf.writeInt(y); buf.writeInt(z);
             buf.writeLong(revision);
             ByteBufUtils.writeTag(buf, state);
+            ByteBufUtils.writeTag(buf, tileEntityData);
         }
     }
 
@@ -153,7 +162,7 @@ public final class NetworkHandler {
         @Override public IMessage onMessage(final TallBlockUpdateMessage message, MessageContext context) {
             if (context.side == Side.CLIENT) {
                 DarkBlades.PROXY.handleTallBlockUpdate(message.dimension, message.x,
-                    message.y, message.z, message.revision, message.state);
+                    message.y, message.z, message.revision, message.state, message.tileEntityData);
             }
             return null;
         }
