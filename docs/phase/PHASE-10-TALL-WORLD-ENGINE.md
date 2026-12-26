@@ -140,3 +140,11 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Chunk.getLowestHeight now reads the minimum of the tall column height map.
 - Chunk.getPrecipitationHeight now scans the authoritative tall block column for the highest movement-blocking or liquid material, avoiding the stale vanilla 0..255 precipitation cache.
 - These query hooks are experimental and await runtime tests with rain, snow, spawn selection and structure generation.
+
+
+### 10.9 — revisioned tall block synchronization (2026-12-26)
+- Added a persistent per-chunk block revision to capability NBT.
+- Server block deltas carry the resulting revision; the client applies only the exact next revision and ignores stale packets.
+- Added a client-to-server resync request. The server validates dimension, world bounds and player proximity before returning a full chunk snapshot.
+- Snapshot application refuses to overwrite a client chunk with a newer revision.
+- Added unit tests for mutation revisions, gap rejection and NBT round-trip persistence. Tests have not been executed.
