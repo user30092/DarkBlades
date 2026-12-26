@@ -25,7 +25,8 @@ import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 
 @Mod(modid=DarkBlades.MODID, name=DarkBlades.NAME, version=DarkBlades.VERSION,
-    acceptedMinecraftVersions="[1.12.2]", acceptableRemoteVersions="*")
+    acceptedMinecraftVersions="[1.12.2]", acceptableRemoteVersions="*",
+    dependencies="required-after:cubicchunks")
 public final class DarkBlades {
     public static final String MODID="dark", NAME="DarkBlades", VERSION="0.1.0";
     public static final DarkWorldType WORLD_TYPE = new DarkWorldType();
