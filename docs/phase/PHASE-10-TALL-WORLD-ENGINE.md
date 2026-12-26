@@ -4,7 +4,7 @@ Status: capability persistence, initial tall terrain generation, custom snapshot
 
 ## Target contract
 
-- Minecraft 1.12.2 / Forge 14.23.5.2861 / Java 8 / Gradle 5.6.4.
+- Minecraft 1.12.2 / Forge 14.23.5.2859 / Java 8 / Gradle 5.6.4.
 - DarkBlades dimensions 71, 72 and 73: Y=0..383; 24 sections.
 - Overworld and unrelated dimensions remain vanilla-height.
 - CubicChunks is not a dependency; all tall-world development targets the native engine. The engine remains experimental until acceptance gates pass.
@@ -15,7 +15,7 @@ Status: capability persistence, initial tall terrain generation, custom snapshot
 - [x] Inspect repository build, entry point, dimension registration, provider, generator, metadata and current CubicChunks integration.
 - [x] Verify key 1.12.2 Chunk, ExtendedBlockStorage, World, WorldProvider, ViewFrustum and Forge chunk-data/coremod API surfaces against 1.12.2 documentation.
 - [x] Record architecture, storage, network, rendering and lighting contracts.
-- [ ] Inspect exact Forge 14.23.5.2861 bytecode and descriptors for every proposed patch before implementing a transformer.
+- [ ] Inspect exact Forge 14.23.5.2859 runtime bytecode and verify all transformer target matches before enabling a release build.
 
 ### 10.2 — Coordinate and dimension foundation
 - [x] Add canonical 0..384-exclusive constants and checked Y/section conversions.
@@ -36,7 +36,8 @@ Status: capability persistence, initial tall terrain generation, custom snapshot
 
 - [x] Add explicit TallWorldAccess get/set facade and IBlockAccess adapter; TileEntity blocks are rejected until lifecycle support exists.
 - [x] Connect mutations to the owning Chunk dirty flag.
-- [ ] Redirect vanilla World/Chunk block access and integrate TileEntity/biome lifecycle.
+- [x] Add an experimental coremod bootstrap and dimension-scoped World/Chunk hooks for block access, height bounds, height maps and logical light queries; runtime verification remains pending.
+- [ ] Integrate TileEntity/biome lifecycle and validate every transformed method against the exact 14.23.5.2859 runtime.
 - [x] Add deterministic 384-high base terrain generation into the native section layer.
 - [ ] Replace vanilla ChunkProvider/ChunkPrimer assumptions with tall-aware provider and primer.
 - [ ] Preserve all vanilla dimension behavior.
@@ -57,7 +58,8 @@ Status: capability persistence, initial tall terrain generation, custom snapshot
 - [x] Reconcile changed horizontal light borders by scheduling only affected loaded neighbors.
 - [ ] Replace clear-and-rebuild with incremental light removal/reseed so old light is not temporarily cleared while a job runs.
 - [x] Expose explicit tall-aware SKY/BLOCK and packed combined-light query methods through TallWorldAccess/TallBlockAccess.
-- [ ] Integrate logical light queries with vanilla World/Chunk and renderer paths.
+- [x] Add experimental hooks for vanilla World/Chunk light queries and relight scheduling; runtime validation remains pending.
+- [ ] Integrate logical light with the client renderer and validate lighting convergence.
 - [ ] Validate vertical and cross-chunk boundaries, source removal, save/reload during active jobs and load-order convergence.
 
 ### 10.7 — Network
@@ -111,3 +113,13 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Added explicit channel queries for SKY and BLOCK light and a packed combined-light method matching IBlockAccess bit layout.
 - TallBlockAccess exposes separate channel reads for future custom renderers.
 - This remains an opt-in API. Vanilla World.getLightFor and the stock renderer are not redirected.
+
+
+### 10.3/10.6 — experimental vanilla access bridge (2026-12-26)
+- Added IFMLLoadingPlugin bootstrap, JAR manifest coremod attributes and ForgeGradle development-run loading properties.
+- Added a remapper-aware transformer for World and Chunk method signatures. It routes block reads/writes, height-map reads and light queries into the existing 24-section capability for dimensions 71–73 only.
+- World.setBlockState remains the vanilla method, preserving its flags, neighbor notifications, observers and comparator behavior; Chunk.setBlockState is the storage interception point.
+- Expanded the World build-height predicate and area-loaded vertical range to 384, and exposed 384 through the custom WorldProvider.
+- Routed vanilla light checks into the resumable tall relight scheduler rather than the fixed-height vanilla solver.
+- Added boundary/section-layout tests. They have not been executed.
+- Important: this is an experimental first bridge, not yet validated against a running 14.23.5.2859 client/server. The transformer must be verified by build and launch before considering it safe. The renderer, TileEntity lifecycle, complete packet path, entity collision and remaining fixed-height methods are still incomplete.
