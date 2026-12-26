@@ -48,7 +48,8 @@ Status: capability persistence, initial tall terrain generation, custom snapshot
 - [ ] Test restart and corrupted/unknown versions.
 
 ### 10.5 — World API and gameplay
-- [ ] Audit World/WorldServer bounds, collision, spawn, precipitation, scheduled ticks and dimension travel.
+- [x] Redirect Chunk height, lowest-horizon and precipitation-height queries to the 384-block column data.
+- [ ] Audit remaining World/WorldServer bounds, spawn, scheduled ticks and dimension travel.
 - [ ] Update DarkBlades generators to generate throughout the vertical volume where designed.
 
 ### 10.6 — Lighting
@@ -133,3 +134,9 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - ChunkCache block and light access paths are redirected to World/Chunk tall-aware hooks, and their fixed 256 bound is replaced by a dimension-scoped build-height query.
 - Chunk.isEmptyBetween is redirected to the tall capability so the stock section compiler does not incorrectly skip sections above Y=255.
 - This is an experimental patch based on the 1.12.2 stable_39 source/API surface. It has not been compiled or run. Exact Forge 14.23.5.2859 method matching, GL lifecycle, visibility traversal, and performance remain unverified.
+
+
+### 10.5 — tall height and precipitation queries (2026-12-26)
+- Chunk.getLowestHeight now reads the minimum of the tall column height map.
+- Chunk.getPrecipitationHeight now scans the authoritative tall block column for the highest movement-blocking or liquid material, avoiding the stale vanilla 0..255 precipitation cache.
+- These query hooks are experimental and await runtime tests with rain, snow, spawn selection and structure generation.
