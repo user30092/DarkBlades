@@ -1,3 +1,5 @@
+> **Source-state correction (2026-12-26):** The appended implementation-status notes below are historical and conflict with the current `main` source. The current tree registers `DarkMixinTransformer`, a custom LaunchWrapper ASM transformer; it does not contain the claimed active Sponge Mixin classes or `mixins.darkblades.json`. Use [TALL-WORLD-CUBICCHUNKS-AUDIT.md](TALL-WORLD-CUBICCHUNKS-AUDIT.md) as the current source-grounded audit. No CubicChunks runtime dependency or migration is intended.
+
 # Tall World Engine — CubicChunks technical reference
 
 Date: 2026-12-26
