@@ -229,3 +229,12 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Updated storage and rendering architecture documentation to reflect the actual Mixin facade, entity-section expansion, TileEntity bridge and remaining runtime gaps.
 - GitHub Actions runs 602, 603 and 604 completed `gradle --no-daemon clean build` successfully after the source fixes. The Gradle build includes the unit-test task. This is automated compile/unit-test evidence, not live Forge client/server validation.
 - Remaining acceptance work: verify Mixin application, high-Y TileEntity save/load/ticking, full renderer traversal, entity persistence, vanilla packet interactions and legacy generator behavior in a running client and dedicated server.
+
+
+### 10.20 — prediction-safe client synchronization (2026-12-26)
+- Separated local client-predicted block mutations from authoritative chunk revision updates. Predicted writes update the local section and height cache but do not consume server revisions or mark persistent chunk data dirty.
+- Authoritative block deltas now consume the next revision even when their block state already matches a client prediction.
+- Client delta handling applies authoritative TileEntity NBT even when the block state itself did not change, and creates a missing TileEntity when the authoritative state requires one.
+- Removed the redundant second server chunk dirty notification; the capability dirty listener already marks the owning chunk.
+- Added unit coverage for matching and conflicting client predictions at Y=300 and for the authoritative revision sequence.
+- Automated checks have intentionally not been run during this coding batch; validate the full phase together as requested.
