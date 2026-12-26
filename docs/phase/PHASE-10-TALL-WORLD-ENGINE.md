@@ -294,3 +294,28 @@ DarkBlades uses; it is not an attempt to reproduce the complete Sponge Mixin
 API. Any target drift that removes or duplicates a required site is a
 transformation failure. The former mixed bootstrap and archive-filtering
 approach is retired.
+
+
+## Forge 1.12.2 compatibility validation matrix
+
+The GitHub Actions build now compiles the complete mod and runs the test suite
+against three representative Forge 1.12.2 patch builds:
+
+| Forge build | Matrix role |
+| --- | --- |
+| 14.23.5.2768 | Early 14.23.5 baseline |
+| 14.23.5.2847 | Later 14.23.5 baseline |
+| 14.23.5.2859 | Final/current development baseline |
+
+Each matrix leg must independently pass dependency resolution, compilation,
+unit tests, JAR validation and artifact packaging. The workflow downloads the
+source by immutable commit SHA so branch names and pull-request merge refs do
+not affect source retrieval.
+
+This matrix establishes build-time compatibility only for the listed
+versions. It does not prove that every Forge 1.12.2 build is compatible, nor
+does it replace launch tests. The next acceptance stage must start a dedicated
+server and a client on each matrix build, then exercise the three tall
+dimensions, class transformation, chunk lifecycle, lighting, rendering,
+TileEntity persistence and save/reload. Do not mark the engine release-ready
+until those runtime gates pass.
