@@ -19,6 +19,7 @@ public final class TallChunkData {
     private final TallHeightMap heightMap;
     private boolean dirty;
     private Runnable dirtyListener;
+    private long revision;
 
     public TallChunkData(int dimensionId, boolean hasSkyLight) {
         TallWorldRegistry.requireTallDimension(dimensionId);
@@ -31,6 +32,7 @@ public final class TallChunkData {
     public int getDimensionId() { return dimensionId; }
     public TallChunkStorage getStorage() { return storage; }
     public TallHeightMap getHeightMap() { return heightMap; }
+    public long getRevision() { return revision; }
 
     public IBlockState getBlockState(int localX, int y, int localZ) {
         return storage.getBlockState(localX, y, localZ);
@@ -42,8 +44,35 @@ public final class TallChunkData {
      * remain the responsibility of the future Chunk bridge.
      */
     public IBlockState setBlockState(int localX, int y, int localZ, IBlockState state) {
+        if (revision == Long.MAX_VALUE) {
+            throw new IllegalStateException("Tall chunk revision exhausted");
+        }
+        return mutateBlockState(localX, y, localZ, state, revision + 1L, false);
+    }
+
+    /**
+     * Applies a server-authored block delta only when it is the next contiguous
+     * chunk revision. A gap requires a fresh full-chunk snapshot.
+     */
+    public IBlockState applyBlockState(int localX, int y, int localZ,
+                                       IBlockState state, long nextRevision) {
+        if (revision == Long.MAX_VALUE || nextRevision != revision + 1L) {
+            throw new IllegalStateException("Out-of-order tall block delta: current="
+                + revision + ", received=" + nextRevision);
+        }
+        return mutateBlockState(localX, y, localZ, state, nextRevision, true);
+    }
+
+    private IBlockState mutateBlockState(int localX, int y, int localZ,
+                                         IBlockState state, long nextRevision,
+                                         boolean requireActualChange) {
         IBlockState previous = storage.setBlockState(localX, y, localZ, state);
-        if (previous.equals(state)) return previous;
+        if (previous.equals(state)) {
+            if (requireActualChange) {
+                throw new IllegalStateException("Tall block delta advanced revision without changing state");
+            }
+            return previous;
+        }
 
         int oldHeight = heightMap.getHeight(localX, localZ);
         if (state.getMaterial() != Material.AIR) {
@@ -51,6 +80,7 @@ public final class TallChunkData {
         } else if (previous.getMaterial() != Material.AIR && y + 1 >= oldHeight) {
             heightMap.setHeight(localX, localZ, storage.recalculateColumnHeight(localX, localZ));
         }
+        revision = nextRevision;
         markDirty();
         return previous;
     }
@@ -111,6 +141,7 @@ public final class TallChunkData {
         root.setInteger("MinY", TallWorldConstants.MIN_Y);
         root.setInteger("Height", TallWorldConstants.HEIGHT);
         root.setInteger("SectionCount", TallWorldConstants.SECTION_COUNT);
+        root.setLong("Revision", revision);
         heightMap.writeToNBT(root);
 
         NBTTagList sectionList = new NBTTagList();
@@ -142,6 +173,11 @@ public final class TallChunkData {
             || root.getInteger("SectionCount") != TallWorldConstants.SECTION_COUNT
             || root.getInteger("SectionCodecVersion") != TallChunkSectionCodec.CODEC_VERSION) {
             throw new IllegalArgumentException("Incompatible DarkBlades tall chunk metadata");
+        }
+
+        long decodedRevision = root.hasKey("Revision", 4) ? root.getLong("Revision") : 0L;
+        if (decodedRevision < 0L) {
+            throw new IllegalArgumentException("Negative tall chunk revision");
         }
 
         TallHeightMap decodedHeightMap = new TallHeightMap();
@@ -189,6 +225,7 @@ public final class TallChunkData {
         }
 
         storage.replaceSections(decodedSections);
+        revision = decodedRevision;
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
                 heightMap.setHeight(x, z, decodedHeightMap.getHeight(x, z));
