@@ -158,7 +158,7 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - Successful Trial Ground generation now creates one Warden at a reserved clear point inside the arena; it is not a random biome spawn.
 - Added 160-health / 8-armor boss attributes, telegraphed melee attacks, server-authoritative warned shockwaves and a vanilla boss bar.
 - The shockwave has a 30-tick warning. At or below 50% health the Warden enters an enraged phase with a larger radius, higher damage/knockback and shorter cooldown.
-- Defeat rewards one Ancient Seal and 2–4 Dark Alloy, connecting the encounter to existing Oathbreaker progression.
+- The encounter currently grants its configured experience reward; a separate story-oriented reward remains planned.
 - Added an immutable combat-profile class and unit tests for the phase threshold and tuning invariants.
 - The current renderer uses the vanilla iron-golem model/texture as a temporary stone guardian silhouette; its vanilla entity-specific animation hook is bypassed safely. Dedicated boss art, animation/audio and in-game validation remain outstanding.
 
