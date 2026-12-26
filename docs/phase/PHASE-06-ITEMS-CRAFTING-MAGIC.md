@@ -7,6 +7,7 @@
 - Руды имеют требования к уровню кирки, отдельные ресурсы, Fortune-бонус к количеству и опыт.
 - Ресурсные жилы генерируются через chunk Random, только в камне и в пределах генерирующего чанка.
 - Dark Alloy — первый общий сплав из трёх региональных ресурсов.
+- Scavenger Meat и Field Ration — первые собственные пищевые предметы; используются добычей падальщика, торговлей Выжившего и заданием Last Rations.
 
 ## Баланс ресурсов
 - Ashen Ore: Ashen Wastes, Y 12–48, stone-tier pickaxe, 1–3 XP.
@@ -22,3 +23,10 @@
 
 ## Следующий пакет
 Добавить кузнечную станцию, обработку сплава, инструменты и оружие из региональных материалов, затем выполнить общую сборку и игровые проверки.
+
+
+## Authored food foundation
+- `dark:scavenger_meat`: food item (2 hunger, 0.3 saturation), stack size 16; dropped by Scavengers.
+- `dark:field_ration`: food item (6 hunger, 0.6 saturation), stack size 16; used by Survivor trade, donation, quest reward, and hamlet loot.
+- Both items use the DarkBlades creative tab and have EN/RU names and item models.
+- Item model textures are currently temporary vanilla beef/bread references and must be replaced with original assets.
