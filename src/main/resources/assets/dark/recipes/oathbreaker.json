@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["DAD", "ISI", " S "],
+  "key": {
+    "D": {"item":"minecraft:diamond"},
+    "A": {"item":"dark:ancient_seal"},
+    "I": {"item":"minecraft:iron_ingot"},
+    "S": {"item":"minecraft:stick"}
+  },
+  "result": {"item":"dark:oathbreaker","count":1}
+}

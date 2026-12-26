@@ -1,0 +1,45 @@
+package com.darkworld.client;
+
+import com.darkworld.core.CommonProxy;
+import com.darkworld.core.PlayerData;
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+@SideOnly(Side.CLIENT)
+public final class ClientProxy extends CommonProxy {
+    @Override public void init() {
+        DarkEntityRenderers.register();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DarkHudOverlay());
+        DarkClientInput.register();
+    }
+    @Override public void handleWeatherSync(final int weatherOrdinal) {
+        Minecraft.getMinecraft().addScheduledTask(new Runnable() {
+            @Override public void run() { DarkClientWeather.set(weatherOrdinal); }
+        });
+    }
+    @Override public void handlePlayerDataSync(final double strength, final double agility, final double vitality,
+        final double intellect, final double willpower, final float corruption, final float thermalStress,
+        final float stamina, final float mana, final int level, final int experience,
+        final int experienceToNextLevel, final int skillPoints, final int[] factionReputation,
+        final int ashenRemnantsQuestState) {
+        Minecraft.getMinecraft().addScheduledTask(new Runnable() {
+            @Override public void run() {
+                EntityPlayer player = Minecraft.getMinecraft().player;
+                if (player != null && player.hasCapability(PlayerData.CAPABILITY, null)) {
+                    PlayerData data = player.getCapability(PlayerData.CAPABILITY, null);
+                    data.setAttributes(strength, agility, vitality, intellect, willpower);
+                    data.setCorruption(corruption);
+                    data.setThermalStress(thermalStress);
+                    data.setResourcesFromSync(stamina, mana);
+                    data.setProgressionFromSync(level, experience, skillPoints);
+                    for (com.darkworld.core.DarkFaction faction : com.darkworld.core.DarkFaction.values())
+                        if (faction.ordinal() < factionReputation.length)
+                            data.setFactionReputationFromSync(faction, factionReputation[faction.ordinal()]);
+                    data.setQuestState("ashen_remnants", ashenRemnantsQuestState);
+                }
+            }
+        });
+    }
+}

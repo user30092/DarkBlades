@@ -1,0 +1,172 @@
+package com.darkworld.entity;
+
+import com.darkworld.item.DarkItems;
+import com.darkworld.core.DarkFaction;
+import com.darkworld.core.PlayerData;
+import com.darkworld.item.DarkWeaponItems;
+import net.minecraft.entity.EntityCreature;
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.ai.EntityAIWatchClosest;
+import net.minecraft.entity.ai.EntityAILookIdle;
+import net.minecraft.entity.ai.EntityAIWander;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.world.World;
+
+public class EntitySettlementNPC extends EntityCreature {
+    private SettlementProfession profession = SettlementProfession.TRADER;
+
+    public EntitySettlementNPC(World world) {
+        super(world);
+        setSize(0.6F, 1.8F);
+        enablePersistence();
+    }
+
+    @Override
+    protected void initEntityAI() {
+        tasks.addTask(5, new EntityAIWander(this, 0.65D));
+        tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
+        tasks.addTask(7, new EntityAILookIdle(this));
+    }
+
+    @Override
+    protected void applyEntityAttributes() {
+        super.applyEntityAttributes();
+        getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(20.0D);
+        getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.22D);
+    }
+
+    public SettlementProfession getProfession() { return profession; }
+
+    public void setProfession(SettlementProfession value) {
+        profession = value == null ? SettlementProfession.TRADER : value;
+        setCustomNameTag(new TextComponentTranslation(
+                "entity.dark.settlement_npc." + profession.getKey()).getUnformattedText());
+        enablePersistence();
+    }
+
+    @Override
+    public boolean processInteract(EntityPlayer player, EnumHand hand) {
+        if (world.isRemote) return true;
+        if (player.isSneaking()) {
+            if (profession == SettlementProfession.ASH_KEEPER) {
+                handleAshenRemnants(player);
+            } else {
+                player.sendMessage(new TextComponentTranslation("message.dark.npc." + profession.getKey()));
+            }
+            return true;
+        }
+        if (!tryTrade(player)) {
+            player.sendMessage(new TextComponentTranslation("message.dark.npc.trade_hint." + profession.getKey()));
+        }
+        return true;
+    }
+
+    private boolean tryTrade(EntityPlayer player) {
+        switch (profession) {
+            case TRADER:
+                return exchange(player, Items.ROTTEN_FLESH, 2, Items.BREAD, 1,
+                        "message.dark.npc.trade.trader");
+            case BLACKSMITH:
+                return exchange(player, Items.IRON_INGOT, 4, DarkWeaponItems.RUSTED_SWORD, 1,
+                        "message.dark.npc.trade.blacksmith");
+            case ASH_KEEPER:
+                return exchange(player, DarkItems.ASHEN_CORE, 1, DarkItems.CLEANSING_TONIC, 1,
+                        "message.dark.npc.trade.ash_keeper");
+            default:
+                return false;
+        }
+    }
+
+    private boolean exchange(EntityPlayer player, Item payment, int paymentCount,
+                             Item reward, int rewardCount, String messageKey) {
+        if (!hasItems(player, payment, paymentCount)) return false;
+        removeItems(player, payment, paymentCount);
+        ItemStack result = new ItemStack(reward, rewardCount);
+        if (!player.inventory.addItemStackToInventory(result)) {
+            player.dropItem(result, false);
+        }
+        player.inventoryContainer.detectAndSendChanges();
+        player.sendMessage(new TextComponentTranslation(messageKey));
+        if (player.hasCapability(PlayerData.CAPABILITY, null)) {
+            PlayerData data = player.getCapability(PlayerData.CAPABILITY, null);
+            DarkFaction faction = factionForProfession();
+            data.addFactionReputation(faction, 2);
+            player.sendMessage(new TextComponentTranslation("message.dark.faction.reputation_gain",
+                    new TextComponentTranslation("faction.dark." + faction.getKey()), 2));
+        }
+        return true;
+    }
+
+    private void handleAshenRemnants(EntityPlayer player) {
+        if (!player.hasCapability(PlayerData.CAPABILITY, null)) return;
+        PlayerData data = player.getCapability(PlayerData.CAPABILITY, null);
+        int state = data.getQuestState("ashen_remnants");
+        if (state == 0) {
+            data.setQuestState("ashen_remnants", 1);
+            player.sendMessage(new TextComponentTranslation("message.dark.quest.ashen_remnants.accepted"));
+            return;
+        }
+        if (state == 2) {
+            player.sendMessage(new TextComponentTranslation("message.dark.quest.ashen_remnants.completed"));
+            return;
+        }
+        if (!hasItems(player, DarkItems.ASHEN_CORE, 3)) {
+            player.sendMessage(new TextComponentTranslation("message.dark.quest.ashen_remnants.progress"));
+            return;
+        }
+        removeItems(player, DarkItems.ASHEN_CORE, 3);
+        data.setQuestState("ashen_remnants", 2);
+        ItemStack reward = new ItemStack(DarkItems.WARD_CHARM, 1);
+        if (!player.inventory.addItemStackToInventory(reward)) player.dropItem(reward, false);
+        data.addFactionReputation(DarkFaction.ASHEN_ORDER, 8);
+        player.inventoryContainer.detectAndSendChanges();
+        player.sendMessage(new TextComponentTranslation("message.dark.quest.ashen_remnants.reward"));
+    }
+
+    private DarkFaction factionForProfession() {
+        switch (profession) {
+            case TRADER: return DarkFaction.LAST_HUMANS;
+            case BLACKSMITH: return DarkFaction.BLACKSMITHS;
+            case ASH_KEEPER: return DarkFaction.ASHEN_ORDER;
+            default: return null;
+        }
+    }
+
+    private boolean hasItems(EntityPlayer player, Item item, int count) {
+        int found = 0;
+        for (ItemStack stack : player.inventory.mainInventory) {
+            if (!stack.isEmpty() && stack.getItem() == item) found += stack.getCount();
+            if (found >= count) return true;
+        }
+        return false;
+    }
+
+    private void removeItems(EntityPlayer player, Item item, int count) {
+        int remaining = count;
+        for (int slot = 0; slot < player.inventory.mainInventory.size() && remaining > 0; slot++) {
+            ItemStack stack = player.inventory.mainInventory.get(slot);
+            if (stack.isEmpty() || stack.getItem() != item) continue;
+            int taken = Math.min(remaining, stack.getCount());
+            stack.shrink(taken);
+            remaining -= taken;
+            if (stack.isEmpty()) player.inventory.mainInventory.set(slot, ItemStack.EMPTY);
+        }
+    }
+
+    @Override
+    protected void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound compound) {
+        super.readEntityFromNBT(compound);
+        setProfession(SettlementProfession.byId(compound.getInteger("DarkProfession")));
+    }
+
+    @Override
+    protected void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound compound) {
+        super.writeEntityToNBT(compound);
+        compound.setInteger("DarkProfession", profession.getId());
+    }
+}
