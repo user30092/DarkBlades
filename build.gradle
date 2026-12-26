@@ -102,6 +102,8 @@ jar {
     // Keep the LaunchWrapper bootstrap/service implementation and omit only the newer ModLauncher adapter.
     exclude 'org/spongepowered/asm/launch/MixinLaunchPlugin*.class'
     exclude 'org/spongepowered/asm/launch/MixinTransformationService.class'
+    exclude 'org/spongepowered/asm/launch/platform/container/ContainerHandleModLauncher*.class'
+    exclude 'org/spongepowered/asm/launch/platform/MixinPlatformAgentModLauncher*.class'
     exclude 'org/spongepowered/asm/service/mojang/MixinTransformationService.class'
     exclude 'META-INF/services/cpw.mods.modlauncher.serviceapi.ILaunchPluginService'
     exclude 'META-INF/versions/**', 'module-info.class'
