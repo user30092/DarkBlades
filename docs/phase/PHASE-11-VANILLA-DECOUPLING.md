@@ -59,3 +59,8 @@
 
 ## Current implementation note
 The first code package establishes a dedicated creative category and disables vanilla map-feature structures in the DarkBlades world preset. DarkBiome spawn lists are authored from the base Biome class and currently receive only DarkBlades entity entries. This does **not** yet remove vanilla recipe ingredients, mob drops, loot, terrain palette blocks, or model textures. Those changes are staged behind the dependency audit and save-compatibility work. The standard inventory GUI remains unchanged.
+
+### Validation snapshot (2026-12-27)
+- GitHub Actions run [52010417080](https://github.com/user30092/DarkBlades/actions/runs/52010417080) passed all three supported Forge builds: 14.23.5.2768, 14.23.5.2847 and 14.23.5.2859.
+- The new resource regression tests passed, including JSON parsing and the no-vanilla-item boundary for the 23 current recipes and seven current chest loot tables.
+- In-game fresh-world, settlement placement, NPC trade, item model, dedicated-server and multiplayer checks remain pending.
