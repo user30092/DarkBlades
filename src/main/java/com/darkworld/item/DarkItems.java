@@ -7,7 +7,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 @Mod.EventBusSubscriber(modid=DarkBlades.MODID)
 public final class DarkItems {
- public static final Item CLEANSING_TONIC=new ItemCleansingTonic().setRegistryName(DarkBlades.MODID,"cleansing_tonic").setUnlocalizedName(DarkBlades.MODID+".cleansing_tonic");
+ public static final Item CLEANSING_TONIC=new ItemCleansingTonic().setRegistryName(DarkBlades.MODID,"cleansing_tonic").setTranslationKey(DarkBlades.MODID+".cleansing_tonic");
  public static final Item ASHEN_CORE=material("ashen_core",16);
  public static final Item ANCIENT_SEAL=material("ancient_seal",8);
  public static final Item WARD_CHARM=new ItemWardCharm().setRegistryName(DarkBlades.MODID,"ward_charm").setUnlocalizedName(DarkBlades.MODID+".ward_charm");
