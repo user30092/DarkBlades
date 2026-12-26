@@ -26,7 +26,7 @@
 - Item textures for the 10 core materials/consumables and five weapons are now original DarkBlades 16×16 pixel art. The four formerly vanilla block models (Ashen Ore, Frost Crystal Ore, Gloom Ore, Dark Forge) now use original DarkBlades textures. Remaining visual dependencies are primarily entity/world vegetation textures and vanilla sounds.
 - Dark Alloy armor now has original item icons and custom layer 1/layer 2 armor textures, plus Dark Alloy repair material. The equip sound still temporarily uses the vanilla iron armor sound.
 - Weapon tiers previously reused vanilla wood/stone/iron/diamond ToolMaterial values; these have now been replaced by five authored DarkBlades ToolMaterial tiers. ItemSword remains only as the underlying combat/item mechanic.
-- The biome top/filler palette, regional transition patches, ground cover, and Forgotten Plains road surface now use DarkBlades blocks. Natural tree trunks/canopies and some foliage, snow layers, chest TileEntities, glass panes, torches, water, and base underground stone still use vanilla blocks as temporary terrain/utility mechanics. Hamlet walls/roofs/foundations and marsh bridge decks/rails now use DarkBlades masonry. Replace only when authored equivalents exist and save compatibility is understood.
+- The biome top/filler palette, regional transition patches, ground cover, and Forgotten Plains road surface now use DarkBlades blocks. Natural tree trunks/canopies and undergrowth now use Rootbound Log, Rootbound Leaves and Rootbound Sprout with original textures and bounded leaf decay. Snow layers, chest TileEntities, glass panes, torches, water, and base underground stone remain vanilla environmental/utility mechanics. Hamlet walls/roofs/foundations and marsh bridge decks/rails now use DarkBlades masonry. Replace only when authored equivalents exist and save compatibility is understood.
 
 ## Completed isolation changes
 - The DarkBlades main world type now creates `ChunkGeneratorOverworld` with vanilla map features disabled. This removes vanilla village/temple/mineshaft/stronghold-style structure generation from new worlds while retaining the tested chunk/terrain engine.
@@ -75,3 +75,5 @@
 - The Dark Alloy armor material uses a custom `ItemDarkArmor#getArmorTexture` hook and bundled 64×32 layer textures. Its repair material is Dark Alloy; only the equip sound remains borrowed from vanilla.
 
 - All current authored item models (19) and the four ore/forge block models are tested to reference bundled original DarkBlades PNGs; Dark Alloy armor has its own layer 1/2 textures.
+
+- The natural-tree, fallen-timber and vegetation generators now use authored Rootbound Log/Leaves/Sprout blocks; Rootbound Leaves decay after nearby trunks are removed. Snow layers remain vanilla environmental cover.
