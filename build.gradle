@@ -64,7 +64,8 @@ dependencies {
 
 def mixinRefMap = file("$buildDir/generated/mixin/darkblades.refmap.json")
 
-tasks.withType(JavaCompile).configureEach {
+compileJava {
+    outputs.file mixinRefMap
     options.compilerArgs += [
         "-AoutRefMapFile=${mixinRefMap.absolutePath}",
         "-AdefaultObfuscationEnv=searge"
