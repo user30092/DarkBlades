@@ -77,3 +77,5 @@
 - All current authored item models (19) and the four ore/forge block models are tested to reference bundled original DarkBlades PNGs; Dark Alloy armor has its own layer 1/2 textures.
 
 - The natural-tree, fallen-timber and vegetation generators now use authored Rootbound Log/Leaves/Sprout blocks; Rootbound Leaves decay after nearby trunks are removed. Snow layers remain vanilla environmental cover.
+
+- Rootbound Log/Leaves/Sprout registrations, blockstates, models, translations, and natural-world generator integration compile and pass the current Forge CI matrix. In-game placement/rendering/decay is still unverified.
