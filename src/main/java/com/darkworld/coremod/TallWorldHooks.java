@@ -163,11 +163,14 @@ public final class TallWorldHooks {
 
     public static int getLight(World world, BlockPos pos) {
         if (!isTall(world) || pos == null || !contains(pos.getY())) return -1;
+        // A lighting query must never force-load a chunk as a side effect.
+        if (!world.isBlockLoaded(pos)) return 0;
         return getLightValue(world, pos, 0);
     }
 
     public static int getLightWithNeighbors(World world, BlockPos pos, boolean checkNeighbors) {
         if (!isTall(world) || pos == null || !contains(pos.getY())) return -1;
+        if (!world.isBlockLoaded(pos)) return 0;
         IBlockState state = world.getBlockState(pos);
         int amount = world.getSkylightSubtracted();
         if (checkNeighbors && state.useNeighborBrightness()) {
@@ -183,8 +186,9 @@ public final class TallWorldHooks {
 
     public static int canSeeSky(World world, BlockPos pos) {
         if (!isTall(world) || pos == null) return -1;
-        if (!contains(pos.getY())) return 0;
-        Chunk chunk = world.getChunkProvider().provideChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        if (!contains(pos.getY()) || !world.isBlockLoaded(pos)) return 0;
+        Chunk chunk = world.getChunkProvider().getLoadedChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null) return 0;
         return getChunkLightFor(chunk, EnumSkyBlock.SKY, pos) >= 15 ? 1 : 0;
     }
 
@@ -291,7 +295,8 @@ public final class TallWorldHooks {
 
     private static int getLightValue(World world, BlockPos pos, int skySubtraction) {
         if (!contains(pos.getY())) return 0;
-        Chunk chunk = world.getChunkProvider().provideChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        Chunk chunk = world.getChunkProvider().getLoadedChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null) return 0;
         TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
         if (data == null) throw missingCapability(chunk);
         int x = pos.getX() & 15, z = pos.getZ() & 15;
