@@ -1,6 +1,6 @@
 # Phase 10 — DarkBlades Tall World Engine
 
-Status: coordinate, logical storage, section-local light access and height-map metadata foundations implemented; runtime engine not implemented.
+Status: coordinate, logical storage, palette serialization and height-map foundations implemented; vanilla Chunk lifecycle and runtime height support not implemented.
 
 ## Target contract
 
@@ -29,7 +29,9 @@ Status: coordinate, logical storage, section-local light access and height-map m
 - [x] Add 256-column height map with strict versioned NBT metadata and mutation-driven updates.
 - [x] Add logical chunk data owner, dirty tracking and checked chunk coordinate conversions.
 - [ ] Implement stable block-state section codec and persist all 24 sections.
-- [ ] Finalize stable palette codec and light-array persistence.
+- [x] Implement registry-name/property palette codec with fixed-size block-index and light arrays plus CRC32 integrity check.
+- [x] Implement transactional decode, missing-registry rejection and height-map consistency validation.
+- [ ] Attach the logical payload to vanilla Anvil chunk save/load lifecycle.
 - [ ] Integrate get/set block, height map, TileEntity, biome and dirty lifecycle.
 - [ ] Implement chunk provider and generation primer.
 - [ ] Preserve all vanilla dimension behavior.
