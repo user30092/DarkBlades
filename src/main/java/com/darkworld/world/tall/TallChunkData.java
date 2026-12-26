@@ -53,7 +53,9 @@ public final class TallChunkData {
 
     /**
      * Applies a server-authored block delta only when it is the next contiguous
-     * chunk revision. A gap requires a fresh full-chunk snapshot.
+     * chunk revision. A state may already match because the client predicted
+     * the same placement; the authoritative revision must still be consumed.
+     * A gap requires a fresh full-chunk snapshot.
      */
     public IBlockState applyBlockState(int localX, int y, int localZ,
                                        IBlockState state, long nextRevision) {
@@ -64,26 +66,45 @@ public final class TallChunkData {
         return mutateBlockState(localX, y, localZ, state, nextRevision, true);
     }
 
+    /**
+     * Applies a client-side prediction without consuming a server revision.
+     * The following authoritative delta may contain the same state; that
+     * confirmation must still advance the revision stream.
+     */
+    public IBlockState setPredictedBlockState(int localX, int y, int localZ, IBlockState state) {
+        if (state == null) throw new IllegalArgumentException("Block state cannot be null");
+        IBlockState previous = storage.setBlockState(localX, y, localZ, state);
+        if (!previous.equals(state)) updateHeightMap(localX, y, localZ, previous, state);
+        return previous;
+    }
+
     private IBlockState mutateBlockState(int localX, int y, int localZ,
                                          IBlockState state, long nextRevision,
-                                         boolean requireActualChange) {
+                                         boolean allowNoOpRevision) {
+        if (state == null) throw new IllegalArgumentException("Block state cannot be null");
         IBlockState previous = storage.setBlockState(localX, y, localZ, state);
         if (previous.equals(state)) {
-            if (requireActualChange) {
-                throw new IllegalStateException("Tall block delta advanced revision without changing state");
+            if (allowNoOpRevision) {
+                revision = nextRevision;
+                markDirty();
             }
             return previous;
         }
 
+        updateHeightMap(localX, y, localZ, previous, state);
+        revision = nextRevision;
+        markDirty();
+        return previous;
+    }
+
+    private void updateHeightMap(int localX, int y, int localZ,
+                                 IBlockState previous, IBlockState state) {
         int oldHeight = heightMap.getHeight(localX, localZ);
         if (state.getMaterial() != Material.AIR) {
             if (y + 1 > oldHeight) heightMap.setHeight(localX, localZ, y + 1);
         } else if (previous.getMaterial() != Material.AIR && y + 1 >= oldHeight) {
             heightMap.setHeight(localX, localZ, storage.recalculateColumnHeight(localX, localZ));
         }
-        revision = nextRevision;
-        markDirty();
-        return previous;
     }
 
     public int getBlockLight(int localX, int y, int localZ) {
