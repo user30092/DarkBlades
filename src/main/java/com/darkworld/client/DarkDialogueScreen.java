@@ -1,6 +1,7 @@
 package com.darkworld.client;
 
 import com.darkworld.network.NetworkHandler;
+import com.darkworld.core.ModConfig;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
@@ -16,6 +17,7 @@ public final class DarkDialogueScreen extends GuiScreen {
     private final String bodyKey;
     private final List<String> choiceKeys;
     private final List<String> choiceLabels = new ArrayList<String>();
+    private boolean openingNarrated;
 
     public DarkDialogueScreen(int npcId, String titleKey, String bodyKey, List<String> choices) {
         this.npcId = npcId;
@@ -37,6 +39,10 @@ public final class DarkDialogueScreen extends GuiScreen {
         }
         buttonList.add(new GuiButton(100, left, y + choiceKeys.size() * 25 + 8,
                 widthBox, 20, I18n.format("gui.dark.dialogue.leave")));
+        if (!openingNarrated) {
+            SystemNarratorProvider.speak(I18n.format(titleKey) + ". " + I18n.format(bodyKey));
+            openingNarrated = true;
+        }
     }
 
     @Override protected void actionPerformed(GuiButton button) {
