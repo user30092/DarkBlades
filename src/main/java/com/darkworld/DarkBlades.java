@@ -14,6 +14,7 @@ import com.darkworld.network.NetworkHandler;
 import com.darkworld.world.DarkWorldType;
 import com.darkworld.world.biome.DarkBiomes;
 import com.darkworld.world.gen.DarkWorldGeneration;
+import com.darkworld.world.dimension.DarkDimensions;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.fml.common.Mod;
@@ -34,6 +35,7 @@ public final class DarkBlades {
 
     @EventHandler public void preInit(FMLPreInitializationEvent event) {
         ModConfig.load(event.getSuggestedConfigurationFile());
+        DarkDimensions.register();
         CapabilityManager.INSTANCE.register(PlayerData.class, new PlayerData.Storage(), PlayerData::new);
         NetworkHandler.register();
         MinecraftForge.EVENT_BUS.register(new PlayerDataEvents());
