@@ -1,7 +1,7 @@
 # DarkBlades Tall World Engine
 
 Status: source-level vanilla integration is implemented through Mixin; not yet runtime-validated or a playable height extension.
-Target: Minecraft 1.12.2, Forge 14.23.5.2861, Java 8, Gradle 5.6.4, ForgeGradle 3.x.
+Target: Minecraft 1.12.2, Forge 14.23.5.2859, Java 8, Gradle 5.6.4, ForgeGradle 3.x.
 
 ## Goals and invariants
 
