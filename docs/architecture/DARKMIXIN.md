@@ -1,50 +1,63 @@
 # DarkMixin
 
-DarkMixin is the constrained bytecode transformation layer for DarkBlades on
-Minecraft 1.12.2. Its runtime contract is Forge 1.12.2's LaunchWrapper
-`IClassTransformer` API, not ModLauncher.
+DarkMixin is the native bytecode integration layer used by DarkBlades on
+Minecraft 1.12.2. It replaces the former Sponge Mixin bootstrap and owns the
+six vanilla integration groups required by the experimental Tall World Engine.
 
-## Compatibility policy
+## Runtime contract
 
-- Target Minecraft: 1.12.2 only.
-- Runtime loader: LaunchWrapper / FML coremod.
-- Forge compatibility target: the Forge 1.12.2 `14.23.5.x` line.
-- Java runtime: Java 8.
-- Bytecode API: the ASM generation supplied by the active Forge 1.12.2 runtime.
-- The development workspace may compile against 14.23.5.2859, but that is not
-  a runtime version gate. Runtime compatibility is established by checking
-  target classes, method names/descriptors and injection counts.
+- Minecraft 1.12.2.
+- Forge FML Coremod and LaunchWrapper.
+- Forge compatibility target: 14.23.5.x.
+- Java 8.
+- ASM supplied by the active Forge 1.12.2 runtime.
+- Automated compilation baseline: Forge 14.23.5.2859.
 
-## Architecture
+The runtime implementation does not check for one exact Forge patch number.
+Instead it resolves methods and fields through Forge's deobfuscation remapper,
+validates descriptors and requires every integration site exactly once.
+A missing or ambiguous site fails with a target-specific diagnostic.
 
-- `DarkMixinTransformer`: LaunchWrapper entry point.
-- `DarkMixinRegistry`: deterministic ordered transformation registry.
-- `DarkClassTransformer`: one class transformation operation.
-- `DarkMixinAudit`: expected-versus-applied injection ledger.
+## Components
 
-Transformations must be explicit and narrowly scoped. A transformer must return
-the original class bytes when it does not change the target. It must not load
-Minecraft target classes reflectively during coremod construction.
+- `DarkMixinTransformer`: LaunchWrapper `IClassTransformer` entry point.
+- `DarkMixinRegistry`: explicit ordered registry.
+- `DarkAsmClassTransformer`: target identity and transformation error boundary.
+- `DarkMethodSelector` and `DarkFieldSelector`: MCP/SRG/Notch-aware member lookup.
+- `DarkHeadInjection`: cancellable integer, boolean and reference HEAD hooks.
+- `DarkConstantInjection`: exact-count integer constant replacement.
+- `DarkInvocationRedirect`: exact-count virtual invocation redirection.
+- `DarkMixinAudit`: required-versus-applied injection ledger.
 
-## Migration status
+## Active integration groups
 
-The LaunchWrapper entry point and registry are introduced first. Existing
-Sponge Mixin handlers remain enabled during migration; removing their runtime
-dependency before all six Tall World handlers have equivalent DarkMixin
-transformations would break the experimental tall-world implementation.
+1. `World`: validity, build-height checks, light queries, light scheduling, actual height and area-loaded bounds.
+2. `Chunk`: entity section allocation, relight handling, block state, height map, precipitation and section light access.
+3. `ChunkCache`: cached block and light reads.
+4. `WorldServer`: random block tick storage view.
+5. `ViewFrustum`: tall client render-section allocation.
+6. `RenderGlobal`: vertical render-chunk bounds.
 
-Migration order:
+Client integration classes identify client targets by string and descriptor;
+common coremod code does not link client-only types. Client-specific hooks accept
+`Object` and inspect it only after client-side class loading has already begun.
 
-1. World height and validity hooks.
-2. Chunk storage and height/light hooks.
-3. World tick and chunk-cache hooks.
-4. Client view-frustum and render-global hooks.
-5. Remove Sponge Mixin, Mixingradle, annotation processing and shaded runtime
-   classes after the migrated transformer set passes build and runtime checks.
+## Compatibility and failure policy
 
-## Compatibility diagnostics
+DarkMixin does not branch on a particular Forge patch number. It relies on
+stable 1.12.2 FML/LaunchWrapper contracts, then validates actual target members
+at runtime. A Forge build whose mappings or implementation differ so that a
+required integration point is missing or ambiguous is rejected clearly; it is
+not silently allowed to run with a partially patched Tall World engine.
 
-Every required injection must declare an expected application count and record
-its actual application. Missing or duplicate injection points must be reported
-with the target class and method descriptor. Do not silently fall back to
-vanilla behavior for a required Tall World patch.
+The distributable JAR must contain no `org.spongepowered.asm` classes, Mixin
+configuration/refmap, MixinConfigs manifest attribute or ModLauncher adapter.
+The build validates the coremod manifest, DarkMixin entry point and Java 8
+class-file versions.
+
+## Validation state
+
+The source migration is complete. Automated compile and existing unit tests
+must pass, followed by bytecode-verifier tests, dedicated-server startup,
+client startup, and in-world high-Y save/load/render checks. A successful
+compile alone does not establish full Tall World runtime correctness.

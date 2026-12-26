@@ -76,6 +76,8 @@ public final class DarkChunkTransformer extends DarkAsmClassTransformer {
             + fieldDescriptor + ")" + fieldDescriptor;
 
         InsnList code = new InsnList();
+        // Keep the receiver for PUTFIELD below the helper arguments.
+        code.add(new VarInsnNode(Opcodes.ALOAD, 0));
         code.add(new VarInsnNode(Opcodes.ALOAD, 0));
         code.add(new VarInsnNode(Opcodes.ALOAD, 1));
         code.add(new VarInsnNode(Opcodes.ALOAD, 0));

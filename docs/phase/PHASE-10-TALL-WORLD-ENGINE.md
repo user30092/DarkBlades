@@ -1,10 +1,10 @@
 # Phase 10 — DarkBlades Tall World Engine
 
-Status: capability persistence, initial tall terrain generation, custom snapshot/delta transport and first logical light propagation are implemented; vanilla Chunk section replacement, tall gameplay and rendering remain outstanding.
+Status: capability persistence, initial tall terrain generation, custom snapshot/delta transport and first logical light propagation are implemented. The native DarkMixin source integration covers the six vanilla World/Chunk/tick/cache/render groups; actual runtime verification and complete Tall World gameplay remain outstanding.
 
 ## Target contract
 
-- Minecraft 1.12.2 / Forge 14.23.5.2859 / Java 8 / Gradle 5.6.4.
+- Minecraft 1.12.2 / Forge 14.23.5.x runtime target / Java 8 / Gradle 5.6.4 (14.23.5.2859 automated build baseline).
 - DarkBlades dimensions 71, 72 and 73: Y=0..383; 24 sections.
 - Overworld and unrelated dimensions remain vanilla-height.
 - CubicChunks is not a dependency; all tall-world development targets the native engine. The engine remains experimental until acceptance gates pass.
@@ -275,3 +275,22 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 ## Loaded block validity bridge — 2026-12-26
 
 `World.isValid(BlockPos)` is now dimension-gated for the three native tall dimensions. It accepts Y in `[0, 384)` only when the corresponding X/Z chunk is already loaded, using `ChunkProvider.getLoadedChunk` rather than a loading accessor. This closes a vanilla precondition that could otherwise reject positions above Y=255 before the patched Chunk facade is reached. Non-tall dimensions retain vanilla behavior. The exact Mixin target is configured with `require = 1`; runtime injection remains part of the deferred acceptance pass.
+
+## 10.18 — native DarkMixin replacement
+
+- [x] Replace the mixed Sponge Mixin/custom bootstrap with one LaunchWrapper transformer registry.
+- [x] Add MCP/SRG/Notch-aware selectors for methods and fields with exact descriptor and match-count validation.
+- [x] Migrate World validity, build-height, lighting, actual-height and area-loaded hooks.
+- [x] Migrate Chunk entity-section allocation, relight, block access, height, precipitation and light hooks.
+- [x] Migrate ChunkCache block/light reads and WorldServer random-tick storage redirection.
+- [x] Migrate ViewFrustum section allocation and RenderGlobal vertical-bound constants.
+- [x] Remove Sponge Mixin source handlers, configuration, runtime shading, annotation processing and manifest registration.
+- [ ] Verify all transformed bytecode with a JVM verifier on development and reobfuscated production class forms.
+- [ ] Launch the dedicated server and client on multiple Forge 14.23.5 builds.
+- [ ] Test entity indexing, random ticks, block updates, lighting, rendering, TileEntities and save/reload in tall realms.
+
+DarkMixin is a deliberately constrained framework for the exact operations
+DarkBlades uses; it is not an attempt to reproduce the complete Sponge Mixin
+API. Any target drift that removes or duplicates a required site is a
+transformation failure. The former mixed bootstrap and archive-filtering
+approach is retired.

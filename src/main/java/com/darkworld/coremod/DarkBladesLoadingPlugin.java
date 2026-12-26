@@ -15,7 +15,10 @@ import java.util.Map;
 /** FML bootstrap for the native DarkMixin LaunchWrapper transformer set. */
 @IFMLLoadingPlugin.Name("DarkBladesCore")
 @IFMLLoadingPlugin.MCVersion("1.12.2")
-@IFMLLoadingPlugin.TransformerExclusions({ "com.darkworld.coremod." })
+@IFMLLoadingPlugin.TransformerExclusions({
+    "com.darkworld.coremod.DarkBladesLoadingPlugin",
+    "com.darkworld.coremod.darkmixin."
+})
 public final class DarkBladesLoadingPlugin implements IFMLLoadingPlugin {
     public DarkBladesLoadingPlugin() {
         DarkMixinRegistry.register(new DarkWorldHeightTransformer());
