@@ -147,7 +147,8 @@ public final class DarkSettlementMapScreen extends GuiScreen {
 
     private static String regionLabel(String region) {
         if (region == null || region.isEmpty()) return I18n.format("gui.dark.atlas.region.unknown");
-        return I18n.format("gui.dark.atlas.region." + region);
+        String key = region.startsWith("dark:") ? region.substring("dark:".length()) : region;
+        return I18n.format("gui.dark.atlas.region." + key);
     }
 
     @Override public void handleMouseInput() throws IOException {
