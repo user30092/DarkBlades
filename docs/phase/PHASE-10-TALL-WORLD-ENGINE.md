@@ -130,6 +130,13 @@ The user has authorized removal of CubicChunks and selected the native engine as
 - Important: this is an experimental first bridge, not yet validated against a running 14.23.5.2859 client/server. The transformer must be verified by build and launch before considering it safe. The renderer, TileEntity lifecycle, complete packet path, entity collision and remaining fixed-height methods are still incomplete.
 
 
+### 10.7 — resynchronization request hardening (2026-12-26)
+- Server resync requests now reject dead players, negative client revisions, wrong-dimension requests and out-of-range chunk coordinates before scheduling a snapshot response.
+- Requests are accepted only for already-loaded chunks within the existing 256-block player radius; the handler never generates a chunk to answer a resync.
+- Added a five-world-tick per-player cooldown to prevent repeated revision gaps or malformed clients from causing an unbounded stream of full 24-section snapshots.
+- Added stale limiter-entry cleanup and a null guard for chunks that become unavailable before response construction.
+- Remaining: protocol version/feature handshake, bounded/compressed snapshot framing, explicit section/light/TileEntity delta ordering, and malformed-payload/runtime tests.
+
 ### 10.8 — experimental stock section-renderer bridge (2026-12-26)
 - ViewFrustum.setCountChunksXYZ now has a dimension-scoped override that allocates 24 vertical RenderChunk rows for DarkBlades dimensions while leaving other dimensions at vanilla values.
 - RenderGlobal's vertical render-chunk adjacency bound is changed to use the active world's actual build height.
