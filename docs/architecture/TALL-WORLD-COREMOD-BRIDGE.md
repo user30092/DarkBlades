@@ -72,3 +72,8 @@ Initial chunk delivery still depends on vanilla chunk TileEntity tags plus the c
 TallChunkSyncMessage now carries a TallTileEntities list for all TileEntities in the chunk's 0..383 range. The client restores the 24-section TallChunkData payload first, clears stale high-Y entries from the vanilla chunk map and world tick lists, and then recreates TileEntities from their NBT tags against the restored block states. Incremental block deltas also carry the updated TileEntity NBT.
 
 This is intended to recover high-Y TileEntities even if vanilla SPacketChunkData's 16-section mask cannot represent their sections. Pending TileEntity queues and packet ordering still require runtime verification.
+
+
+## Loaded block validity bridge — 2026-12-26
+
+`World.isValid(BlockPos)` is now dimension-gated for the three native tall dimensions. It accepts Y in `[0, 384)` only when the corresponding X/Z chunk is already loaded, using `ChunkProvider.getLoadedChunk` rather than a loading accessor. This closes a vanilla precondition that could otherwise reject positions above Y=255 before the patched Chunk facade is reached. Non-tall dimensions retain vanilla behavior. The exact Mixin target is configured with `require = 1`; runtime injection remains part of the deferred acceptance pass.
