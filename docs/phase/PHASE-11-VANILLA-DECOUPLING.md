@@ -34,7 +34,8 @@
 - [ ] Verify in a fresh world that no vanilla structures or villages generate.
 - [x] Replace biome top/filler states and regional transition/ground-cover/road patches with DarkBlades blocks.
 - [x] Replace settlement building masonry and bridge deck/rails with DarkBlades blocks.
-- [ ] Replace remaining vanilla tree/foliage and decorative vegetation palettes where needed.
+- [x] Replace vanilla tree trunks, leaves, fallen timber, deadbush/tallgrass/mushroom/reed/flower generator output with Rootbound Log, Rootbound Leaves and Rootbound Sprout.
+- [ ] Replace vanilla snow layers and remaining environmental/utility blocks only where a DarkBlades equivalent improves the game.
 - [ ] Verify all DarkBlades realms have deliberate biome, structure, and spawn configuration.
 
 ### 11.4 Progression decoupling
@@ -70,3 +71,5 @@ The first code package establishes a dedicated creative category and disables va
 - Added `ItemDarkArmor`, custom layer 1/2 textures, four original armor icons, and a Dark Alloy repair-material binding. Resource tests check all armor textures are bundled.
 
 - Added original block textures for the three regional ores and Dark Forge; automated tests verify their model bindings and bundled PNG resources.
+
+- Rootbound Log, Leaves and Sprout now have original block textures/models, EN/RU names and client registration; tree/vegetation generators use them instead of vanilla logs/leaves/plant blocks.
