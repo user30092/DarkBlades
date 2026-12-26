@@ -162,3 +162,6 @@ gui.dark.quest.oath_of_stone.not_started=Каменная клятва — ещ�
 gui.dark.quest.oath_of_stone.active=Каменная клятва — соберите 4 морозных кристалла
 gui.dark.quest.oath_of_stone.stage_two=Каменная клятва — соберите 2 Тёмных сплава
 gui.dark.quest.oath_of_stone.complete=Каменная клятва — выполнено
+
+faction.relation.rival=Соперник
+faction.relation.neutral=Нет формального соперничества
