@@ -77,7 +77,7 @@ DarkBlades now embeds SpongePowered Mixin 0.8.5, bootstraps it from the Forge co
 - All other dimensions continue through the untouched vanilla method.
 - The previous ASM `World` transformation has been removed; the remaining transformer still handles Chunk, ChunkCache, ViewFrustum, RenderGlobal and WorldServer pending their individual migrations.
 
-This is deliberately a narrow migration, not a claim that the entire coremod has been replaced. The Mixin bootstrap, refmap generation, remapping and runtime injection still require a Forge 14.23.5.2859 build and launch before being considered validated.
+This is deliberately a narrow migration, not a claim that the entire coremod has been replaced. The Mixin bootstrap, refmap generation and remapping pass the automated ForgeGradle build. Runtime injection still requires a Forge 14.23.5.2859 client and dedicated-server launch before being considered validated.
 
 
 ## Second migration pass: World and Chunk facades
