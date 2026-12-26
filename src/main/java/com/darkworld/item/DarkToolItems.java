@@ -16,7 +16,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 @Mod.EventBusSubscriber(modid = DarkBlades.MODID)
 public final class DarkToolItems {
     public static final Item.ToolMaterial ROOTBOUND_MATERIAL = EnumHelper.addToolMaterial(
-            "DARK_ROOTBOUND", 0, 160, 2.5F, 0.0F, 7)
+            "DARK_ROOTBOUND", 1, 160, 2.5F, 0.0F, 7)
             .setRepairItem(new ItemStack(DarkItems.ROOTBOUND_FIBER));
 
     public static final ItemPickaxe ROOTBOUND_PICKAXE = (ItemPickaxe) new ItemPickaxe(ROOTBOUND_MATERIAL)
