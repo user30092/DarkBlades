@@ -1,6 +1,6 @@
 package com.darkworld.item;
 import com.darkworld.DarkBlades;
-import net.minecraft.creativetab.CreativeTabs;
+import com.darkworld.core.DarkCreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -16,6 +16,6 @@ public final class DarkItems {
  public static final Item GLOOM_SHARD=material("gloom_shard",16);
  public static final Item DARK_ALLOY=material("dark_alloy",16);
  private DarkItems(){}
- private static Item material(String name,int size){return new Item().setMaxStackSize(size).setCreativeTab(CreativeTabs.MATERIALS).setRegistryName(DarkBlades.MODID,name).setTranslationKey(DarkBlades.MODID+"."+name);}
+ private static Item material(String name,int size){return new Item().setMaxStackSize(size).setCreativeTab(DarkCreativeTabs.CONTENT).setRegistryName(DarkBlades.MODID,name).setTranslationKey(DarkBlades.MODID+"."+name);}
  @SubscribeEvent public static void registerItems(RegistryEvent.Register<Item> e){e.getRegistry().registerAll(CLEANSING_TONIC,ASHEN_CORE,ANCIENT_SEAL,WARD_CHARM,ASHEN_ORE_CHUNK,FROST_CRYSTAL,GLOOM_SHARD,DARK_ALLOY);}
 }
