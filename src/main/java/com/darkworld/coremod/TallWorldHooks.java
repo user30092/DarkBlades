@@ -16,10 +16,38 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /** Runtime bridge invoked by the coremod transformer. */
 public final class TallWorldHooks {
+    private static final Logger LOGGER = LogManager.getLogger("DarkBladesTallWorld");
+    private static final AtomicBoolean[] HEIGHT_TRACE = traceFlags();
+    private static final AtomicBoolean[] VALID_TRACE = traceFlags();
+    private static final AtomicBoolean[] WRITE_TRACE = traceFlags();
+
     private TallWorldHooks() { }
+
+    private static AtomicBoolean[] traceFlags() {
+        return new AtomicBoolean[] { new AtomicBoolean(), new AtomicBoolean() };
+    }
+
+    /**
+     * Emits one diagnostic per hook and logical side when a tall-dimension
+     * path reaches Y >= 256. This distinguishes World validation from the
+     * actual Chunk storage write without producing per-block log spam.
+     */
+    private static void traceHighY(String hook, World world, BlockPos pos,
+                                   String detail, AtomicBoolean[] flags) {
+        if (world == null || pos == null || pos.getY() < 256 || !isTall(world)) return;
+        int side = world.isRemote ? 0 : 1;
+        if (flags[side].compareAndSet(false, true)) {
+            LOGGER.info("[TallWorldTrace] hook={} side={} dimension={} pos={} {}",
+                hook, side == 0 ? "client" : "server",
+                world.provider.getDimension(), pos, detail);
+        }
+    }
 
     public static boolean isTall(World world) {
         return world != null && world.provider != null
@@ -60,17 +88,24 @@ public final class TallWorldHooks {
      */
     public static int isValidBlockPosition(World world, BlockPos pos) {
         if (!isTall(world)) return -1;
-        if (pos == null || isOutsideBuildHeight(pos.getY())) return 0;
-        // Preserve vanilla's chunk-loaded semantics without requiring the
-        // provider's internal loaded-chunk lookup to expose the same instance.
-        // World.isBlockLoaded checks the horizontal chunk state and does not
-        // impose the vanilla 0..255 vertical build-height limit.
-        return world.isBlockLoaded(pos) ? 1 : 0;
+        if (pos == null) return 0;
+        if (isOutsideBuildHeight(pos.getY())) {
+            traceHighY("World.isValid", world, pos, "result=outside", VALID_TRACE);
+            return 0;
+        }
+        // Preserve vanilla's horizontal chunk-loaded semantics. DarkBlades
+        // stores all 24 vertical sections in one X/Z Chunk capability.
+        boolean loaded = world.isBlockLoaded(pos);
+        traceHighY("World.isValid", world, pos, "result=" + (loaded ? "loaded" : "unloaded"), VALID_TRACE);
+        return loaded ? 1 : 0;
     }
 
     public static int isOutsideBuildHeight(World world, BlockPos pos) {
         if (!isTall(world) || pos == null) return -1;
-        return isOutsideBuildHeight(pos.getY()) ? 1 : 0;
+        boolean outside = isOutsideBuildHeight(pos.getY());
+        traceHighY("World.isOutsideBuildHeight", world, pos,
+            "result=" + (outside ? "outside" : "inside"), HEIGHT_TRACE);
+        return outside ? 1 : 0;
     }
     public static boolean isOutsideBuildHeight(int y) {
         return y < TallWorldConstants.MIN_Y || y >= TallWorldConstants.MAX_Y_EXCLUSIVE;
@@ -82,6 +117,12 @@ public final class TallWorldHooks {
     }
 
     public static IBlockState setBlockState(Chunk chunk, BlockPos pos, IBlockState state) {
+        if (chunk != null && chunk.getWorld() != null && pos != null
+            && isTall(chunk.getWorld()) && pos.getY() >= 256) {
+            boolean hasCapability = chunk.hasCapability(TallChunkCapability.CAPABILITY, null);
+            traceHighY("Chunk.setBlockState", chunk.getWorld(), pos,
+                "capability=" + hasCapability, WRITE_TRACE);
+        }
         TallChunkData data = getData(chunk, pos);
         if (data == null) return null;
         if (state == null) throw new IllegalArgumentException("Cannot set a null block state");
