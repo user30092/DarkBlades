@@ -1,0 +1,89 @@
+package com.darkworld.content;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.junit.Test;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+/** Guards the standalone progression boundary for authored recipes and chest loot. */
+public class DarkContentResourceTest {
+    private static final String[] RECIPES = {
+            "abyss_gate", "ancient_stone_bricks", "ashen_gate", "ashstone_bricks",
+            "cleansing_tonic", "dark_alloy", "dark_alloy_boots", "dark_alloy_chestplate",
+            "dark_alloy_helmet", "dark_alloy_leggings", "dark_forge", "darkforge_blade",
+            "darkstone_bricks", "forgotten_gate", "froststone_bricks", "froststone_tiles",
+            "heavy_cleaver", "oathbreaker", "peat_bricks", "ruin_brick_mossy",
+            "rusted_sword", "scavenger_knife", "ward_charm"
+    };
+
+    private static final String[] CHEST_LOOT = {
+            "hamlet", "ruins", "crypt", "trial", "fortress", "watchtower", "shrine"
+    };
+
+    @Test
+    public void authoredRecipesAreValidAndDoNotRequireVanillaItems() throws Exception {
+        for (String recipe : RECIPES) {
+            JsonObject root = readJson("assets/dark/recipes/" + recipe + ".json");
+            assertTrue("Recipe must declare a crafting type: " + recipe, root.has("type"));
+            List<String> ingredients = new ArrayList<String>();
+            collectStrings(root, "item", ingredients);
+            assertTrue("Recipe must have ingredients: " + recipe, !ingredients.isEmpty());
+            for (String item : ingredients) {
+                assertTrue("Vanilla ingredient in " + recipe + ": " + item, item.startsWith("dark:"));
+            }
+        }
+    }
+
+    @Test
+    public void authoredChestLootIsValidAndDoesNotContainVanillaItems() throws Exception {
+        for (String table : CHEST_LOOT) {
+            JsonObject root = readJson("assets/dark/loot_tables/chests/" + table + ".json");
+            assertTrue("Loot table must contain pools: " + table, root.has("pools"));
+            List<String> names = new ArrayList<String>();
+            collectStrings(root, "name", names);
+            for (String item : names) {
+                if (item.indexOf(':') >= 0) {
+                    assertTrue("Vanilla loot item in " + table + ": " + item, item.startsWith("dark:"));
+                }
+            }
+        }
+    }
+
+    private static JsonObject readJson(String path) throws Exception {
+        InputStream stream = DarkContentResourceTest.class.getClassLoader().getResourceAsStream(path);
+        assertNotNull("Missing resource: " + path, stream);
+        try (InputStream input = stream;
+             InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
+            JsonElement parsed = new JsonParser().parse(reader);
+            assertTrue("Expected JSON object: " + path, parsed.isJsonObject());
+            return parsed.getAsJsonObject();
+        }
+    }
+
+    private static void collectStrings(JsonElement element, String targetKey, List<String> values) {
+        if (element == null || element.isJsonNull()) return;
+        if (element.isJsonArray()) {
+            for (JsonElement child : element.getAsJsonArray()) collectStrings(child, targetKey, values);
+            return;
+        }
+        if (!element.isJsonObject()) return;
+        for (java.util.Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
+            JsonElement value = entry.getValue();
+            if (targetKey.equals(entry.getKey()) && value.isJsonPrimitive()
+                    && value.getAsJsonPrimitive().isString()) {
+                values.add(value.getAsString());
+            }
+            collectStrings(value, targetKey, values);
+        }
+    }
+}
