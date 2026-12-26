@@ -70,7 +70,6 @@ public final class TallWorldTransformer implements IClassTransformer {
         requireMethod(node, owner, "getLight", "(L" + POS + ";)I");
         requireMethod(node, owner, "getLight", "(L" + POS + ";Z)I");
         requireMethod(node, owner, "canSeeSky", "(L" + POS + ";)Z");
-        requireMethod(node, owner, "getLightFor", "(L" + SKY + ";L" + POS + ";)I");
         requireMethod(node, owner, "getCombinedLight", "(L" + POS + ";I)I");
         requireMethod(node, owner, "getActualHeight", "()I");
         requireMethod(node, owner, "isAreaLoaded", "(IIIIIIZ)Z");
@@ -102,10 +101,6 @@ public final class TallWorldTransformer implements IClassTransformer {
             } else if ("canSeeSky".equals(mapped) && desc.equals("(L" + POS + ";)Z")) {
                 injectIntOverride(method, new int[] {0}, "canSeeSky",
                     "(Lnet/minecraft/world/World;L" + POS + ";)I");
-                changed = true;
-            } else if ("getLightFor".equals(mapped) && desc.equals("(L" + SKY + ";L" + POS + ";)I")) {
-                injectIntOverride(method, new int[] {0, 1}, "getLightFor",
-                    "(Lnet/minecraft/world/World;L" + SKY + ";L" + POS + ";)I");
                 changed = true;
             } else if ("getCombinedLight".equals(mapped) && desc.equals("(L" + POS + ";I)I")) {
                 injectIntOverride(method, new int[] {0, 1}, "getCombinedLight",
