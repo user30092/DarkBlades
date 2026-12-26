@@ -181,3 +181,9 @@ message.dark.dialogue.lore_repeat.trader=The survivor adds quietly: Keep to the 
 message.dark.dialogue.lore_repeat.blacksmith=The blacksmith reminds you: A sound blade is only as useful as the hand that knows when not to swing.
 message.dark.dialogue.lore_repeat.ash_keeper=The ash keeper adds: If the whispers grow louder, leave the corrupted ground and seek a cleansing rite.
 message.dark.dialogue.remembered=The conversation returns to a detail you discussed before.
+
+gui.dark.dialogue.insight=Look for a deeper meaning
+message.dark.dialogue.insight_repeat=You have already considered this clue.
+message.dark.dialogue.insight.trader=You notice the survivor's map marks a safe route between the broken watchposts. The marks are old, but deliberate.
+message.dark.dialogue.insight.blacksmith=You recognize the alloy's unusual grain: it was tempered near ash vents, not in an ordinary furnace.
+message.dark.dialogue.insight.ash_keeper=You understand the keeper's warning: corruption follows unresolved grief and gathers around places of repeated violence.
