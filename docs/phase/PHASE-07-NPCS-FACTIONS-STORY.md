@@ -63,3 +63,10 @@
 - Quest states 0/1/2/3 are persisted in PlayerData. The original three one-stage contracts retain their existing 0/1/2 semantics; their old saves are not reinterpreted.
 - Player-data sync and the Chronicle journal now include both new contracts and distinguish their second stage from completion.
 - Both faction chains reject hostile standing, validate and remove each stage's materials on the server, and award the final reward only once.
+
+
+### Faction rivalry consequences
+- Added a centralized, deterministic faction rivalry matrix: Order of Ash vs Cult of the Void, and Cult of the Void vs Ancient Guardians.
+- Effective NPC standing now considers rival reputation without changing the player's persisted raw reputation: Friendly rivals impose one tier of diplomatic pressure, Allied rivals impose two, and Hostile rivals grant one tier of relief.
+- Rival pressure stacks and is clamped to the five standing tiers. NPC hostility, quest access, barter prices and reputation-sensitive dialogue use the effective standing.
+- The Chronicle continues to show raw reputation alongside the derived effective standing, so players can distinguish their actual record from diplomatic consequences.
