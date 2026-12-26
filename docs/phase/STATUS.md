@@ -73,3 +73,18 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - No compiler diagnostics referenced the new `world.tall` classes in this pass. This is useful initial evidence, but it is not a successful build or a substitute for dedicated tests.
 - The build remains red; the remaining repository-wide compatibility errors must be resolved before claiming a successful mod build. The tall-world implementation remains detached from vanilla Chunk and is not playable yet.
 
+
+
+### Phase 10 — native tall-world implementation package (2026-12-26)
+- Attached `TallChunkData` to Forge `Chunk` instances in dimensions 71–73 using `AttachCapabilitiesEvent<Chunk>`.
+- Registered the capability in mod pre-initialization and connected mutation dirty notifications to the owning chunk.
+- Integrated the versioned 24-section payload into Forge chunk capability serialization, so the parallel tall data follows the owning chunk's save/load lifecycle.
+- Added `TallWorldAccess` for explicit high-Y reads/writes. TileEntity blocks are rejected until their own lifecycle/storage bridge is implemented.
+- Added `TallBlockAccess`, a read-only `IBlockAccess` adapter for future custom rendering.
+- Added `TallTerrainGenerator`: deterministic 3D realm base terrain across Y=0..383, dimension-specific materials, noise-carved cave pockets, height-map generation and direct skylight initialization above terrain.
+- Registered the tall terrain pass before existing realm decoration passes. Legacy generators have not yet been ported from vanilla world access.
+- Added full tall-chunk snapshot synchronization on `ChunkWatchEvent.Watch` and server-authoritative block-state delta packets for changes made through `TallWorldAccess`.
+- Added client-thread handlers for snapshot and block-delta application.
+- Added `docs/architecture/TALL-WORLD-GENERATION.md` and updated storage/network/rendering/engine/phase documentation.
+- No GitHub Actions, build, or tests were run in this coding stage, as requested. Debugging and consolidated validation are deferred.
+- This is still a parallel capability-backed storage layer: vanilla Chunk's own 16-section array, `World.getBlockState`, collision/physics, light propagation, TileEntity lifecycle and visible rendering are not yet tall-aware. CubicChunks remains required.
