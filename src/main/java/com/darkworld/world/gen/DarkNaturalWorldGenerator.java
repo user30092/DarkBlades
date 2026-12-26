@@ -4,7 +4,6 @@ import java.util.Random;
 import com.darkworld.block.DarkBlocks;
 import com.darkworld.world.biome.DarkBiomes;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockLeaves;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
@@ -17,9 +16,8 @@ import net.minecraftforge.fml.common.IWorldGenerator;
 
 /** Biome-specific large natural features; all writes remain in the owning chunk. */
 public final class DarkNaturalWorldGenerator implements IWorldGenerator {
-    private static final IBlockState LOG = Blocks.LOG.getDefaultState();
-    private static final IBlockState LEAVES = Blocks.LEAVES.getDefaultState()
-            .withProperty(BlockLeaves.DECAYABLE, false).withProperty(BlockLeaves.CHECK_DECAY, false);
+    private static final IBlockState LOG = DarkBlocks.ROOTBOUND_LOG.getDefaultState();
+    private static final IBlockState LEAVES = DarkBlocks.ROOTBOUND_LEAVES.getDefaultState();
 
     @Override
     public void generate(Random random, int chunkX, int chunkZ, World world,
@@ -40,8 +38,6 @@ public final class DarkNaturalWorldGenerator implements IWorldGenerator {
                 if (random.nextInt(100) < 22) generateBoulder(world, random, surface);
             } else if (biome == DarkBiomes.FROSTLANDS) {
                 if (random.nextInt(100) < 30) generateIceSpire(world, random, surface);
-            } else if (biome == DarkBiomes.FORGOTTEN_PLAINS && random.nextInt(100) < 45) {
-                generateGrassTuft(world, surface);
             }
         }
     }
@@ -49,8 +45,7 @@ public final class DarkNaturalWorldGenerator implements IWorldGenerator {
     private static boolean validTreeSite(World world, BlockPos ground) {
         if (ground.getY() < 1 || ground.getY() > world.getActualHeight() - 10) return false;
         Block block = world.getBlockState(ground).getBlock();
-        return block == Blocks.GRASS || block == Blocks.DIRT || block == Blocks.MYCELIUM
-                || block == DarkBlocks.DEAD_SOIL || block == DarkBlocks.MARSH_MUD
+        return block == DarkBlocks.DEAD_SOIL || block == DarkBlocks.MARSH_MUD
                 || block == DarkBlocks.ROOTBOUND_SOIL;
     }
 
@@ -70,7 +65,7 @@ public final class DarkNaturalWorldGenerator implements IWorldGenerator {
         }
         for (int i = 0; i < 2; i++) {
             BlockPos twig = ground.add(random.nextInt(5) - 2, 1 + random.nextInt(2), random.nextInt(5) - 2);
-            if (world.isAirBlock(twig)) world.setBlockState(twig, Blocks.DEADBUSH.getDefaultState(), 2);
+
         }
     }
 
@@ -106,12 +101,12 @@ public final class DarkNaturalWorldGenerator implements IWorldGenerator {
     private static void generateBoulder(World world, Random random, BlockPos surface) {
         BlockPos ground = surface.down();
         Block support = world.getBlockState(ground).getBlock();
-        if (support != Blocks.STONE && support != Blocks.GRASS && support != Blocks.DIRT
-                && support != DarkBlocks.ASHSTONE && support != DarkBlocks.DARKSTONE) return;
+        if (support != DarkBlocks.ASHSTONE && support != DarkBlocks.DARKSTONE
+                && support != DarkBlocks.CORRUPTED_STONE) return;
         int radius = 1 + random.nextInt(2);
         IBlockState rock = support == DarkBlocks.ASHSTONE ? DarkBlocks.ASHSTONE.getDefaultState()
                 : support == DarkBlocks.DARKSTONE ? DarkBlocks.DARKSTONE.getDefaultState()
-                : random.nextBoolean() ? Blocks.MOSSY_COBBLESTONE.getDefaultState() : Blocks.COBBLESTONE.getDefaultState();
+                : DarkBlocks.CORRUPTED_STONE.getDefaultState();
         for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++)
             for (int dy = 0; dy <= radius; dy++) {
                 if (dx * dx + dz * dz + dy * dy > radius * radius + 1) continue;
@@ -122,23 +117,18 @@ public final class DarkNaturalWorldGenerator implements IWorldGenerator {
 
     private static void generateIceSpire(World world, Random random, BlockPos surface) {
         Block ground = world.getBlockState(surface.down()).getBlock();
-        if (ground != DarkBlocks.FROSTSTONE && ground != Blocks.SNOW && ground != Blocks.PACKED_ICE) return;
+        if (ground != DarkBlocks.FROSTSTONE) return;
         int height = 2 + random.nextInt(4);
         for (int y = 0; y < height; y++) {
             BlockPos target = surface.up(y);
             if (!world.isAirBlock(target)) break;
-            world.setBlockState(target, Blocks.PACKED_ICE.getDefaultState(), 2);
+            world.setBlockState(target, DarkBlocks.FROSTSTONE.getDefaultState(), 2);
         }
-    }
-
-    private static void generateGrassTuft(World world, BlockPos surface) {
-        if (world.getBlockState(surface.down()).getBlock() == Blocks.GRASS && world.isAirBlock(surface))
-            world.setBlockState(surface, Blocks.TALLGRASS.getDefaultState(), 2);
     }
 
     private static boolean replaceable(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
-        return state.getMaterial() == Material.AIR || state.getBlock() instanceof BlockLeaves;
+        return state.getMaterial() == Material.AIR || state.getBlock() == DarkBlocks.ROOTBOUND_LEAVES;
     }
     private static void putIfReplaceable(World world, BlockPos pos, IBlockState state) {
         if (replaceable(world, pos)) world.setBlockState(pos, state, 2);
