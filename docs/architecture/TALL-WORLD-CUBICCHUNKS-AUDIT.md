@@ -88,6 +88,23 @@ Upstream `MixinChunk_Cubes`:
 
 DarkBlades currently uses a different, simpler strategy: a HEAD hook replaces the complete BlockPos overload for tall dimensions. This avoids indexing the vanilla 16-slot array on that path, but it also bypasses the rest of vanilla `Chunk.setBlockState`. The custom bridge must therefore own every required side effect and must be tested for callers that use the integer-coordinate overload directly.
 
+## Additional reference details and write-contract correction
+
+### Exact CubicChunks storage interception pattern
+
+The reviewed `MC_1.12` implementation in `MixinChunk_Cubes` keeps a clear separation between the vanilla column and the vertical cube store:
+
+- `getEBS_CubicChunks(sectionY)` resolves the requested vertical section to a cube storage object when the chunk is a CubicChunks column, while retaining a separate vanilla-storage path for compatibility-generation chunks.
+- `setEBS_CubicChunks(sectionY, storage)` routes writes to the corresponding loaded cube and rejects unsupported replacement of an already populated cube storage.
+- The mixin redirects the actual `storageArrays` field reads/writes in selected Chunk methods rather than globally replacing the array. It also explicitly replaces methods such as `isEmptyBetween` and disables vanilla lighting paths that conflict with its lighting manager.
+- The client-side companion keeps separate handling for vanilla chunk packet storage and explicitly marks some column operations unsupported.
+
+The transferable lesson is not to copy the cube model: it is to enumerate every vanilla storage-array access and every side effect that becomes bypassed when a custom storage path takes ownership. DarkBlades' 24-section capability is a single fixed vertical column, so the existing dimension-gated BlockPos HEAD interception remains a valid architecture, provided its side-effect contract is complete and all relevant overloads are covered.
+
+### Vanilla no-op write contract
+
+A vanilla `Chunk.setBlockState` returns `null` when the requested state is equal to the existing state. The DarkBlades custom hook previously returned the existing state even in that no-op case, which allowed the enclosing `World.setBlockState` method to continue as if a mutation had occurred. Commit `65f6508` changes the custom hook to return `null` immediately for an unchanged state, matching vanilla's return contract. This is a correctness fix for no-op writes; it is not evidence that the reported first-placement failure above Y=255 is solved.
+
 ## Findings and follow-up work
 
 ### Finding A — implementation/documentation drift (confirmed)
