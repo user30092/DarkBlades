@@ -35,6 +35,7 @@ minecraft {
         server {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'
+            property 'fml.coreMods.load', 'com.darkworld.coremod.DarkBladesLoadingPlugin'
             mods {
                 dark {
                     source sourceSets.main
