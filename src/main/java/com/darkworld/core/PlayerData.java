@@ -7,7 +7,7 @@ import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 
 /** Persistent, server-authoritative progression and survival data attached to a player. */
 public class PlayerData {
-    public static final int DATA_VERSION = 5;
+    public static final int DATA_VERSION = 6;
 
     @CapabilityInject(PlayerData.class)
     public static Capability<PlayerData> CAPABILITY = null;
@@ -17,6 +17,8 @@ public class PlayerData {
     private int level = 1, experience, skillPoints;
     private final NBTTagCompound factionReputation = new NBTTagCompound();
     private final NBTTagCompound questStates = new NBTTagCompound();
+    private long donationDay = Long.MIN_VALUE;
+    private int donationFactionMask;
 
     public double getStrength() { return strength; }
     public double getAgility() { return agility; }
@@ -47,6 +49,19 @@ public class PlayerData {
     }
     public void setQuestState(String questId, int state) {
         if (isValidProgressKey(questId)) questStates.setInteger(questId, Math.max(0, Math.min(2, state)));
+    }
+
+    /** One donation per faction per in-game day; permits reconciliation even at hostile standing. */
+    public boolean tryRecordFactionDonation(DarkFaction faction, long worldDay) {
+        if (faction == null || faction.ordinal() >= 31) return false;
+        if (donationDay != worldDay) {
+            donationDay = worldDay;
+            donationFactionMask = 0;
+        }
+        int bit = 1 << faction.ordinal();
+        if ((donationFactionMask & bit) != 0) return false;
+        donationFactionMask |= bit;
+        return true;
     }
 
     public void addFactionReputation(DarkFaction faction, int amount) {
@@ -155,6 +170,8 @@ public class PlayerData {
         tag.setInteger("SkillPoints", skillPoints);
         tag.setTag("FactionReputation", factionReputation.copy());
         tag.setTag("QuestStates", questStates.copy());
+        tag.setLong("DonationDay", donationDay);
+        tag.setInteger("DonationFactionMask", donationFactionMask);
         return tag;
     }
 
@@ -177,6 +194,10 @@ public class PlayerData {
             mana = (float) clamp(tag.getFloat("Mana"), 0.0D, getMaxMana());
         }
         if (version >= 3) setThermalStress(tag.getFloat("ThermalStress"));
+        if (version >= 6) {
+            donationDay = tag.getLong("DonationDay");
+            donationFactionMask = tag.getInteger("DonationFactionMask");
+        }
         if (version >= 5 && tag.hasKey("QuestStates", 10)) {
             NBTTagCompound savedQuests = tag.getCompoundTag("QuestStates");
             for (String key : savedQuests.getKeySet()) {
@@ -203,6 +224,8 @@ public class PlayerData {
         factionReputation.removeTag("void_cult");
         factionReputation.removeTag("ancient_guardians");
         for (String key : questStates.getKeySet().toArray(new String[0])) questStates.removeTag(key);
+        donationDay = Long.MIN_VALUE;
+        donationFactionMask = 0;
     }
     private static double clamp(double value, double min, double max) {
         if (Double.isNaN(value) || Double.isInfinite(value)) return min;
