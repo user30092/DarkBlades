@@ -111,3 +111,11 @@ Implementation is batched by phase. Consolidated validation follows completion o
 ### Phase 10.6 — tall-aware light query API (2026-12-26)
 - Added TallWorldAccess.getLightFor and getCombinedLight, plus TallBlockAccess.getLightFor for custom tall-aware systems.
 - These methods expose logical 384-high light values but do not redirect vanilla World or stock renderer queries.
+
+
+### Forge 1.12.2 compile correction pass (2026-12-26)
+- Corrected Chunk coordinate access to the World#getChunk(x,z) API used by this mapping set.
+- Corrected ChunkEvent.Load and ChunkWatchEvent.Watch handling to use their ChunkPos payloads.
+- Adapted TallChunkData's void writeToNBT contract at capability and network serialization boundaries.
+- Corrected EnumAction package and legacy translation-key calls to the 1.12 mapping names.
+- Validation run requested after these changes; no result is assumed until CI reports it.
