@@ -9,10 +9,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Mutable;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -25,8 +22,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Chunk.class)
 public abstract class TallChunkStorageMixin {
 
-    @Shadow @Final private World world;
-    @Shadow @Final @Mutable private ClassInheritanceMultiMap<Entity>[] entityLists;
+    @org.spongepowered.asm.mixin.Shadow @org.spongepowered.asm.mixin.Final
+    @org.spongepowered.asm.mixin.Mutable
+    private ClassInheritanceMultiMap<Entity>[] entityLists;
 
     @Inject(method = "<init>(Lnet/minecraft/world/World;II)V",
         at = @At("RETURN"), require = 1)
