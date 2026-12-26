@@ -146,7 +146,7 @@ public class EntitySettlementNPC extends EntityCreature {
         }
         if ("gui.dark.dialogue.quest".equals(selected)) {
             switch (profession) {
-                case TRADER: handleQuest(player, "last_rations", Items.ROTTEN_FLESH, 8, Items.BREAD, 4, DarkFaction.LAST_HUMANS); break;
+                case TRADER: handleQuest(player, "last_rations", DarkItems.SCAVENGER_MEAT, 8, DarkItems.FIELD_RATION, 4, DarkFaction.LAST_HUMANS); break;
                 case BLACKSMITH: handleQuest(player, "tempered_edge", Items.IRON_INGOT, 6, DarkItems.DARK_ALLOY, 2, DarkFaction.BLACKSMITHS); break;
                 case ASH_KEEPER: handleQuest(player, "ashen_remnants", DarkItems.ASHEN_CORE, 3, DarkItems.WARD_CHARM, 1, DarkFaction.ASHEN_ORDER); break;
                 case VOID_ACOLYTE: handleMultiStageQuest(player, "void_pilgrimage", DarkItems.GLOOM_SHARD, 3,
