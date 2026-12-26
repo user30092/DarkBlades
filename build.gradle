@@ -47,10 +47,18 @@ minecraft {
 
 repositories {
     mavenCentral()
+    maven { url = 'https://repo.spongepowered.org/maven/' }
+}
+
+configurations {
+    mixinRuntime
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
+    compileOnly 'org.spongepowered:mixin:0.8.5'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    mixinRuntime 'org.spongepowered:mixin:0.8.5'
     testImplementation 'junit:junit:4.13.2'
 }
 
@@ -67,6 +75,12 @@ processResources {
 }
 
 jar {
+    // Mixin is embedded because Forge 1.12.2 does not guarantee a compatible
+    // Mixin runtime for standalone DarkBlades installations.
+    from {
+        configurations.mixinRuntime.collect { zipTree(it) }
+    }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
     manifest {
         attributes(
             'Specification-Title': 'DarkBlades',
@@ -76,7 +90,9 @@ jar {
             'Implementation-Version': project.version,
             'Implementation-Vendor': 'user30092',
             'FMLCorePlugin': 'com.darkworld.coremod.DarkBladesLoadingPlugin',
-            'FMLCorePluginContainsFMLMod': 'true'
+            'FMLCorePluginContainsFMLMod': 'true',
+            'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
+            'TweakOrder': '0'
         )
     }
 }
