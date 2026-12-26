@@ -9,6 +9,7 @@ import com.darkworld.world.tall.TallWorldRegistry;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.EnumSkyBlock;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 
@@ -48,6 +49,23 @@ public final class TallWorldHooks {
             NetworkHandler.sendTallBlockUpdate(world, pos, state);
         }
         return previous;
+    }
+
+    public static int isEmptyBetween(Chunk chunk, int startY, int endY) {
+        if (chunk == null || chunk.getWorld() == null || !isTall(chunk.getWorld())) return -1;
+        TallChunkData data = chunk.getCapability(TallChunkCapability.CAPABILITY, null);
+        if (data == null) throw missingCapability(chunk);
+        int min = Math.max(TallWorldConstants.MIN_Y, Math.min(startY, endY));
+        int max = Math.min(TallWorldConstants.MAX_Y_EXCLUSIVE - 1, Math.max(startY, endY));
+        if (min > max) return 1;
+        int firstSection = min >> 4;
+        int lastSection = max >> 4;
+        for (int section = firstSection; section <= lastSection; section++) {
+            net.minecraft.world.chunk.storage.ExtendedBlockStorage storage =
+                data.getStorage().getSection(section);
+            if (storage != null && !storage.isEmpty()) return 0;
+        }
+        return 1;
     }
 
     public static int getHeightValue(Chunk chunk, int localX, int localZ) {
@@ -145,6 +163,32 @@ public final class TallWorldHooks {
             }
         }
         return highest <= 0 ? 0 : ((highest - 1) >> 4) << 4;
+    }
+
+    public static int getVerticalRenderSectionCount(World world) {
+        return isTall(world) ? TallWorldConstants.SECTION_COUNT : -1;
+    }
+
+    public static int getVerticalBuildHeight(World world) {
+        return isTall(world) ? TallWorldConstants.MAX_Y_EXCLUSIVE : 256;
+    }
+
+    public static IBlockState getWorldBlockState(World world, BlockPos pos) {
+        if (!isTall(world) || pos == null || !contains(pos.getY())) return null;
+        return world.getBlockState(pos);
+    }
+
+    public static int getLightForExt(World world, EnumSkyBlock type, BlockPos pos) {
+        if (!isTall(world) || pos == null || !contains(pos.getY())) return -1;
+        if (world.getBlockState(pos).useNeighborBrightness()) {
+            int value = getLightFor(world, type, pos.offset(EnumFacing.DOWN));
+            for (EnumFacing facing : EnumFacing.values()) {
+                value = Math.max(value, getLightFor(world, type, pos.offset(facing)));
+                if (value >= 15) return 15;
+            }
+            return value;
+        }
+        return getLightFor(world, type, pos);
     }
 
     public static int getActualHeight(World world) {
