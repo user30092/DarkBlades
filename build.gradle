@@ -58,7 +58,7 @@ dependencies {
     minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
     compileOnly 'org.spongepowered:mixin:0.8.5'
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    mixinRuntime 'org.spongepowered:mixin:0.8.5'
+    mixinRuntime('org.spongepowered:mixin:0.8.5') { transitive = false }
     testImplementation 'junit:junit:4.13.2'
 }
 
