@@ -97,3 +97,12 @@ Implementation is batched by phase. Consolidated validation follows completion o
 - The pass imports light from loaded horizontal neighbors without force-loading them.
 - Fine-grained incremental darkening/reseeding, per-tick node budgeting, guaranteed cross-chunk convergence, vanilla World/Chunk light-query integration and renderer integration remain outstanding.
 - No build, tests or GitHub Actions were run in this coding stage. Validation remains deferred.
+
+
+### Phase 10.6 — budgeted tall-world lighting (2026-12-26)
+- Converted tall lighting into resumable jobs with a strict 4096-operation per-world-tick budget.
+- Added staged clearing, direct skylight, emission seeding, horizontal neighbor import and separate sky/block flood queues.
+- Opaque cells block indirect light propagation.
+- Changed horizontal light borders enqueue only affected neighbors, allowing iterative convergence across loaded chunks.
+- Active jobs are cancelled on chunk unload; scheduler state is cleaned up on world unload.
+- Still not incremental removal/reseed: a rebuild temporarily clears old light. Vanilla light queries and rendering are not integrated. No runtime tests/build/Actions were run.
