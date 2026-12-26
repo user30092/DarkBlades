@@ -76,6 +76,11 @@ public final class TallTerrainGenerator implements IWorldGenerator {
         generateOreVeins(data, featureRandom, dimension, rock.getBlock());
         generateRealmLandmark(data, featureRandom, dimension);
 
+        // Features write in bulk through the section adapter. Reconcile the
+        // derived height map after every terrain/ore/landmark mutation so tall
+        // structures cannot leave a stale column top in the saved chunk.
+        data.rebuildHeightMapFromStorage();
+
         // One dirty notification per generated chunk rather than one per block.
         data.markDirty();
         TallLightingEvents.scheduleWithNeighbors(world, chunkX, chunkZ);
