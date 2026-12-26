@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.darkworld.coremod.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "darkblades.refmap.json",
+  "mixins": [
+    "world.TallWorldHeightMixin"
+  ],
+  "client": [],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
