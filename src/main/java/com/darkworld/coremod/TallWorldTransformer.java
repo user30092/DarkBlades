@@ -19,7 +19,7 @@ import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.Type;
 
-/** Remaining 1.12.2 Chunk and renderer bridge; World height checks migrate through Mixin. */
+/** Remaining 1.12.2 client renderer bridge; gameplay hooks are migrated through Mixin. */
 public final class TallWorldTransformer implements IClassTransformer {
     private static final String POS = "net/minecraft/util/math/BlockPos";
     private static final String STATE = "net/minecraft/block/state/IBlockState";
