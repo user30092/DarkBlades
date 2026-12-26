@@ -167,3 +167,5 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - Per user direction, pause all further Tall World Engine implementation and debugging for now.
 - Continue work on the rest of DarkBlades: world content, settlements, NPCs, factions, quests, creatures, presentation and progression.
 - Do not interpret the pause as a removal of the native engine code; preserve the current branch and documentation for later resumption.
+
+- The Settlement Atlas UI now localizes its labels and region names and supports mouse-wheel zoom plus drag panning without changing server-authoritative discovery.
