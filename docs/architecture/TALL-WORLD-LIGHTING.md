@@ -1,34 +1,28 @@
 # Tall World Lighting
 
-Status: section-local block-light/skylight storage and persistence implemented; propagation and world integration are not implemented.
+Status: logical 24-section block-light/skylight storage, full-chunk rebuild propagation and deferred world-tick scheduling are implemented. Vanilla light-query integration and runtime validation remain outstanding.
 
-## Implemented storage access
+## Implemented engine
 
-`TallChunkStorage` reads and writes the 0..15 block-light and skylight values through each section's `ExtendedBlockStorage` arrays. A dimension without skylight reports zero and rejects nonzero skylight writes. Section slots are retained even when block-empty so light-only data is not discarded. The codec persists each allocated section's nibble arrays. These methods do not calculate light, propagate changes, initialize skylight columns or notify neighboring chunks.
+TallLightingEngine rebuilds the two logical light channels for one loaded chunk:
 
-## Required data
+- Clears stale block-light and skylight values across all 24 sections.
+- Computes direct skylight independently for each X/Z column, beginning at Y=383 and attenuating through the actual block opacity. Opaque blocks stop the direct beam.
+- Seeds block light from each block state's emission value.
+- Uses separate breadth-first queues for skylight and block light. Propagation crosses section boundaries (including Y=15/16, 255/256 and 367/368) and attenuates by the target block's opacity, with a minimum attenuation of one.
+- Uses already-loaded horizontal neighbors as boundary sources. It never requests an unloaded neighbor chunk.
+- Marks the owning chunk dirty after the complete rebuild.
 
-Each logical section stores block light and, where the dimension has skylight, sky light. A section boundary is not a light boundary: propagation must cross all 24 sections and neighboring chunks.
+TallLightingEvents schedules chunk rebuilds on chunk load and processes at most one queued chunk per world tick. A block mutation through TallWorldAccess queues its own chunk and its four horizontal neighbors. The client also runs the scheduler so its logical light data can be reconciled after chunk snapshots and block deltas.
 
-## Planned algorithm
+## Scope and limitations
 
-Use bounded work queues keyed by block position and light channel. For each changed source or opacity cell:
-1. Recompute the local emission/opacity contribution.
-2. Remove stale propagated values when a source is removed or opacity increases.
-3. Re-seed affected neighbors and propagate attenuated values.
-4. Continue through section and chunk edges, scheduling unavailable neighboring chunks for reconciliation after load.
-5. Mark only changed render sections and chunk light state dirty.
+This is a full logical chunk rebuild, not yet a fine-grained incremental remove/reseed algorithm. Large or densely lit chunks can still make a tick expensive; the scheduler limits the number of chunks per tick but does not yet budget individual queue operations.
 
-Skylight requires a separate vertical column pass and lateral propagation. The initial top-of-world sky source must be computed from the actual highest occluding block for each X/Z column; it must not blindly assign 15 to every cell.
+The engine propagates within one chunk and imports light from loaded horizontal neighbors. It does not force-load missing chunks, and it does not yet run a reverse boundary reconciliation when a neighboring chunk's light changes later. Chunk load and mutation scheduling provide the first reconciliation pass, not a proof of globally converged light across arbitrary load orders.
 
-## Vanilla integration constraints
+The arrays are still stored in DarkBlades' capability-backed parallel chunk layer. Vanilla World.getLightFor, vanilla rendering, mob spawning and block updates do not automatically use this light data. No playable 384-high world is implied.
 
-Chunk in Forge 1.12.2 owns getLightFor/setLightFor, height map, skylight map generation, neighbor-gap checks and relight bookkeeping. World exposes getLightFor and neighbor-light queries. A correct replacement must audit direct calls and private helpers, not only override WorldProvider.
+## Validation still required
 
-## Validation
-
-Test full-dark columns, open-sky columns, caves, overhangs, block-light sources, source removal, opacity changes, section transitions 15/16, 255/256, 367/368, chunk borders, save/reload and incremental relight after chunk arrival.
-
-## Outstanding
-
-No custom light arrays or propagation queue are implemented. Do not claim lighting support above Y=255.
+Test full-dark columns, open-sky columns, caves, overhangs, block-light sources, source removal, opacity changes, section transitions 15/16, 255/256, 367/368, chunk borders, save/reload and incremental relight after chunk arrival. Performance profiling is also required before enabling large-scale realm generation.
