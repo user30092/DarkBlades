@@ -74,6 +74,34 @@ public class SettlementMapDataTest {
         assertTrue(ash.length() >= 5 && ash.length() <= 32);
     }
 
+    @Test public void generatedAndLegacyNamesAreMadeUniquePerDimension() {
+        assertEquals("Ashford (2)", SettlementMapData.createUniqueName(
+                "Ashford", java.util.Arrays.asList("Ashford")));
+        assertEquals("Ashford (3)", SettlementMapData.createUniqueName(
+                "Ashford", java.util.Arrays.asList("ashford", "Ashford (2)")));
+        String longName = new String(new char[48]).replace('\\0', 'A');
+        String uniqueLongName = SettlementMapData.createUniqueName(
+                longName, java.util.Collections.singletonList(longName));
+        assertEquals(48, uniqueLongName.length());
+        assertTrue(uniqueLongName.startsWith("A"));
+    }
+
+    @Test public void duplicatePersistedNamesAreResolvedWithoutCrossDimensionRenaming() {
+        SettlementMapData data = new SettlementMapData(SettlementMapData.DATA_NAME);
+        NBTTagCompound saved = new NBTTagCompound();
+        saved.setInteger("DataVersion", 1);
+        NBTTagList entries = new NBTTagList();
+        entries.appendTag(settlement(0, 0, 0, "Ashford", true));
+        entries.appendTag(settlement(0, 100, 100, "Ashford", false));
+        entries.appendTag(settlement(71, 0, 0, "Ashford", true));
+        saved.setTag("Settlements", entries);
+        data.readFromNBT(saved);
+        NBTTagList normalized = data.writeToNBT(new NBTTagCompound()).getTagList("Settlements", 10);
+        assertEquals("Ashford", normalized.getCompoundTagAt(0).getString("Name"));
+        assertEquals("Ashford (2)", normalized.getCompoundTagAt(1).getString("Name"));
+        assertEquals("Ashford", normalized.getCompoundTagAt(2).getString("Name"));
+    }
+
     private static NBTTagCompound settlement(int dimension, int x, int z,
                                              String name, boolean discovered) {
         NBTTagCompound tag = new NBTTagCompound();
