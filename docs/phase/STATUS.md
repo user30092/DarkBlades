@@ -227,3 +227,7 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - Settlement NPCs now use profession-specific work windows, and generated hamlet residents are weighted by region rather than selected uniformly. Their saved home/work anchors are assigned to role-appropriate huts or the central plaza.
 - Added deterministic tests for schedule boundaries, day rollover, null/default compatibility, negative timestamps and regional profession-selection boundaries.
 - Forge validation for the schedule/weighted-profession test correction is in progress; the subsequent anchor-assignment commit has its own three-target CI run. In-game pathfinding and save/reload verification remain outstanding.
+
+
+- Settlement atlas naming now enforces case-insensitive uniqueness per dimension. Newly generated collisions receive deterministic numeric suffixes; legacy duplicate names are normalized while loading saved data, without coupling names across dimensions.
+- Added tests for collision suffixes, case-insensitive matching, maximum display-name length, and legacy NBT normalization. CI validation is pending.
