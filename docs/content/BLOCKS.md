@@ -147,3 +147,9 @@
 - `dark:rootbound_leaves`: cutout foliage with natural decay after the nearby trunk is removed.
 - `dark:rootbound_sprout`: native low vegetation used by regional undergrowth generation.
 - `dark:rootbound_planks`: starter building/crafting block made from Rootbound Logs.
+
+
+## Harvest tiers
+- Regional base stone (Marshstone, Ashstone, Froststone): pickaxe level 0.
+- Darkstone and Darkstone Bricks: pickaxe level 1 (Rootbound tier).
+- Corrupted Stone, Ancient Stone, Ancient Stone Bricks and cracked Ancient Stone: pickaxe level 3 (Dark Alloy tier).
