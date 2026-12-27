@@ -25,6 +25,16 @@ public final class DarkBlocks {
  public static final Block ASHEN_ORE=ore("ashen_ore",DarkItems.ASHEN_ORE_CHUNK,1,1,3,3F,12F),FROST_CRYSTAL_ORE=ore("frost_crystal_ore",DarkItems.FROST_CRYSTAL,2,2,5,3.5F,14F),GLOOM_ORE=ore("gloom_ore",DarkItems.GLOOM_SHARD,2,3,7,4F,18F);
  public static final Block ASHSTONE_BRICKS=make("ashstone_bricks",Material.ROCK,2F,10F),CRACKED_ASHSTONE_BRICKS=make("cracked_ashstone_bricks",Material.ROCK,1.8F,8F),DARKSTONE_BRICKS=make("darkstone_bricks",Material.ROCK,3.2F,18F),CRACKED_DARKSTONE_BRICKS=make("cracked_darkstone_bricks",Material.ROCK,2.8F,15F),FROSTSTONE_BRICKS=make("froststone_bricks",Material.ROCK,2.2F,10F),FROSTSTONE_TILES=make("froststone_tiles",Material.ROCK,2F,9F);
  public static final Block RUIN_BRICK=make("ruin_brick",Material.ROCK,2.2F,10F),RUIN_BRICK_CRACKED=make("ruin_brick_cracked",Material.ROCK,1.7F,8F),RUIN_BRICK_MOSSY=make("ruin_brick_mossy",Material.ROCK,2F,10F),ANCIENT_STONE=make("ancient_stone",Material.ROCK,2.5F,12F),ANCIENT_STONE_BRICKS=make("ancient_stone_bricks",Material.ROCK,2.8F,14F),CRACKED_ANCIENT_STONE=make("cracked_ancient_stone",Material.ROCK,2.2F,10F);
+ static {
+  // Regional material tiers: early stone, hardened darkstone, then endgame relic stone.
+  DARKSTONE.setHarvestLevel("pickaxe",1);
+  DARKSTONE_BRICKS.setHarvestLevel("pickaxe",1);
+  CRACKED_DARKSTONE_BRICKS.setHarvestLevel("pickaxe",1);
+  CORRUPTED_STONE.setHarvestLevel("pickaxe",3);
+  ANCIENT_STONE.setHarvestLevel("pickaxe",3);
+  ANCIENT_STONE_BRICKS.setHarvestLevel("pickaxe",3);
+  CRACKED_ANCIENT_STONE.setHarvestLevel("pickaxe",3);
+ }
  private DarkBlocks(){}
  private static Block make(String n,Material m,float h,float r){Block block=new Block(m).setRegistryName(DarkBlades.MODID,n).setTranslationKey(DarkBlades.MODID+"."+n).setHardness(h).setResistance(r).setCreativeTab(DarkCreativeTabs.CONTENT);if(m==Material.ROCK)block.setHarvestLevel("pickaxe",0);else if(m==Material.GROUND)block.setHarvestLevel("shovel",0);return block;}
  private static Block gate(String n,int dimension){return new BlockDarkGate(dimension).setRegistryName(DarkBlades.MODID,n).setTranslationKey(DarkBlades.MODID+"."+n);}
