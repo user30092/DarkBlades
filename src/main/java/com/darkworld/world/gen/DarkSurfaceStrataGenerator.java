@@ -57,11 +57,12 @@ public final class DarkSurfaceStrataGenerator implements IWorldGenerator {
     }
 
     private static Block fillerFor(Biome biome) {
-        if (biome == DarkBiomes.DEAD_FOREST || biome == DarkBiomes.ANCIENT_THICKET) return Blocks.DIRT;
+        if (biome == DarkBiomes.DEAD_FOREST) return DarkBlocks.DEAD_SOIL;
+        if (biome == DarkBiomes.ANCIENT_THICKET) return DarkBlocks.ROOTBOUND_SOIL;
         if (biome == DarkBiomes.BLACK_MARSH) return DarkBlocks.MARSHSTONE;
-        if (biome == DarkBiomes.ASHEN_WASTES) return Blocks.STONE;
+        if (biome == DarkBiomes.ASHEN_WASTES) return DarkBlocks.ASHSTONE;
         if (biome == DarkBiomes.CURSED_MOUNTAINS) return DarkBlocks.DARKSTONE;
-        if (biome == DarkBiomes.FROSTLANDS) return Blocks.PACKED_ICE;
+        if (biome == DarkBiomes.FROSTLANDS) return DarkBlocks.FROSTSTONE;
         return Blocks.DIRT;
     }
 
