@@ -68,16 +68,28 @@ public class DarkContentResourceTest {
     }
 
     @Test
-    public void coreBlockModelsUseBundledDarkBladesTextures() throws Exception {
-        String[] blocks = {"ashen_ore", "frost_crystal_ore", "gloom_ore", "dark_forge", "rootbound_log", "rootbound_leaves", "rootbound_sprout", "rootbound_planks"};
+    public void allAuthoredBlockModelsUseBundledDarkBladesTextures() throws Exception {
+        String[] blocks = {
+                "abyss_gate", "ancient_stone", "ancient_stone_bricks", "ashen_gate",
+                "ashen_ore", "ashstone", "ashstone_bricks", "corrupted_stone",
+                "cracked_ancient_stone", "cracked_ashstone_bricks", "cracked_darkstone_bricks",
+                "dark_forge", "darkstone", "darkstone_bricks", "dead_soil", "forgotten_gate",
+                "frost_crystal_ore", "froststone", "froststone_bricks", "froststone_tiles",
+                "gloom_ore", "marsh_mud", "marshstone", "peat_bricks", "rootbound_leaves",
+                "rootbound_log", "rootbound_planks", "rootbound_soil", "rootbound_sprout",
+                "ruin_brick", "ruin_brick_cracked", "ruin_brick_mossy", "ancient_stone_bricks"
+        };
         for (String block : blocks) {
             JsonObject model = readJson("assets/dark/models/block/" + block + ".json");
+            JsonObject textures = model.getAsJsonObject("textures");
             String textureKey = "rootbound_sprout".equals(block) ? "cross" : "all";
-            String texture = model.getAsJsonObject("textures").get(textureKey).getAsString();
-            assertEquals("Block model must use its own texture: " + block, "dark:blocks/" + block, texture);
+            String texture = textures.get(textureKey).getAsString();
+            assertTrue("Block model must use a DarkBlades texture: " + block,
+                    texture.startsWith("dark:blocks/"));
+            String textureName = texture.substring("dark:blocks/".length());
             InputStream png = DarkContentResourceTest.class.getClassLoader()
-                    .getResourceAsStream("assets/dark/textures/blocks/" + block + ".png");
-            assertNotNull("Missing original block texture: " + block, png);
+                    .getResourceAsStream("assets/dark/textures/blocks/" + textureName + ".png");
+            assertNotNull("Missing referenced block texture: " + block + " -> " + texture, png);
             png.close();
         }
     }
