@@ -208,3 +208,5 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - The Rootbound ecology package passed all three Forge CI jobs in [run 52012374431](https://github.com/user30092/DarkBlades/actions/runs/52012374431): 14.23.5.2768, 14.23.5.2847 and 14.23.5.2859, including compile and tests. Runtime world generation/leaf decay still needs in-game verification.
 
 - Added the second authored gathering tier: Ashen Pickaxe/Axe/Shovel (harvest level 2, repairable with Ashen Ore Chunks), which unlocks Frost Crystal and Gloom Ore after Rootbound tools mine Ashen Ore. Original icons, recipes, EN/RU names and automated resource coverage are included.
+
+- Added Dark Alloy Pickaxe/Axe/Shovel as the third tool tier (harvest level 3, 900 durability, efficiency 7.5), with original icons, EN/RU names and recipes. The alloy recipe consumes Ashen Ore Chunks, Frost Crystals and Gloom Shards, tying endgame gathering to all three regional biomes.
