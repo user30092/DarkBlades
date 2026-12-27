@@ -23,3 +23,8 @@ Generated hamlet residents are selected from a weighted, deterministic table rat
 
 
 Generated residents also receive profession-specific home and work anchors: the west hut serves as a resident home or acolyte workplace, the east and southern huts are assigned to craft/keeper routines, and the central plaza is used as the market or watch point. The AI follows these anchors using normal navigation; actual reachability through the generated hut openings remains an in-game acceptance check.
+
+
+## Stable unique settlement names
+
+Generated settlements now receive a unique display name within their dimension. If a deterministic regional name is already in use, a numeric suffix is added without changing the generated settlement's coordinates or discovery state. Existing saved maps are normalized during load so legacy duplicate names are resolved in registry order; identically named settlements in different dimensions remain independent. Case-insensitive comparisons prevent visual duplicates that differ only by capitalization.
