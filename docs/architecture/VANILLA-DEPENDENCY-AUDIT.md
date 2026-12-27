@@ -90,3 +90,5 @@
 - The Overworld geology pass now replaces vanilla stone from just above bedrock through the underground body with a region-specific DarkBlades rock (Ashstone, Corrupted Stone, Darkstone, Froststone, Marshstone or Ancient Stone). Ore veins are then embedded into both initial vanilla and authored host rock, independent of generator ordering.
 
 - Regional geology now has authored mining gates: Darkstone uses harvest level 1, while Corrupted Stone and Ancient Stone families require harvest level 3. The Dark Alloy tool tier therefore unlocks endgame stone materials used in realm progression.
+
+- `DarkBiomeDecorator` now suppresses the vanilla biome decoration pass entirely for DarkBlades biomes. Vanilla ore veins, trees, flowers, grass, reeds, random gravel/sand/clay patches, and vanilla biome dungeons no longer populate new DarkBlades regions; authored IWorldGenerator passes own those features.
