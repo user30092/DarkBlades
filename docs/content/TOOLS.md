@@ -41,3 +41,7 @@ All six recipes use DarkBlades registry IDs only. The standard Minecraft craftin
 - Items: Dark Alloy Pickaxe, Axe and Shovel.
 - Crafted from Dark Alloy and Rootbound Shafts; Dark Alloy itself requires Ashen Ore Chunks, Frost Crystals and Gloom Shards.
 - This is the third authored gathering tier, above Rootbound (1) and Ashen (2).
+
+
+## Dark Forge maintenance
+All three gathering tiers can be repaired at the Dark Forge using one Dark Alloy for up to 25% of maximum durability per repair action. The forge also accepts DarkBlades weapons and Dark Alloy armor; unrelated vanilla equipment is not accepted.
