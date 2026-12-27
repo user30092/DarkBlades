@@ -19,7 +19,8 @@ import net.minecraftforge.fml.common.IWorldGenerator;
  * embeds biome-specific ore veins into the resulting authored host rock.
  */
 public final class DarkCaveGeologyGenerator implements IWorldGenerator {
-    private static final int MIN_Y = 8;
+    private static final int MIN_STONE_Y = 1;
+    private static final int MIN_ORE_Y = 8;
     private static final int MAX_ORE_Y = 48;
 
     @Override
@@ -43,7 +44,7 @@ public final class DarkCaveGeologyGenerator implements IWorldGenerator {
                 // Leave the biome's authored surface cap and filler layers intact.
                 int surfaceY = Math.min(world.getActualHeight() - 2,
                         world.getHeight(column).getY() - 6);
-                for (int y = MIN_Y; y <= surfaceY; y++) {
+                for (int y = MIN_STONE_Y; y <= surfaceY; y++) {
                     BlockPos pos = new BlockPos(x, y, z);
                     if (world.getBlockState(pos).getBlock() == Blocks.STONE) {
                         world.setBlockState(pos, regionalRock.getDefaultState(), 2);
@@ -55,10 +56,10 @@ public final class DarkCaveGeologyGenerator implements IWorldGenerator {
 
     private static void generateRegionalOres(Random random, int chunkX, int chunkZ, World world) {
         int upper = Math.min(MAX_ORE_Y, world.getActualHeight() - 9);
-        if (upper <= MIN_Y) return;
+        if (upper <= MIN_ORE_Y) return;
 
         for (int attempt = 0; attempt < 5; attempt++) {
-            int y = MIN_Y + random.nextInt(upper - MIN_Y + 1);
+            int y = MIN_ORE_Y + random.nextInt(upper - MIN_ORE_Y + 1);
             int x = (chunkX << 4) + 1 + random.nextInt(14);
             int z = (chunkZ << 4) + 1 + random.nextInt(14);
             BlockPos center = new BlockPos(x, y, z);
@@ -80,7 +81,7 @@ public final class DarkCaveGeologyGenerator implements IWorldGenerator {
                     if (dx * dx + dy * dy + dz * dz > radius * radius + 1) continue;
                     BlockPos target = center.add(dx, dy, dz);
                     if ((target.getX() >> 4) != chunkX || (target.getZ() >> 4) != chunkZ) continue;
-                    if (target.getY() < MIN_Y || target.getY() >= world.getActualHeight() - 1) continue;
+                    if (target.getY() < MIN_ORE_Y || target.getY() >= world.getActualHeight() - 1) continue;
                     if (world.getBiome(target) != sourceBiome) continue;
                     Block host = world.getBlockState(target).getBlock();
                     if (replacement != host && isRegionalHost(host)) {
