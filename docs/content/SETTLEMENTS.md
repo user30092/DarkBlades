@@ -15,3 +15,8 @@ Windows use the 24000-tick day; start is inclusive and end is exclusive. Outside
 The AI uses the resident's saved anchors and navigator. Failed routes are retried after a delay; the schedule does not teleport residents or force-load chunks. Existing NPCs without saved routine anchors retain free-wander behavior.
 
 Automated tests cover profession boundaries, day rollover, null/default compatibility and negative timestamps. Pathfinding, unloaded-chunk behavior, and save/reload continuity still require in-game verification.
+
+
+## Regional profession distribution
+
+Generated hamlet residents are selected from a weighted, deterministic table rather than uniformly from all professions. Forgotten Plains favor traders and blacksmiths; Ancient Thicket favors Ash Keepers, Void Acolytes and Ancient Sentinels. A seeded world-generation roll selects the profession, and the pure selection function is covered by boundary and wraparound tests.
