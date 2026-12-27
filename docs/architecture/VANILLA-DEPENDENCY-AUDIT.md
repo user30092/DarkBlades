@@ -73,6 +73,7 @@
 - Original pixel-art textures are bundled for Scavenger Meat, Field Ration, Ashen Core, Frost Crystal, Gloom Shard, Dark Alloy, Ancient Seal, Ward Charm, Cleansing Tonic, Ashen Ore Chunk, Scavenger Knife, Rusted Sword, Heavy Cleaver, Darkforge Blade and Oathbreaker.
 
 - The Dark Alloy armor material uses a custom `ItemDarkArmor#getArmorTexture` hook and bundled 64×32 layer textures. Its repair material is Dark Alloy; only the equip sound remains borrowed from vanilla.
+- Rootbound, Ashen and Dark Alloy gathering tools now form three authored harvest tiers (1/2/3) with DarkBlades-only recipes, repair materials, icons, and localization. Dark Forge repair accepts all nine gathering tools.
 
 - All current authored item models (19) and the four ore/forge block models are tested to reference bundled original DarkBlades PNGs; Dark Alloy armor has its own layer 1/2 textures.
 
@@ -83,3 +84,5 @@
 - Rootbound Planks/Fiber/Shafts and three starter tools provide a complete first tool progression using only DarkBlades ingredients; Minecraft tool classes remain as mechanical bases.
 
 - The starter tool progression is now two-tier and internally reachable: Rootbound harvest level 1 unlocks Ashen Ore; Ashen harvest level 2 unlocks Frost Crystal and Gloom Ore. Both tiers have original icons and DarkBlades-only recipes/repair materials.
+
+- The underground ore pass now replaces both initial vanilla stone and DarkBlades regional host rocks, preventing ore generation from depending on Forge generator ordering. Biome filler layers now use authored regional stone/soil blocks instead of vanilla dirt, stone and packed ice.
