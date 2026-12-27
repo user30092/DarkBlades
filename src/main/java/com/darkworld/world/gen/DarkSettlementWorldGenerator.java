@@ -54,10 +54,36 @@ public final class DarkSettlementWorldGenerator implements IWorldGenerator {
         // Most hamlets are empty; a few retain one guarded survivor with a useful trade.
         if (random.nextInt(100) < 38) {
             EntitySettlementNPC survivor = new EntitySettlementNPC(world);
-            survivor.setProfession(SettlementProfession.forSettlementRoll(
-                    random.nextInt(100), biome == DarkBiomes.ANCIENT_THICKET));
+            SettlementProfession profession = SettlementProfession.forSettlementRoll(
+                    random.nextInt(100), biome == DarkBiomes.ANCIENT_THICKET);
+            survivor.setProfession(profession);
             survivor.setPosition(x + 3.5D, y, z + 3.5D);
-            survivor.setRoutinePositions(new BlockPos(x + 3, y, z + 3), new BlockPos(x + 7, y, z + 6));
+            BlockPos home;
+            BlockPos work;
+            switch (profession) {
+                case BLACKSMITH:
+                    home = new BlockPos(x + 7, y, z + 11);
+                    work = new BlockPos(x + 11, y, z + 3);
+                    break;
+                case ASH_KEEPER:
+                    home = new BlockPos(x + 11, y, z + 3);
+                    work = new BlockPos(x + 7, y, z + 11);
+                    break;
+                case VOID_ACOLYTE:
+                    home = new BlockPos(x + 7, y, z + 11);
+                    work = new BlockPos(x + 3, y, z + 3);
+                    break;
+                case ANCIENT_SENTINEL:
+                    home = new BlockPos(x + 11, y, z + 3);
+                    work = new BlockPos(x + 7, y, z + 6);
+                    break;
+                case TRADER:
+                default:
+                    home = new BlockPos(x + 3, y, z + 3);
+                    work = new BlockPos(x + 7, y, z + 6);
+                    break;
+            }
+            survivor.setRoutinePositions(home, work);
             world.spawnEntity(survivor);
         }
         SettlementMapData map = SettlementMapData.get(world);
