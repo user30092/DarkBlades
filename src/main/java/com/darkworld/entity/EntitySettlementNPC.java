@@ -29,6 +29,7 @@ public class EntitySettlementNPC extends EntityCreature {
     private BlockPos homePosition = BlockPos.ORIGIN;
     private BlockPos workPosition = BlockPos.ORIGIN;
     private boolean hasRoutinePositions;
+    private final SettlementTradeStock tradeStock = new SettlementTradeStock();
 
     public EntitySettlementNPC(World world) {
         super(world);
@@ -262,6 +263,11 @@ public class EntitySettlementNPC extends EntityCreature {
     }
 
     private boolean tryTrade(EntityPlayer player) {
+        if (tradeStock.supports(profession)
+                && !tradeStock.hasStock(profession, Math.floorDiv(world.getTotalWorldTime(), 24000L))) {
+            player.sendMessage(new TextComponentTranslation("message.dark.npc.trade_restock"));
+            return true;
+        }
         switch (profession) {
             case TRADER:
                 return exchange(player, DarkItems.SCAVENGER_MEAT, 2, DarkItems.FIELD_RATION, 1,
@@ -299,6 +305,11 @@ public class EntitySettlementNPC extends EntityCreature {
             return true;
         }
 
+        if (tradeStock.supports(profession)
+                && !tradeStock.consume(profession, Math.floorDiv(world.getTotalWorldTime(), 24000L))) {
+            player.sendMessage(new TextComponentTranslation("message.dark.npc.trade_restock"));
+            return true;
+        }
         removeItems(player, payment, cost);
         giveItem(player, new ItemStack(reward, rewardCount));
         player.inventoryContainer.detectAndSendChanges();
@@ -392,6 +403,7 @@ public class EntitySettlementNPC extends EntityCreature {
     public void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound compound) {
         super.readEntityFromNBT(compound);
         setProfession(SettlementProfession.byId(compound.getInteger("DarkProfession")));
+        tradeStock.readFromNBT(compound);
         if (compound.getBoolean("HasRoutine")
                 && compound.hasKey("HomeX", 3) && compound.hasKey("HomeY", 3) && compound.hasKey("HomeZ", 3)
                 && compound.hasKey("WorkX", 3) && compound.hasKey("WorkY", 3) && compound.hasKey("WorkZ", 3)) {
@@ -405,6 +417,7 @@ public class EntitySettlementNPC extends EntityCreature {
     public void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound compound) {
         super.writeEntityToNBT(compound);
         compound.setInteger("DarkProfession", profession.getId());
+        tradeStock.writeToNBT(compound);
         compound.setBoolean("HasRoutine", hasRoutinePositions);
         if (hasRoutinePositions) {
             compound.setInteger("HomeX", homePosition.getX());
