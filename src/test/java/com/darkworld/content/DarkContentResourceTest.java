@@ -1,5 +1,6 @@
 package com.darkworld.content;
 
+import com.darkworld.world.biome.DarkBiomeDecorator;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -30,6 +31,12 @@ public class DarkContentResourceTest {
     private static final String[] CHEST_LOOT = {
             "hamlet", "ruins", "crypt", "trial", "fortress", "watchtower", "shrine"
     };
+
+    @Test
+    public void authoredBiomeDecoratorDoesNotRunVanillaFeaturePasses() {
+        // The DarkBlades world generators own vegetation, ores and structures.
+        new DarkBiomeDecorator().decorate(null, null, null, null);
+    }
 
     @Test
     public void authoredRecipesAreValidAndDoNotRequireVanillaItems() throws Exception {
