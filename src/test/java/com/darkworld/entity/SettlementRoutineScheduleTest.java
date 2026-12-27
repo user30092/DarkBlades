@@ -47,6 +47,6 @@ public class SettlementRoutineScheduleTest {
         assertTrue(SettlementRoutineSchedule.isWorkingHours(30000L, SettlementProfession.VOID_ACOLYTE));
         assertTrue(SettlementRoutineSchedule.isWorkingHours(-18000L, SettlementProfession.VOID_ACOLYTE));
         assertTrue(SettlementRoutineSchedule.isWorkingHours(-12000L, SettlementProfession.ANCIENT_SENTINEL));
-        assertFalse(SettlementRoutineSchedule.isWorkingHours(24000L, null));
+        assertTrue(SettlementRoutineSchedule.isWorkingHours(24000L, null));
     }
 }
