@@ -214,3 +214,11 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - Replaced the main-world underground stone substrate above bedrock with biome-specific DarkBlades rock across the authored regions; regional ore veins are placed into the new host blocks, and cave formations support the expanded geology palette.
 
 - Added an isolated DarkBiomeDecorator: vanilla biome decoration no longer generates vanilla ores, trees, flowers, grass, reeds, random patches or biome dungeons in DarkBlades regions. Authored world generators now own the feature layer.
+
+
+### Settlement life — profession-aware resident routines (2026-12-27)
+- Replaced the single shared day/night work window with profession-specific schedules for Trader, Blacksmith, Ash Keeper, Void Acolyte and Ancient Sentinel.
+- The server-side resident AI now selects its saved work/home anchor using the resident's profession; no teleportation or chunk force-loading was added.
+- Added deterministic boundary tests for every profession, day rollover, null/default compatibility and negative timestamps.
+- Added `docs/content/SETTLEMENTS.md` documenting schedule semantics and outstanding runtime checks.
+- Automated build/test validation is pending the current GitHub Actions run. Resident pathfinding and persistence still need in-game verification.
