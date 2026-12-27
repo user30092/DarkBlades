@@ -244,3 +244,7 @@ tile.dark.rootbound_planks.name=Rootbound Planks
 item.dark.ashen_pickaxe.name=Ashen Pickaxe
 item.dark.ashen_axe.name=Ashen Axe
 item.dark.ashen_shovel.name=Ashen Shovel
+
+item.dark.dark_alloy_pickaxe.name=Dark Alloy Pickaxe
+item.dark.dark_alloy_axe.name=Dark Alloy Axe
+item.dark.dark_alloy_shovel.name=Dark Alloy Shovel
