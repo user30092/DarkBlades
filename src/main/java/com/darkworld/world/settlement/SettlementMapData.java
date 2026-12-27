@@ -6,6 +6,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import java.util.Locale;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.math.BlockPos;
@@ -46,7 +48,7 @@ public final class SettlementMapData extends WorldSavedData {
         if (find(dimension, centerX, centerZ) != null) return;
         long seed = world.getSeed() ^ (((long) centerX) * 341873128712L)
             ^ (((long) centerZ) * 132897987541L) ^ 0x5DEECE66DL;
-        String name = createName(new Random(seed), region);
+        String name = createUniqueName(createName(new Random(seed), region), namesInDimension(dimension));
         settlements.add(new Settlement(dimension, centerX, centerZ, name, region, false));
         markDirty();
     }
@@ -131,6 +133,33 @@ public final class SettlementMapData extends WorldSavedData {
         return count;
     }
 
+    private List<String> namesInDimension(int dimension) {
+        List<String> names = new ArrayList<String>();
+        for (Settlement settlement : settlements)
+            if (settlement.dimension == dimension) names.add(settlement.name);
+        return names;
+    }
+
+    /** Adds a stable ordinal suffix when generated or legacy names collide in one dimension. */
+    static String createUniqueName(String candidate, List<String> existingNames) {
+        if (candidate == null || candidate.isEmpty()) candidate = "Unknown";
+        Set<String> normalized = new HashSet<String>();
+        if (existingNames != null) {
+            for (String name : existingNames)
+                if (name != null) normalized.add(name.toLowerCase(Locale.ROOT));
+        }
+        if (!normalized.contains(candidate.toLowerCase(Locale.ROOT))) return candidate;
+        for (int ordinal = 2; ordinal < Integer.MAX_VALUE; ordinal++) {
+            String suffix = " (" + ordinal + ")";
+            String base = candidate;
+            int maxBaseLength = 48 - suffix.length();
+            if (base.length() > maxBaseLength) base = base.substring(0, maxBaseLength);
+            String unique = base + suffix;
+            if (!normalized.contains(unique.toLowerCase(Locale.ROOT))) return unique;
+        }
+        return candidate + " (" + System.nanoTime() + ")";
+    }
+
     private Settlement find(int dimension, int x, int z) {
         for (Settlement settlement : settlements)
             if (settlement.dimension == dimension && settlement.x == x && settlement.z == z)
@@ -188,7 +217,12 @@ public final class SettlementMapData extends WorldSavedData {
                 || !tag.hasKey("Name", 8)) continue;
             String name = tag.getString("Name");
             if (name.isEmpty() || name.length() > 48) continue;
-            settlements.add(new Settlement(tag.getInteger("Dimension"), tag.getInteger("X"),
+            int dimension = tag.getInteger("Dimension");
+            List<String> usedNames = new ArrayList<String>();
+            for (Settlement existing : settlements)
+                if (existing.dimension == dimension) usedNames.add(existing.name);
+            name = createUniqueName(name, usedNames);
+            settlements.add(new Settlement(dimension, tag.getInteger("X"),
                 tag.getInteger("Z"), name, tag.getString("Region"), tag.getBoolean("Discovered")));
         }
     }
