@@ -86,3 +86,5 @@ The first code package establishes a dedicated creative category and disables va
 - The Dark Forge now repairs all nine authored gathering tools in addition to DarkBlades weapons and armor. The ore generator recognizes authored regional host rock, and biome filler strata no longer fall back to vanilla dirt/stone/packed ice in the replaced regions.
 
 - The underground substrate pass now replaces stone above bedrock with authored regional geology in all seven main-world regions; the ore pass runs after it and supports every regional host rock. Cave formations now recognize Corrupted Stone and Ancient Stone as natural cave surfaces.
+
+- Added harvest-level gates to authored geology: Darkstone requires tier 1; Corrupted Stone and Ancient Stone families require tier 3. This gives Dark Alloy tools a concrete late-game mining role.
