@@ -1,0 +1,17 @@
+# Settlement life and resident schedules
+
+Settlement residents have persistent home/work anchors. Their schedule is evaluated from world time on the server and selected by profession.
+
+| Profession | Work window | Daily behavior |
+|---|---:|---|
+| Trader | 1000–13999 | Opens late morning and remains at the market into the evening |
+| Blacksmith | 0–11999 | Works through daylight |
+| Ash Keeper | 2000–9999 | Keeps shorter daytime hours |
+| Void Acolyte | 6000–17999 | Works from midday into the night |
+| Ancient Sentinel | 12000–23999 | Keeps the night watch |
+
+Windows use the 24000-tick day; start is inclusive and end is exclusive. Outside the work window residents return to their saved home anchor. Day normalization uses floor-modulo, so schedules repeat deterministically.
+
+The AI uses the resident's saved anchors and navigator. Failed routes are retried after a delay; the schedule does not teleport residents or force-load chunks. Existing NPCs without saved routine anchors retain free-wander behavior.
+
+Automated tests cover profession boundaries, day rollover, null/default compatibility and negative timestamps. Pathfinding, unloaded-chunk behavior, and save/reload continuity still require in-game verification.
