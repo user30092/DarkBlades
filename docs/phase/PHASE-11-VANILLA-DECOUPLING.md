@@ -43,7 +43,7 @@
 - [x] Replace vanilla ingredients in core DarkBlades equipment/consumable recipes and current authored chest loot with DarkBlades resources.
 - [x] Audit all 23 current recipes and seven current chest loot tables for vanilla item dependencies; add automated regression tests.
 - [ ] Keep the audit current as new recipes and loot tables are introduced.
-- [x] Add authored early-game gathering, food, processing, and two-tier tool progression (Rootbound → Ashen).
+- [x] Add authored early-game gathering, food, processing, and three-tier tool progression (Rootbound → Ashen → Dark Alloy).
 - [ ] Audit mob drops and loot tables for vanilla progression dependencies.
 - [ ] Ensure the critical progression path can be completed without unrelated vanilla resources.
 
@@ -81,3 +81,5 @@ The first code package establishes a dedicated creative category and disables va
 - Ashen second-tier tools now bridge the resource progression: Rootbound Pickaxe mines Ashen Ore; Ashen Pickaxe mines Frost Crystal and Gloom Ore; all ingredients are DarkBlades resources.
 
 - Added the third gathering tier, Dark Alloy tools (harvest level 3), crafted from the alloy produced by combining all three regional resources. All three tiers use authored materials, models and repair ingredients.
+
+- The Dark Forge now repairs all nine authored gathering tools in addition to DarkBlades weapons and armor. The ore generator recognizes authored regional host rock, and biome filler strata no longer fall back to vanilla dirt/stone/packed ice in the replaced regions.
