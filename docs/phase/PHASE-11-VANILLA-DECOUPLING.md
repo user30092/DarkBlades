@@ -35,6 +35,7 @@
 - [x] Replace biome top/filler states and regional transition/ground-cover/road patches with DarkBlades blocks.
 - [x] Replace settlement building masonry and bridge deck/rails with DarkBlades blocks.
 - [x] Replace vanilla tree trunks, leaves, fallen timber, deadbush/tallgrass/mushroom/reed/flower generator output with Rootbound Log, Rootbound Leaves and Rootbound Sprout.
+- [x] Replace vanilla underground stone substrate with biome-specific DarkBlades geology; retain bedrock as an engine boundary.
 - [ ] Replace vanilla snow layers and remaining environmental/utility blocks only where a DarkBlades equivalent improves the game.
 - [ ] Verify all DarkBlades realms have deliberate biome, structure, and spawn configuration.
 
@@ -83,3 +84,5 @@ The first code package establishes a dedicated creative category and disables va
 - Added the third gathering tier, Dark Alloy tools (harvest level 3), crafted from the alloy produced by combining all three regional resources. All three tiers use authored materials, models and repair ingredients.
 
 - The Dark Forge now repairs all nine authored gathering tools in addition to DarkBlades weapons and armor. The ore generator recognizes authored regional host rock, and biome filler strata no longer fall back to vanilla dirt/stone/packed ice in the replaced regions.
+
+- The underground substrate pass now replaces stone above bedrock with authored regional geology in all seven main-world regions; the ore pass runs after it and supports every regional host rock. Cave formations now recognize Corrupted Stone and Ancient Stone as natural cave surfaces.
