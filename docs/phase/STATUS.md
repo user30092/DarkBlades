@@ -231,3 +231,11 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 
 - Settlement atlas naming now enforces case-insensitive uniqueness per dimension. Newly generated collisions receive deterministic numeric suffixes; legacy duplicate names are normalized while loading saved data, without coupling names across dimensions.
 - Added tests for collision suffixes, case-insensitive matching, maximum display-name length, and legacy NBT normalization. CI validation is pending.
+
+
+### Settlement economy — daily resident stock (2026-12-27)
+- Added a per-resident trade-stock ledger for Trader and Ash Keeper consumable exchanges: eight ration exchanges and four tonic exchanges per world day.
+- Stock is shared across players for the same resident, persisted in entity NBT, refreshed by world-day rollover and consumed only after server-side faction/payment validation.
+- Added bounded NBT restoration and unit tests for independent quotas, exhaustion, restock, persistence and malformed counts.
+- Added English/Russian restock feedback and updated settlement documentation.
+- Forge CI and in-game multiplayer/save-reload verification are pending.
