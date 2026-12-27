@@ -86,3 +86,5 @@
 - The starter tool progression is now two-tier and internally reachable: Rootbound harvest level 1 unlocks Ashen Ore; Ashen harvest level 2 unlocks Frost Crystal and Gloom Ore. Both tiers have original icons and DarkBlades-only recipes/repair materials.
 
 - The underground ore pass now replaces both initial vanilla stone and DarkBlades regional host rocks, preventing ore generation from depending on Forge generator ordering. Biome filler layers now use authored regional stone/soil blocks instead of vanilla dirt, stone and packed ice.
+
+- The Overworld geology pass now replaces vanilla stone from just above bedrock through the underground body with a region-specific DarkBlades rock (Ashstone, Corrupted Stone, Darkstone, Froststone, Marshstone or Ancient Stone). Ore veins are then embedded into both initial vanilla and authored host rock, independent of generator ordering.
