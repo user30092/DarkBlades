@@ -222,3 +222,8 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - Added deterministic boundary tests for every profession, day rollover, null/default compatibility and negative timestamps.
 - Added `docs/content/SETTLEMENTS.md` documenting schedule semantics and outstanding runtime checks.
 - Automated build/test validation is pending the current GitHub Actions run. Resident pathfinding and persistence still need in-game verification.
+
+
+- Settlement NPCs now use profession-specific work windows, and generated hamlet residents are weighted by region rather than selected uniformly. Their saved home/work anchors are assigned to role-appropriate huts or the central plaza.
+- Added deterministic tests for schedule boundaries, day rollover, null/default compatibility, negative timestamps and regional profession-selection boundaries.
+- Forge validation for the schedule/weighted-profession test correction is in progress; the subsequent anchor-assignment commit has its own three-target CI run. In-game pathfinding and save/reload verification remain outstanding.
