@@ -28,3 +28,8 @@ Generated residents also receive profession-specific home and work anchors: the 
 ## Stable unique settlement names
 
 Generated settlements now receive a unique display name within their dimension. If a deterministic regional name is already in use, a numeric suffix is added without changing the generated settlement's coordinates or discovery state. Existing saved maps are normalized during load so legacy duplicate names are resolved in registry order; identically named settlements in different dimensions remain independent. Case-insensitive comparisons prevent visual duplicates that differ only by capitalization.
+
+
+## Daily resident trade stock
+
+Trader and Ash Keeper residents now keep a small, resident-specific stock ledger for their repeatable consumable exchanges. Traders can complete up to eight ration exchanges per world day; Ash Keepers can complete up to four tonic exchanges per world day. The quota is shared by every player trading with that resident, persists in the resident's entity NBT, and refreshes when the world day changes. The stock is consumed only after the server has validated the player's faction standing and payment inventory. Other professions are not affected by this ledger. Automated tests cover quota boundaries, independent professions, daily restock, NBT persistence and malformed saved values; multiplayer and save/reload behavior still need in-game verification.
