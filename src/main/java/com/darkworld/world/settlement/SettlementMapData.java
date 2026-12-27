@@ -149,7 +149,7 @@ public final class SettlementMapData extends WorldSavedData {
                 if (name != null) normalized.add(name.toLowerCase(Locale.ROOT));
         }
         if (!normalized.contains(candidate.toLowerCase(Locale.ROOT))) return candidate;
-        for (int ordinal = 2; ordinal < Integer.MAX_VALUE; ordinal++) {
+        for (long ordinal = 2L; ordinal > 1L; ordinal++) {
             String suffix = " (" + ordinal + ")";
             String base = candidate;
             int maxBaseLength = 48 - suffix.length();
@@ -157,7 +157,7 @@ public final class SettlementMapData extends WorldSavedData {
             String unique = base + suffix;
             if (!normalized.contains(unique.toLowerCase(Locale.ROOT))) return unique;
         }
-        return candidate + " (" + System.nanoTime() + ")";
+        return candidate + " (unique)";
     }
 
     private Settlement find(int dimension, int x, int z) {
