@@ -24,7 +24,7 @@ public class DarkContentResourceTest {
             "darkstone_bricks", "forgotten_gate", "froststone_bricks", "froststone_tiles",
             "heavy_cleaver", "oathbreaker", "peat_bricks", "ruin_brick_mossy",
             "rusted_sword", "scavenger_knife", "ward_charm", "rootbound_planks", "rootbound_fiber", "rootbound_shaft", "rootbound_pickaxe",
-                "rootbound_axe", "rootbound_shovel", "ashen_pickaxe", "ashen_axe", "ashen_shovel"
+                "rootbound_axe", "rootbound_shovel", "ashen_pickaxe", "ashen_axe", "ashen_shovel", "dark_alloy_pickaxe", "dark_alloy_axe", "dark_alloy_shovel", "dark_alloy_pickaxe", "dark_alloy_axe", "dark_alloy_shovel"
     };
 
     private static final String[] CHEST_LOOT = {
