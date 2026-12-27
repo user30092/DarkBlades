@@ -1,19 +1,127 @@
 package com.darkworld.world.gen;
+
 import java.util.Random;
+
 import com.darkworld.block.DarkBlocks;
 import com.darkworld.world.biome.DarkBiomes;
-import net.minecraft.block.Block;import net.minecraft.init.Blocks;import net.minecraft.util.math.BlockPos;import net.minecraft.world.World;import net.minecraft.world.biome.Biome;import net.minecraft.world.gen.IChunkGenerator;import net.minecraft.world.chunk.IChunkProvider;import net.minecraftforge.fml.common.IWorldGenerator;
-/** Seeded biome geology and sparse resource veins, confined to their generating chunk. */
-public final class DarkCaveGeologyGenerator implements IWorldGenerator{
- private static final int MIN_Y=8,MAX_Y=52;
- @Override public void generate(Random random,int chunkX,int chunkZ,World world,IChunkGenerator generator,IChunkProvider provider){
-  if(world.isRemote||world.provider.getDimension()!=0)return;int limit=Math.min(MAX_Y,world.getActualHeight()-8);if(limit<=MIN_Y)return;
-  for(int i=0;i<7;i++){BlockPos p=new BlockPos(chunkX*16+1+random.nextInt(14),MIN_Y+random.nextInt(limit-MIN_Y),chunkZ*16+1+random.nextInt(14));Biome b=world.getBiome(p);Block rock=geologyFor(b);if(rock!=null&&world.getBlockState(p).getBlock()==Blocks.STONE)replace(world,random,chunkX,chunkZ,p,rock,1+random.nextInt(2),b);}
-  for(int i=0;i<3;i++){int y=10+random.nextInt(Math.max(1,Math.min(38,limit)-10));BlockPos p=new BlockPos(chunkX*16+1+random.nextInt(14),y,chunkZ*16+1+random.nextInt(14));Biome b=world.getBiome(p);Block ore=oreFor(b,y,random);if(ore!=null&&world.getBlockState(p).getBlock()==Blocks.STONE)replace(world,random,chunkX,chunkZ,p,ore,1+random.nextInt(2),b);}
- }
- private static void replace(World w,Random r,int cx,int cz,BlockPos c,Block block,int radius,Biome biome){
-  for(int x=-radius;x<=radius;x++)for(int y=-radius;y<=radius;y++)for(int z=-radius;z<=radius;z++){if(x*x+y*y+z*z>radius*radius+r.nextInt(2))continue;BlockPos p=c.add(x,y,z);if((p.getX()>>4)!=cx||(p.getZ()>>4)!=cz)continue;if(p.getY()>=MIN_Y&&p.getY()<w.getActualHeight()-1&&w.getBlockState(p).getBlock()==Blocks.STONE&&w.getBiome(p)==biome)w.setBlockState(p,block.getDefaultState(),2);}
- }
- private static Block geologyFor(Biome b){if(b==DarkBiomes.ASHEN_WASTES)return DarkBlocks.ASHSTONE;if(b==DarkBiomes.CURSED_MOUNTAINS||b==DarkBiomes.DEAD_FOREST)return DarkBlocks.DARKSTONE;if(b==DarkBiomes.FROSTLANDS)return DarkBlocks.FROSTSTONE;if(b==DarkBiomes.BLACK_MARSH)return DarkBlocks.MARSHSTONE;return null;}
- private static Block oreFor(Biome b,int y,Random r){if(b==DarkBiomes.ASHEN_WASTES&&y>=12&&y<=48&&r.nextInt(100)<65)return DarkBlocks.ASHEN_ORE;if(b==DarkBiomes.FROSTLANDS&&y>=10&&y<=34&&r.nextInt(100)<55)return DarkBlocks.FROST_CRYSTAL_ORE;if(b==DarkBiomes.CURSED_MOUNTAINS&&y>=8&&y<=24&&r.nextInt(100)<35)return DarkBlocks.GLOOM_ORE;return null;}
+
+import net.minecraft.block.Block;
+import net.minecraft.init.Blocks;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.IChunkGenerator;
+import net.minecraft.world.chunk.IChunkProvider;
+import net.minecraftforge.fml.common.IWorldGenerator;
+
+/**
+ * Regional underground geology and ore veins.
+ *
+ * The ore pass deliberately recognizes both vanilla stone (the generator's
+ * initial host) and DarkBlades' own regional stone. This keeps ore generation
+ * independent of Forge world-generator ordering.
+ */
+public final class DarkCaveGeologyGenerator implements IWorldGenerator {
+    private static final int MIN_Y = 8;
+    private static final int MAX_Y = 52;
+
+    @Override
+    public void generate(Random random, int chunkX, int chunkZ, World world,
+                         IChunkGenerator generator, IChunkProvider provider) {
+        if (world.isRemote || world.provider.getDimension() != 0) return;
+
+        int heightLimit = Math.min(MAX_Y, world.getActualHeight() - 8);
+        if (heightLimit <= MIN_Y + 1) return;
+
+        generateRegionalStone(random, chunkX, chunkZ, world, heightLimit);
+        generateRegionalOres(random, chunkX, chunkZ, world, heightLimit);
+    }
+
+    private static void generateRegionalStone(Random random, int chunkX, int chunkZ,
+                                              World world, int heightLimit) {
+        for (int attempt = 0; attempt < 7; attempt++) {
+            BlockPos center = randomPosition(random, chunkX, chunkZ,
+                    MIN_Y, heightLimit);
+            Biome biome = world.getBiome(center);
+            Block regionalStone = geologyFor(biome);
+            if (regionalStone != null && world.getBlockState(center).getBlock() == Blocks.STONE) {
+                replaceHostRock(world, random, chunkX, chunkZ, center,
+                        regionalStone, 1 + random.nextInt(2), biome);
+            }
+        }
+    }
+
+    private static void generateRegionalOres(Random random, int chunkX, int chunkZ,
+                                             World world, int heightLimit) {
+        int upper = Math.min(38, heightLimit - 1);
+        int lower = Math.min(10, upper);
+        if (upper < MIN_Y) return;
+
+        // Multiple small veins are preferable to isolated single ore blocks.
+        for (int attempt = 0; attempt < 5; attempt++) {
+            int y = lower + random.nextInt(Math.max(1, upper - lower + 1));
+            BlockPos center = randomPosition(random, chunkX, chunkZ, y, y + 1);
+            Biome biome = world.getBiome(center);
+            Block ore = oreFor(biome, y, random);
+            if (ore == null || !isRegionalHost(world.getBlockState(center).getBlock())) continue;
+
+            int radius = 1 + random.nextInt(2);
+            replaceHostRock(world, random, chunkX, chunkZ, center, ore, radius, biome);
+        }
+    }
+
+    private static BlockPos randomPosition(Random random, int chunkX, int chunkZ,
+                                           int minY, int maxYExclusive) {
+        int range = Math.max(1, maxYExclusive - minY);
+        return new BlockPos(chunkX * 16 + 1 + random.nextInt(14),
+                minY + random.nextInt(range),
+                chunkZ * 16 + 1 + random.nextInt(14));
+    }
+
+    private static void replaceHostRock(World world, Random random, int chunkX, int chunkZ,
+                                        BlockPos center, Block replacement, int radius,
+                                        Biome sourceBiome) {
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dy = -radius; dy <= radius; dy++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (dx * dx + dy * dy + dz * dz > radius * radius + 1) continue;
+                    BlockPos target = center.add(dx, dy, dz);
+                    if ((target.getX() >> 4) != chunkX || (target.getZ() >> 4) != chunkZ) continue;
+                    if (target.getY() < MIN_Y || target.getY() >= world.getActualHeight() - 1) continue;
+                    if (world.getBiome(target) != sourceBiome) continue;
+                    Block host = world.getBlockState(target).getBlock();
+                    if (replacement == host || !isRegionalHost(host)) continue;
+                    world.setBlockState(target, replacement.getDefaultState(), 2);
+                }
+            }
+        }
+    }
+
+    private static boolean isRegionalHost(Block block) {
+        return block == Blocks.STONE
+                || block == DarkBlocks.ASHSTONE
+                || block == DarkBlocks.DARKSTONE
+                || block == DarkBlocks.FROSTSTONE
+                || block == DarkBlocks.MARSHSTONE
+                || block == DarkBlocks.CORRUPTED_STONE;
+    }
+
+    private static Block geologyFor(Biome biome) {
+        if (biome == DarkBiomes.ASHEN_WASTES) return DarkBlocks.ASHSTONE;
+        if (biome == DarkBiomes.CURSED_MOUNTAINS || biome == DarkBiomes.DEAD_FOREST)
+            return DarkBlocks.DARKSTONE;
+        if (biome == DarkBiomes.FROSTLANDS) return DarkBlocks.FROSTSTONE;
+        if (biome == DarkBiomes.BLACK_MARSH) return DarkBlocks.MARSHSTONE;
+        return null;
+    }
+
+    private static Block oreFor(Biome biome, int y, Random random) {
+        if (biome == DarkBiomes.ASHEN_WASTES && y >= 12 && y <= 48
+                && random.nextInt(100) < 65) return DarkBlocks.ASHEN_ORE;
+        if (biome == DarkBiomes.FROSTLANDS && y >= 10 && y <= 34
+                && random.nextInt(100) < 55) return DarkBlocks.FROST_CRYSTAL_ORE;
+        if (biome == DarkBiomes.CURSED_MOUNTAINS && y >= 8 && y <= 24
+                && random.nextInt(100) < 35) return DarkBlocks.GLOOM_ORE;
+        return null;
+    }
 }
