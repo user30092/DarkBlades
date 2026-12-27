@@ -54,8 +54,8 @@ public final class DarkSettlementWorldGenerator implements IWorldGenerator {
         // Most hamlets are empty; a few retain one guarded survivor with a useful trade.
         if (random.nextInt(100) < 38) {
             EntitySettlementNPC survivor = new EntitySettlementNPC(world);
-            SettlementProfession[] professions = SettlementProfession.values();
-            survivor.setProfession(professions[random.nextInt(professions.length)]);
+            survivor.setProfession(SettlementProfession.forSettlementRoll(
+                    random.nextInt(100), biome == DarkBiomes.ANCIENT_THICKET));
             survivor.setPosition(x + 3.5D, y, z + 3.5D);
             survivor.setRoutinePositions(new BlockPos(x + 3, y, z + 3), new BlockPos(x + 7, y, z + 6));
             world.spawnEntity(survivor);
