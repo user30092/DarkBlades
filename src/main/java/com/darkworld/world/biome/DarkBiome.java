@@ -1,9 +1,15 @@
 package com.darkworld.world.biome;
 
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.BiomeDecorator;
 
 /** Shared biome implementation; each biome receives immutable terrain and climate settings. */
 public final class DarkBiome extends Biome {
+    @Override
+    public BiomeDecorator createBiomeDecorator() {
+        return new DarkBiomeDecorator();
+    }
+
     public DarkBiome(String name, BiomeProperties properties, boolean dry,
                      net.minecraft.block.state.IBlockState surface,
                      net.minecraft.block.state.IBlockState filler) {
