@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    " S ",
+    " S "
+  ],
+  "key": {
+    "A": {
+      "item": "dark:dark_alloy"
+    },
+    "S": {
+      "item": "dark:rootbound_shaft"
+    }
+  },
+  "result": {
+    "item": "dark:dark_alloy_shovel",
+    "count": 1
+  }
+}
