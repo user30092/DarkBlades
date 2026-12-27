@@ -79,7 +79,9 @@ public class SettlementMapDataTest {
                 "Ashford", java.util.Arrays.asList("Ashford")));
         assertEquals("Ashford (3)", SettlementMapData.createUniqueName(
                 "Ashford", java.util.Arrays.asList("ashford", "Ashford (2)")));
-        String longName = new String(new char[48]).replace('\\0', 'A');
+        StringBuilder builder = new StringBuilder(48);
+        for (int i = 0; i < 48; i++) builder.append('A');
+        String longName = builder.toString();
         String uniqueLongName = SettlementMapData.createUniqueName(
                 longName, java.util.Collections.singletonList(longName));
         assertEquals(48, uniqueLongName.length());
