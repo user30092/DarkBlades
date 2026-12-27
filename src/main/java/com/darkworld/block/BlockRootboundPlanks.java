@@ -11,6 +11,7 @@ public final class BlockRootboundPlanks extends Block {
         super(Material.WOOD);
         setHardness(1.5F);
         setResistance(3.0F);
+        setHarvestLevel("axe", 0);
         setSoundType(SoundType.WOOD);
         setCreativeTab(DarkCreativeTabs.CONTENT);
     }
