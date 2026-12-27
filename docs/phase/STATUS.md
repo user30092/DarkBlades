@@ -212,3 +212,5 @@ This is a safer source-level boundary, not proof of renderer correctness. Render
 - Added Dark Alloy Pickaxe/Axe/Shovel as the third tool tier (harvest level 3, 900 durability, efficiency 7.5), with original icons, EN/RU names and recipes. The alloy recipe consumes Ashen Ore Chunks, Frost Crystals and Gloom Shards, tying endgame gathering to all three regional biomes.
 
 - Replaced the main-world underground stone substrate above bedrock with biome-specific DarkBlades rock across the authored regions; regional ore veins are placed into the new host blocks, and cave formations support the expanded geology palette.
+
+- Added an isolated DarkBiomeDecorator: vanilla biome decoration no longer generates vanilla ores, trees, flowers, grass, reeds, random patches or biome dungeons in DarkBlades regions. Authored world generators now own the feature layer.
