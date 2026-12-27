@@ -1,18 +1,19 @@
-# Рецепты блоков
+# Block Recipes
 
-Рецепты ниже дают игроку базовую строительную линейку. Повреждённые варианты в основном остаются находками в структурах, чтобы сохранить ощущение возраста и редкости.
+DarkBlades uses authored regional materials for its construction palette. The JSON files in `src/main/resources/assets/dark/recipes/` are authoritative.
 
-| Результат | Вход | Выход |
+| Result | Ingredients | Output |
 |---|---|---:|
-| Peat Bricks | 4 Marsh Mud + Charcoal | 4 |
+| Rootbound Planks | 1 Rootbound Log | 4 |
+| Peat Bricks | 4 Marsh Mud + 1 Ashen Ore Chunk | 4 |
 | Ashstone Bricks | 4 Ashstone | 4 |
 | Darkstone Bricks | 4 Darkstone | 4 |
 | Froststone Bricks | 4 Froststone | 4 |
 | Froststone Tiles | 4 Froststone Bricks | 4 |
 | Ancient Stone Bricks | 4 Ancient Stone | 4 |
-| Mossy Ruin Brick | Ruin Brick + Vine | 1 |
-| Gate to the Abyss | 8 Corrupted Stone + 1 Gloom Shard | 1 |
-| Gate to the Ashen Limit | 8 Ashstone Bricks + 1 Ashen Core | 1 |
-| Gate to the Forgotten Kingdom | 8 Ancient Stone Bricks + 1 Ancient Seal | 1 |
+| Mossy Ruin Brick | 1 Ruin Brick + 1 Rootbound Soil | 1 |
+| Gate to the Abyss | Corrupted Stone + Gloom Shard | 1 |
+| Gate to the Ashen Limit | Ashstone Bricks + Ashen Core | 1 |
+| Gate to the Forgotten Kingdom | Ancient Stone Bricks + Ancient Seal | 1 |
 
-Cracked Ashstone/Darkstone/Ancient Stone и Cracked Ruin Brick не имеют простого обратимого рецепта: это варианты разрушенной архитектуры и добычи из окружения. Corrupted Stone не крафтится — он привязан к зонам порчи и Trial Grounds.
+Cracked and weathered masonry variants remain world/structure finds unless a specific repair or conversion recipe is added.
