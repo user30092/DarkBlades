@@ -45,3 +45,9 @@ All six recipes use DarkBlades registry IDs only. The standard Minecraft craftin
 
 ## Dark Forge maintenance
 All three gathering tiers can be repaired at the Dark Forge using one Dark Alloy for up to 25% of maximum durability per repair action. The forge also accepts DarkBlades weapons and Dark Alloy armor; unrelated vanilla equipment is not accepted.
+
+
+## Geology gates
+- Rootbound Pickaxe (harvest level 1) can mine Darkstone and Darkstone Bricks.
+- Dark Alloy Pickaxe (harvest level 3) is required for Corrupted Stone and Ancient Stone masonry.
+- This makes the third tier useful for relic construction and realm-gate materials rather than being only a durability upgrade.
