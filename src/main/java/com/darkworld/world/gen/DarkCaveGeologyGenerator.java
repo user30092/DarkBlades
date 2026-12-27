@@ -53,8 +53,8 @@ public final class DarkCaveGeologyGenerator implements IWorldGenerator {
 
     private static void generateRegionalOres(Random random, int chunkX, int chunkZ,
                                              World world, int heightLimit) {
-        int upper = Math.min(38, heightLimit - 1);
-        int lower = Math.min(10, upper);
+        int upper = Math.min(48, heightLimit - 1);
+        int lower = MIN_Y;
         if (upper < MIN_Y) return;
 
         // Multiple small veins are preferable to isolated single ore blocks.
