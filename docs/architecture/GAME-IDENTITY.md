@@ -32,7 +32,7 @@ These are foundations, not design failures. Do not rewrite or remove them merely
 
 ## Vanilla-content policy
 The objective is to remove vanilla Minecraft content from the intended DarkBlades gameplay loop, not to unregister Minecraft's engine classes.
-- New DarkBlades worlds must not depend on vanilla biome distribution, vanilla structures, or vanilla mob ecology.
+- New DarkBlades worlds must not depend on vanilla biome distribution, vanilla structures, vanilla biome decoration (ores/vegetation/dungeons), or vanilla mob ecology.
 - Vanilla hostile/passive mobs, villages, loot, recipes, and advancement progression are not default DarkBlades content. Replace them with authored equivalents where required.
 - DarkBlades materials and equipment should become the normal progression path.
 - Vanilla blocks/items may remain as internal implementation dependencies or compatibility fallbacks while replacements are built. They must not be silently deleted if doing so would break world loading, existing saves, recipes, or player inventories.
