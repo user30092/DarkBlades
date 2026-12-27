@@ -88,3 +88,5 @@
 - The underground ore pass now replaces both initial vanilla stone and DarkBlades regional host rocks, preventing ore generation from depending on Forge generator ordering. Biome filler layers now use authored regional stone/soil blocks instead of vanilla dirt, stone and packed ice.
 
 - The Overworld geology pass now replaces vanilla stone from just above bedrock through the underground body with a region-specific DarkBlades rock (Ashstone, Corrupted Stone, Darkstone, Froststone, Marshstone or Ancient Stone). Ore veins are then embedded into both initial vanilla and authored host rock, independent of generator ordering.
+
+- Regional geology now has authored mining gates: Darkstone uses harvest level 1, while Corrupted Stone and Ancient Stone families require harvest level 3. The Dark Alloy tool tier therefore unlocks endgame stone materials used in realm progression.
