@@ -248,3 +248,6 @@ item.dark.ashen_shovel.name=Пепельная лопата
 item.dark.dark_alloy_pickaxe.name=Кирка из тёмного сплава
 item.dark.dark_alloy_axe.name=Топор из тёмного сплава
 item.dark.dark_alloy_shovel.name=Лопата из тёмного сплава
+
+# Запасы торговли в поселениях
+message.dark.npc.trade_restock=Сегодня запасы этого жителя закончились. Возвращайтесь после следующего рассвета.
