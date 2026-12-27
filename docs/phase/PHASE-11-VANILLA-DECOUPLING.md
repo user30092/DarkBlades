@@ -79,3 +79,5 @@ The first code package establishes a dedicated creative category and disables va
 - The first complete starter tool loop is now implemented: Rootbound Log → Planks/Fiber → Shafts → Pickaxe/Axe/Shovel; the pickaxe harvest level is aligned to the first regional ore tier.
 
 - Ashen second-tier tools now bridge the resource progression: Rootbound Pickaxe mines Ashen Ore; Ashen Pickaxe mines Frost Crystal and Gloom Ore; all ingredients are DarkBlades resources.
+
+- Added the third gathering tier, Dark Alloy tools (harvest level 3), crafted from the alloy produced by combining all three regional resources. All three tiers use authored materials, models and repair ingredients.
