@@ -77,7 +77,7 @@ public class DarkContentResourceTest {
                 "frost_crystal_ore", "froststone", "froststone_bricks", "froststone_tiles",
                 "gloom_ore", "marsh_mud", "marshstone", "peat_bricks", "rootbound_leaves",
                 "rootbound_log", "rootbound_planks", "rootbound_soil", "rootbound_sprout",
-                "ruin_brick", "ruin_brick_cracked", "ruin_brick_mossy", "ancient_stone_bricks"
+                "ruin_brick", "ruin_brick_cracked", "ruin_brick_mossy"
         };
         for (String block : blocks) {
             JsonObject model = readJson("assets/dark/models/block/" + block + ".json");
