@@ -3,6 +3,7 @@ package com.darkworld.block;
 import com.darkworld.core.DarkCreativeTabs;
 import com.darkworld.item.DarkArmorItems;
 import com.darkworld.item.DarkItems;
+import com.darkworld.item.DarkToolItems;
 import com.darkworld.item.ItemDarkWeapon;
 import net.minecraft.block.BlockWorkbench;
 import net.minecraft.block.state.IBlockState;
@@ -60,6 +61,15 @@ public final class BlockDarkForge extends BlockWorkbench {
     private static boolean isForgeEquipment(ItemStack stack) {
         if (stack.isEmpty()) return false;
         if (stack.getItem() instanceof ItemDarkWeapon) return true;
+        if (stack.getItem() == DarkToolItems.ROOTBOUND_PICKAXE
+                || stack.getItem() == DarkToolItems.ROOTBOUND_AXE
+                || stack.getItem() == DarkToolItems.ROOTBOUND_SHOVEL
+                || stack.getItem() == DarkToolItems.ASHEN_PICKAXE
+                || stack.getItem() == DarkToolItems.ASHEN_AXE
+                || stack.getItem() == DarkToolItems.ASHEN_SHOVEL
+                || stack.getItem() == DarkToolItems.DARK_ALLOY_PICKAXE
+                || stack.getItem() == DarkToolItems.DARK_ALLOY_AXE
+                || stack.getItem() == DarkToolItems.DARK_ALLOY_SHOVEL) return true;
         return stack.getItem() == DarkArmorItems.DARK_ALLOY_HELMET
                 || stack.getItem() == DarkArmorItems.DARK_ALLOY_CHESTPLATE
                 || stack.getItem() == DarkArmorItems.DARK_ALLOY_LEGGINGS
