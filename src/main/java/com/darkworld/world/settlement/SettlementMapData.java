@@ -208,6 +208,7 @@ public final class SettlementMapData extends WorldSavedData {
 
     @Override public synchronized void readFromNBT(NBTTagCompound root) {
         settlements.clear();
+        boolean namesNormalized = false;
         int version = root.getInteger("DataVersion");
         if (version < 0 || version > DATA_VERSION) return;
         NBTTagList list = root.getTagList("Settlements", 10);
@@ -221,10 +222,13 @@ public final class SettlementMapData extends WorldSavedData {
             List<String> usedNames = new ArrayList<String>();
             for (Settlement existing : settlements)
                 if (existing.dimension == dimension) usedNames.add(existing.name);
-            name = createUniqueName(name, usedNames);
+            String uniqueName = createUniqueName(name, usedNames);
+            if (!uniqueName.equals(name)) namesNormalized = true;
+            name = uniqueName;
             settlements.add(new Settlement(dimension, tag.getInteger("X"),
                 tag.getInteger("Z"), name, tag.getString("Region"), tag.getBoolean("Discovered")));
         }
+        if (namesNormalized) markDirty();
     }
 
     @Override public synchronized NBTTagCompound writeToNBT(NBTTagCompound root) {
