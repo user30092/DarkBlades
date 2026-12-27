@@ -32,3 +32,12 @@ All six recipes use DarkBlades registry IDs only. The standard Minecraft craftin
 - Items: Ashen Pickaxe, Ashen Axe, Ashen Shovel.
 - Crafted from Ashen Ore Chunks and Rootbound Shafts.
 - This tier is required for Frost Crystal Ore and Gloom Ore; the Rootbound tier is deliberately limited to Ashen Ore.
+
+
+## Dark Alloy endgame tier
+- Material: `DARK_ALLOY_TOOL`.
+- Harvest level 3, durability 900, efficiency 7.5, attack bonus 2.0, enchantability 14.
+- Repair material: `dark:dark_alloy`.
+- Items: Dark Alloy Pickaxe, Axe and Shovel.
+- Crafted from Dark Alloy and Rootbound Shafts; Dark Alloy itself requires Ashen Ore Chunks, Frost Crystals and Gloom Shards.
+- This is the third authored gathering tier, above Rootbound (1) and Ashen (2).
