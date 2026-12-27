@@ -31,7 +31,9 @@
 - [x] Source audit: DarkBiome uses the base Biome spawn lists (empty by default); DarkCreatureRegistry adds only DarkBlades creatures.
 - [ ] Verify in a fresh world that no vanilla mobs spawn.
 - [x] Disable the vanilla map-feature structure pass in the DarkBlades world preset.
+- [x] Disable vanilla biome decoration for DarkBlades biomes; authored world generators own vegetation, ores and cave/settlement features.
 - [ ] Verify in a fresh world that no vanilla structures or villages generate.
+- [ ] Verify in a fresh world that vanilla ore veins, trees, flowers, grass, reeds and random biome patches are absent.
 - [x] Replace biome top/filler states and regional transition/ground-cover/road patches with DarkBlades blocks.
 - [x] Replace settlement building masonry and bridge deck/rails with DarkBlades blocks.
 - [x] Replace vanilla tree trunks, leaves, fallen timber, deadbush/tallgrass/mushroom/reed/flower generator output with Rootbound Log, Rootbound Leaves and Rootbound Sprout.
@@ -88,3 +90,5 @@ The first code package establishes a dedicated creative category and disables va
 - The underground substrate pass now replaces stone above bedrock with authored regional geology in all seven main-world regions; the ore pass runs after it and supports every regional host rock. Cave formations now recognize Corrupted Stone and Ancient Stone as natural cave surfaces.
 
 - Added harvest-level gates to authored geology: Darkstone requires tier 1; Corrupted Stone and Ancient Stone families require tier 3. This gives Dark Alloy tools a concrete late-game mining role.
+
+- Added `DarkBiomeDecorator`, an empty decorator used by every authored biome. The Overworld chunk generator remains the technical terrain engine, while vanilla biome feature decoration is disabled and the authored generator pipeline owns geology, ores, vegetation and structures.
