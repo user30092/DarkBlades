@@ -15,7 +15,8 @@ public final class EntityAISettlementRoutine extends EntityAIBase {
     }
 
     private BlockPos scheduledTarget() {
-        return SettlementRoutineSchedule.isWorkingHours(resident.world.getWorldTime())
+        return SettlementRoutineSchedule.isWorkingHours(
+                resident.world.getWorldTime(), resident.getProfession())
                 ? resident.getWorkPosition() : resident.getHomePosition();
     }
 
