@@ -20,3 +20,6 @@ Automated tests cover profession boundaries, day rollover, null/default compatib
 ## Regional profession distribution
 
 Generated hamlet residents are selected from a weighted, deterministic table rather than uniformly from all professions. Forgotten Plains favor traders and blacksmiths; Ancient Thicket favors Ash Keepers, Void Acolytes and Ancient Sentinels. A seeded world-generation roll selects the profession, and the pure selection function is covered by boundary and wraparound tests.
+
+
+Generated residents also receive profession-specific home and work anchors: the west hut serves as a resident home or acolyte workplace, the east and southern huts are assigned to craft/keeper routines, and the central plaza is used as the market or watch point. The AI follows these anchors using normal navigation; actual reachability through the generated hut openings remains an in-game acceptance check.
