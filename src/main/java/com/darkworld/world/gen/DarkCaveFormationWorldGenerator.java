@@ -59,6 +59,7 @@ public final class DarkCaveFormationWorldGenerator implements IWorldGenerator {
         return block == Blocks.STONE || block == Blocks.GRAVEL || block == Blocks.CLAY
                 || block == Blocks.PACKED_ICE || block == DarkBlocks.ASHSTONE || block == DarkBlocks.DARKSTONE
                 || block == DarkBlocks.FROSTSTONE || block == DarkBlocks.MARSHSTONE
-                || block == DarkBlocks.MARSH_MUD;
+                || block == DarkBlocks.MARSH_MUD || block == DarkBlocks.CORRUPTED_STONE
+                || block == DarkBlocks.ANCIENT_STONE;
     }
 }
