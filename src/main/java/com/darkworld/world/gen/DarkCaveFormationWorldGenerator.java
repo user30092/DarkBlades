@@ -49,7 +49,9 @@ public final class DarkCaveFormationWorldGenerator implements IWorldGenerator {
     }
     private static Block formationFor(Biome biome) {
         if (biome == DarkBiomes.ASHEN_WASTES) return DarkBlocks.ASHSTONE;
-        if (biome == DarkBiomes.CURSED_MOUNTAINS || biome == DarkBiomes.DEAD_FOREST) return DarkBlocks.DARKSTONE;
+        if (biome == DarkBiomes.CURSED_MOUNTAINS || biome == DarkBiomes.DEAD_FOREST
+                || biome == DarkBiomes.FORGOTTEN_PLAINS) return DarkBlocks.DARKSTONE;
+        if (biome == DarkBiomes.ANCIENT_THICKET) return DarkBlocks.ANCIENT_STONE;
         if (biome == DarkBiomes.FROSTLANDS) return DarkBlocks.FROSTSTONE;
         if (biome == DarkBiomes.BLACK_MARSH) return DarkBlocks.MARSHSTONE;
         return null;
